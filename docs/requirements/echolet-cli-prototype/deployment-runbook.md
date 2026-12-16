@@ -1078,10 +1078,11 @@ Everything in this section is true **after** a successful deployment.
   in `echolet-relay-data`. Only `run-relay.sh` can perform that switch. See §6.
 - **`ECHOLET_CLEANUP_INTERVAL_SECONDS` is removed from every operator-facing
   file** (flow 003 T28): both compose files, `run-relay.sh` and all three env
-  examples no longer set it, because `CleanupService.runCleanup()` is still two
-  `slog.Debug` calls and does no work, and a dial that turns nothing is worse
-  than no dial. Retention is enforced entirely by Badger's own TTL from
-  `ECHOLET_MAILBOX_TTL_HOURS` and needs no interval. The field is gone from the
+  examples no longer set it. Retention is enforced entirely by Badger's own TTL from
+  `ECHOLET_MAILBOX_TTL_HOURS` (and challenge TTLs) and needs no operator-tuned
+  sweep interval; since PR #3 (`d1dba6e`), `CleanupService.runCleanup()` executes
+  the registered maintenance tasks (`st.CollectGarbage()` and `storageQuota.Refresh()`)
+  on each fixed tick. The field is gone from the
   binary too (flow 003 T33): `internal/config/config.go` no longer declares it
   and `internal/api/router/router.go` no longer reads it, so the variable left in
   a host's `.env` is now completely inert — it changes nothing and does not stop
@@ -1089,7 +1090,7 @@ Everything in this section is true **after** a successful deployment.
   `Cleanup service started interval_sec=60` at boot, but the 60 now comes from
   the service that owns the ticker (`service.DefaultCleanupIntervalSeconds`),
   not from a setting. The service, its `Stop()` and its place in the shutdown
-  sequence (`18afa36`) are unchanged; only the empty `runCleanup()` body is open.
+  sequence (`18afa36`) stay intact.
 - **The pinned `@signalapp/libsignal-client@0.102.0` is not a permanent
   decision.** It was taken for this prototype.
 
@@ -1108,11 +1109,15 @@ deployed relay is where it stops being academic:
   resumes rather than restarts, so an hour of polling now delivers where an hour
   used to deliver nothing — but an hour against a 24 h message lifetime is not
   comfortable margin. **This is a bound, and it is reported as a bound.**
-- **`ECHOLET_MAX_STORAGE_BYTES` is declared and enforced nowhere.** There is no
-  per-mailbox occupancy cap either. A flood still fills the relay's disk without
-  limit, and a reachable relay is where that becomes a live availability class
-  rather than a local curiosity. Watch `df -h /var/lib/echolet`; there is no
-  code path that will watch it for you.
+- **Global relay disk is capped by `ECHOLET_MAX_STORAGE_BYTES`, but there is
+  still no per-mailbox occupancy cap.** Since PR #3 (`d1dba6e`), `StorageQuota`
+  (`apps/relay/internal/middleware/storage_quota.go`, `router.go`) measures
+  allocated disk usage (`Storage.DiskUsage()`), refreshes it alongside value log
+  GC on every cleanup tick, and refuses write routes with `507 STORAGE_FULL` once
+  the cap is reached (keeping `challenge`, `poll`, and `ack` open so mailboxes can
+  drain). Because there is no per-mailbox cap, a flood can still fill the relay up
+  to `ECHOLET_MAX_STORAGE_BYTES` and deny writes globally; continue monitoring
+  `df -h /var/lib/echolet`.
 - **Identity creation is free.** `POST /v1/device-records/publish` is still
   unauthenticated. Minting identities no longer *wedges* a mailbox — that is what
   the closure fixed, and it is measured — but nothing bounds the number of

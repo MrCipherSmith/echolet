@@ -7,12 +7,14 @@
 # READ THIS BEFORE USING IT
 # ---------------------------------------------------------------------------
 #
-# This file starts a relay that serves the API in the clear. It exists for one
-# reason: the tailnet's HTTPS Certificates toggle is off (see §3.1 of the
-# deployment runbook), `tailscale cert` therefore issues nothing, and the relay
-# correctly refuses to start rather than serving envelopes over a half-configured
-# listener. Until that toggle is on, this is the only shape that runs — and it
-# runs only where nothing off the host can reach it.
+# This file starts a relay that serves the API in the clear. It exists for
+# local/loopback development, reproducibility, and any environment where a
+# certificate pair is unavailable (for example, if the tailnet's HTTPS
+# Certificates toggle in §3.1 of the deployment runbook is ever off). The relay
+# refuses to start rather than serving envelopes over a half-configured TLS
+# listener; today HTTPS Certificates are enabled and both `depr` and `geekom`
+# run the TLS shape, while this loopback shape runs only where nothing off the
+# host can reach it.
 #
 # It is NOT a fallback. `docker-compose.yml` is the production file and it stays
 # that way; nothing in it degrades to this one, and a missing certificate there

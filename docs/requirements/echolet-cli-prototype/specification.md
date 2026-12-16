@@ -4,7 +4,7 @@ Version: 0.1.2
 ## Module identity
 
 - Package: `echolet-cli-prototype`
-- Planned application: `apps/cli`, package name `@echolet/cli`
+- Application: `apps/cli`, package name `@goodea/echolet`
 - Existing dependencies: `apps/relay`, `packages/protocol`, `packages/crypto-core`, and `packages/session-node`
 - Status: implemented and locally verified as a computer technical prototype (2026-09-07). Production readiness, mobile delivery, deployment, external audit and user demand are not claimed
 - Runtime target: Node 22.13+ and the local Go relay. **Node 22.12 and below lack `node:sqlite`; under them most CLI suites fail to collect in a way that is indistinguishable from a broken implementation.** Verification ran on Node 26.5.0
@@ -17,8 +17,8 @@ Version: 0.1.2
 | Strict signed `SignalPreKeyBundleV2` plus verified Node import/export | Implemented | Implemented |
 | Encrypted transactional Node session/inbox/outbox persistence | Implemented reference | Implemented |
 | Relay v2 publication and atomic claim | Planned | Implemented over the network path, with `claimable` on the publish response |
-| CLI profiles, contact commands, transport, history, and demo | Planned | Implemented; the eight-command surface below is frozen |
-| Networked two-process end-to-end evidence | Planned | Implemented and passing: `test/e2e/two-process.test.ts`, 3/3 unfiltered iterations of one scenario (`t55-final-verification.md`). As of flow 003 T28, `pnpm --filter @echolet/cli test:e2e` runs `vitest run test/e2e` — now all **seven** files under `apps/cli/test/e2e/` (an eighth-in-sequence, `prekey-pool-replenishment.test.ts`, landed in flow 003 T26), **30 tests**. The script is not reliably green: a clean idle run measures green in real 885.14s, a contended run has failed with 11 `E2E child timeout`s, and one made here while other agents were concurrently editing `apps/cli` failed 4 (`t25-verification-report-r2.md`, finding R2-004). These same seven files continue to run under `pnpm test` as well |
+| CLI profiles, contact commands, transport, history, and demo | Planned | Implemented; the eight core protocol commands below remain intact alongside the Flow 005 operator/TUI/web commands |
+| Networked two-process end-to-end evidence | Planned | Implemented and passing: `test/e2e/two-process.test.ts`, 3/3 unfiltered iterations of one scenario (`t55-final-verification.md`). As of flow 003 T28, `pnpm --filter @goodea/echolet test:e2e` runs `vitest run test/e2e` — now all **8 files and 31 tests** under `apps/cli/test/e2e/` (`console-real-cli.test.ts` added in `ac83372` on top of the previous 7 files / 30 tests from flow 003 T26). The script is not reliably green: on the earlier 7-file set a clean idle run measured green in real 885.14s, a contended run failed with 11 `E2E child timeout`s, and one made here while other agents were concurrently editing `apps/cli` failed 4 (`t25-verification-report-r2.md`, finding R2-004). These same eight files continue to run under `pnpm test` as well |
 
 ## Repository and storage structure
 
@@ -58,7 +58,7 @@ Required fields are `profile_version`, `profile_id`, `relay_url`, `database_path
 
 ## CLI surface
 
-All eight commands are implemented and their acceptance tests pass. The surface is deliberately frozen: no ninth command was added during remediation, which is why bundle rotation and pending-send retry have no entry point (see the claim contract below).
+All eight core protocol commands below are implemented and their acceptance tests pass (no protocol-level ninth command was added for bundle rotation or pending-send retry; see the claim contract below). In addition, Flow 005 (`01a9406`, `3a31a34`) added a layered dispatcher in `apps/cli/src/commands/cli.ts` ahead of the strict protocol parser for operator, station, repeater, profile, contact, TUI, version, and help commands (`station`, `repeater`, `profile`, `contact list|add|verify`, `radio`/`tui`, `version`/`--version`/`-v`, `help`/`--help`/`-h`).
 
 ```text
 echolet init --profile <dir>
