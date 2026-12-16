@@ -270,6 +270,7 @@ describe("string-valued CLI options accept a value beginning with '-' (F-013)", 
 
 describe("a --text value beginning with '-' is message content, never an option (F-013)", () => {
   it("delivers dash-leading bodies, including one spelled exactly like a known flag", async () => {
+    // eslint-disable-next-line prefer-const -- assigned after startRelay once bob's card is exported
     let peerCard: ContactCard | undefined;
     const relayUrl = await startRelay({
       // Alice's own first publication; her bundle is never claimed here, so it stays claimable.

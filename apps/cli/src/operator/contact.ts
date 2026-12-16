@@ -31,20 +31,21 @@ export async function handleContactCommand(args: string[]): Promise<void> {
       const profile = await openProfile({ profileDir, environment: process.env });
       try {
         const summary = await profile.summary();
-        const correspondents = (summary as any).correspondents || [];
+        const correspondents =
+          (summary as { correspondents?: Array<string | { identity_id?: string }> }).correspondents || [];
         if (correspondents.length === 0) {
           console.log(`  (список контактов пуст. Добавьте контакт: echolet contact add <файл_карточки.json>)\n`);
           return;
         }
         for (const c of correspondents) {
-          console.log(`  👤 ID: ${c.identity_id || c} (Доверен)`);
+          console.log(`  👤 ID: ${typeof c === "string" ? c : c.identity_id || c} (Доверен)`);
         }
         console.log(`\nВсего доверенных операторов: ${correspondents.length}\n`);
       } finally {
         await profile.close();
       }
-    } catch (err: any) {
-      console.error("Не удалось прочитать контакты:", err.message);
+    } catch (err: unknown) {
+      console.error("Не удалось прочитать контакты:", err instanceof Error ? err.message : String(err));
     }
     return;
   }
@@ -56,14 +57,14 @@ export async function handleContactCommand(args: string[]): Promise<void> {
       process.exit(1);
     }
 
-    let cardData: any;
+    let cardData: { identity_key?: { identity_id?: string } } | unknown;
     try {
       if (existsSync(cardArg)) {
         cardData = JSON.parse(readFileSync(cardArg, "utf8"));
       } else {
         cardData = JSON.parse(cardArg);
       }
-    } catch (e) {
+    } catch {
       console.error("Ошибка: некорректный JSON карточки контакта.");
       process.exit(1);
     }
@@ -74,16 +75,17 @@ export async function handleContactCommand(args: string[]): Promise<void> {
         const imported = await profile.importContact(cardData, { confirm: async () => true });
         if (imported) {
           await profile.requestMailboxRewalk();
+          const cardObj = cardData as { identity_key?: { identity_id?: string } } | null;
           console.log(`\n✅ Контакт успешно добавлен и верифицирован в станции "${profileName}".`);
-          console.log(`   Отпечаток ключа (Identity ID): ${cardData.identity_key?.identity_id || "OK"}\n`);
+          console.log(`   Отпечаток ключа (Identity ID): ${cardObj?.identity_key?.identity_id || "OK"}\n`);
         } else {
           console.log("\n❌ Добавление контакта отклонено.");
         }
       } finally {
         await profile.close();
       }
-    } catch (err: any) {
-      console.error("Ошибка импорта контакта:", err.message);
+    } catch (err: unknown) {
+      console.error("Ошибка импорта контакта:", err instanceof Error ? err.message : String(err));
       process.exit(1);
     }
     return;

@@ -29,7 +29,7 @@ export interface CliOutcome {
   readonly ok: boolean;
   readonly code: string;
   readonly exitCode: number;
-  readonly data: any;
+  readonly data: Record<string, unknown> | null;
 }
 
 export interface CliBridgeOptions {

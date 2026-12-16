@@ -1,0 +1,13 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/protocol" },
+    { "path": "./packages/crypto-core" },
+    { "path": "./packages/client-db" },
+    { "path": "./packages/client-core" },
+    { "path": "./packages/session-node" },
+    { "path": "./apps/cli" },
+    { "path": "./apps/web" },
+    { "path": "./apps/mobile" }
+  ]
+}
