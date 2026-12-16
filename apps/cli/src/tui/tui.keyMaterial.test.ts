@@ -199,3 +199,45 @@ describe("AC5: the trust modal shows public identifiers only", () => {
     expect(painted).toContain(CONTACT.signalIdentityKey);
   });
 });
+
+describe("AC5: contacts pane never leaks key material (U-9)", () => {
+  it("does not paint the store key or private-key markers on the contacts pane with pinnedContacts and contactCandidates", () => {
+    const nowMs = 1_757_000_000_000;
+    const candidate = {
+      path: "/tmp/echolet-demo/charlie-card.json",
+      name: "Charlie",
+      readable: true,
+      createdAtMs: nowMs - 60_000,
+      expiresAtMs: nowMs + 86_400_000,
+      identifiers: {
+        identity_id: "t3Ge9wV0kQ2sT4uW6xZ8aB0cD2eF4gH6iJ8kL0mN2pQ",
+        device_id: "3c4d5e6f-7a8b-4c9d-0e1f-2a3b4c5d6e7f",
+        device_pubkey: "charliePUBKEY_dZ1oPZ84vBu7O2qsCYvp27eYvp1iEy",
+        signal_identity_key: "ETfPlR8vdP22P5gU8FProMrOFHFgFc6OHwWQ3SYv0l",
+      },
+    };
+    const profileWithCandidates = {
+      ...PROFILE,
+      contactCandidates: [candidate],
+    } as unknown as ProfileView;
+
+    for (const contactsCursor of [0, 1]) {
+      const state = {
+        ...stateFor("contacts" as PaneId),
+        profiles: [profileWithCandidates],
+        pinnedContacts: [CONTACT],
+        contactsCursor,
+        observedAtMs: nowMs,
+      } as unknown as OperatorState;
+
+      expect(JSON.stringify(state).includes(storeKey)).toBe(false);
+      for (const viewport of VIEWPORTS) {
+        const painted = renderFrame(state, viewport).join("\n");
+        expect(painted).toContain(CONTACT.identityId);
+        expect(painted).toContain("Charlie");
+        expect(painted.includes(storeKey)).toBe(false);
+        expect(PRIVATE_KEY_MARKERS.test(painted)).toBe(false);
+      }
+    }
+  });
+});
