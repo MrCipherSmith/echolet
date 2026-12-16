@@ -80,23 +80,39 @@ function headerLine(state: OperatorState): string {
 interface FooterKey {
   readonly label: string;
   readonly rank: number;
+  readonly isAvailable?: (state: OperatorState) => boolean;
 }
+
+const hasActiveProfile = (state: OperatorState): boolean =>
+  state.profiles[state.activeProfile] !== undefined;
+
+const canHistory = (state: OperatorState): boolean =>
+  hasActiveProfile(state) && state.selectedContactId !== null;
+
+const canImportCard = (state: OperatorState): boolean =>
+  state.profiles[state.activeProfile]?.contactCardPath !== undefined;
+
+const canCycleContact = (state: OperatorState): boolean =>
+  hasActiveProfile(state) && state.contacts.length > 0;
+
+const canCycleProfile = (state: OperatorState): boolean =>
+  hasActiveProfile(state) && state.profiles.length >= 2;
 
 const FOOTER_KEYS: readonly FooterKey[] = [
   { label: "[1-5] pane", rank: 3 },
-  { label: "[p] poll", rank: 4 },
-  { label: "[d] doctor", rank: 5 },
-  { label: "[r] publish", rank: 6 },
-  { label: "[h] history", rank: 7 },
-  { label: "[i] import", rank: 8 },
-  { label: "[c] contact", rank: 9 },
-  { label: "[t] profile", rank: 10 },
+  { label: "[p] poll", rank: 4, isAvailable: hasActiveProfile },
+  { label: "[d] doctor", rank: 5, isAvailable: hasActiveProfile },
+  { label: "[r] publish", rank: 6, isAvailable: hasActiveProfile },
+  { label: "[h] history", rank: 7, isAvailable: canHistory },
+  { label: "[i] import", rank: 8, isAvailable: canImportCard },
+  { label: "[c] contact", rank: 9, isAvailable: canCycleContact },
+  { label: "[t] profile", rank: 10, isAvailable: canCycleProfile },
   { label: "[?] help", rank: 2 },
   { label: "[q] quit", rank: 1 },
 ];
 
 const FOOTER_KEYS_HELP_OPEN: readonly FooterKey[] = FOOTER_KEYS.map((entry) =>
-  entry.label === "[?] help" ? { label: "[?] close", rank: entry.rank } : entry);
+  entry.label === "[?] help" ? { ...entry, label: "[?] close" } : entry);
 
 const FOOTER_SEPARATOR = "  ";
 
@@ -147,7 +163,9 @@ function footerLine(state: OperatorState, cols: number): string {
      */
     return `${submitLabel(input)}[esc] cancel  [ctrl-c] quit`;
   }
-  return fitFooter(state.help === true ? FOOTER_KEYS_HELP_OPEN : FOOTER_KEYS, cols);
+  const entries = (state.help === true ? FOOTER_KEYS_HELP_OPEN : FOOTER_KEYS)
+    .filter((entry) => entry.isAvailable === undefined || entry.isAvailable(state));
+  return fitFooter(entries, cols);
 }
 
 /**
@@ -215,38 +233,57 @@ function activityLine(state: OperatorState): string {
  * operator, and this is it. It replaces the pane body rather than floating over it, so it inherits
  * the frame's shape, the notice and the escape-free guarantee without a second layout to audit.
  */
-const HELP_LINES_HEAD: readonly string[] = [
-  "key bindings",
-  "  1-5        select pane",
-  "  enter      start the next registration step (profiles pane, while one is left)",
-  "  p          poll",
-  "  d          doctor",
-  "  r          relay publish",
-  "  h          history for the selected contact",
-  "  w          write a message (history pane, with a contact selected)",
-  "  i          import the contact card named at startup",
-  "  c          next contact",
-  "  t          next profile",
-  "  ?          close this list",
+interface HelpRow {
+  readonly line: string;
+  readonly isAvailable?: (state: OperatorState) => boolean;
+}
+
+const HELP_PANE_ROWS: readonly HelpRow[] = [
+  { line: "  1-5        select pane" },
+  { line: "  enter      start the next registration step (profiles pane, while one is left)" },
+  { line: "  p          poll", isAvailable: hasActiveProfile },
+  { line: "  d          doctor", isAvailable: hasActiveProfile },
+  { line: "  r          relay publish", isAvailable: hasActiveProfile },
+  { line: "  h          history for the selected contact", isAvailable: canHistory },
+  { line: "  w          write a message (history pane, with a contact selected)" },
+  { line: "  i          import the contact card named at startup", isAvailable: canImportCard },
+  { line: "  c          next contact", isAvailable: canCycleContact },
+  { line: "  t          next profile", isAvailable: canCycleProfile },
+  { line: "  ?          close this list" },
+  { line: "  q          quit (ctrl-c also quits)" },
 ];
 
 /**
- * The list's own quit row, named by who actually owns the keyboard (`mapKey`'s own order: modal,
- * compose row, panes) rather than by a constant that cannot ask.
- *
- * MEASURED (004-T30-tests F-005): a static `q` row was dead wherever the compose row or a modal owned
- * the keyboard, and `overlayModal` — which has no idea what it is covering — could truncate the row
- * to just the dead half (F-003). Asking here is the same fix `footerLine` already makes for the same
- * reason.
+ * The bindings live for whoever currently owns the keyboard (`mapKey`'s own order: modal, compose
+ * row, panes), filtered by the active state preconditions so the help list never advertises a key
+ * that is dead or hijacked.
  */
-function helpQuitLine(state: OperatorState): string {
-  return state.modal !== undefined || state.input !== undefined
-    ? "  ctrl-c     quit"
-    : "  q          quit (ctrl-c also quits)";
-}
-
 function helpLines(state: OperatorState): readonly string[] {
-  return [...HELP_LINES_HEAD, helpQuitLine(state)];
+  if (state.modal !== undefined) {
+    return [
+      "key bindings",
+      "  y          trust",
+      "  n          reject",
+      "  esc        cancel",
+      "  ctrl-c     quit",
+    ];
+  }
+  const input = state.input;
+  if (input !== undefined) {
+    const submit = submitLabel(input).trimEnd();
+    return [
+      "key bindings",
+      ...(submit === "" ? [] : [`  ${submit}`]),
+      "  esc        cancel",
+      "  ctrl-c     quit",
+    ];
+  }
+  return [
+    "key bindings",
+    ...HELP_PANE_ROWS
+      .filter((row) => row.isAvailable === undefined || row.isAvailable(state))
+      .map((row) => row.line),
+  ];
 }
 
 /**
