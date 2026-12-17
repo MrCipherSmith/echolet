@@ -9,19 +9,14 @@ import { formatInstant, labelled, padOrClip } from "./text";
  * and a pure `format…Lines` over the snapshot, so every assertion is a value comparison and no
  * test needs a terminal.
  *
- * **The roster is deliberately partial and says so.** The frozen eight-command CLI surface has no
- * command that lists pinned contacts: `doctor` reports `contact_count` and nothing else, and
- * `Profile.listContacts()` has no entry point. The two alternatives were rejected — adding a ninth
- * command reopens a frozen decision, and reading the encrypted store directly would require the
- * TUI to hold the 32-byte store key, which is precisely what AC5 forbids. So the pane lists the
- * contacts it observed being imported through the trust modal, cross-checks the count against
- * `doctor`, and states the discrepancy rather than showing a plausible list that is silently short.
- * See the design note §6.
+ * `doctor` now enumerates `data.contacts` for the `contacts` pane (Branch A, ordinal 2), while
+ * this profiles pane retains its session-observed roster and count cross-check for callers that
+ * construct `buildProfilesSnapshot` directly.
  *
- * An import is the only thing that can put a contact on this list. `contact export` creates no
- * trust — a card this session handed out is not a pinned contact — and it has no key binding on
- * this surface either, so the roster names exactly one category and this comment says so. (Flow 003
- * T2 §1.2: the earlier wording here claimed both categories and no code path produced the other.)
+ * An import is the only thing that can put a contact on this session-observed roster. `contact
+ * export` creates no trust — a card this session handed out is not a pinned contact — and it has
+ * no key binding on this surface either, so the roster names exactly one category and this comment
+ * says so.
  */
 
 export interface ProfilesRow {

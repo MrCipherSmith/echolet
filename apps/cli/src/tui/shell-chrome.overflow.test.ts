@@ -121,7 +121,7 @@ describe("D-2: no pane drops rows in silence", () => {
     }));
 
     expectTruncationIsDeclared(
-      renderFrame(stateWith({ pane: "rejections", rejections }), MIN_VIEWPORT),
+      renderFrame(stateWith({ pane: "mailbox", rejections }), MIN_VIEWPORT),
       rejections.map((rejection) => rejection.envelopeId),
     );
   });

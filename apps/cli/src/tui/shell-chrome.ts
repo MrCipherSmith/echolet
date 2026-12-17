@@ -1,9 +1,10 @@
+import { buildContactsSnapshot, formatContactsLines } from "./contacts-pane";
 import { buildHistorySnapshot, formatHistoryLines } from "./history-pane";
 import { buildMailboxSnapshot, formatMailboxLines } from "./mailbox-pane";
 import { renderModal, resolveModalPanelSize } from "./modal-host";
 import { fitPane } from "./pane-fit";
 import { buildProfilesSnapshot, formatProfilesLines } from "./profiles-pane";
-import { PANE_IDS, type Frame, type InputState, type OperatorState, type PaneId, type Viewport } from "./state";
+import { PANE_IDS, nextSetupStep, type Frame, type InputState, type OperatorState, type PaneId, type Viewport } from "./state";
 import { clipLine, codePoints, padOrClip, utf8Bytes } from "./text";
 
 /**
@@ -61,10 +62,29 @@ const HEAD_ROWS = 3;
 /** Rows of chrome below it: the activity line and the key footer. */
 const TAIL_ROWS = 2;
 
-function headerLine(state: OperatorState): string {
+function headerLine(state: OperatorState, cols: number): string {
   const profile = state.profiles[state.activeProfile];
-  const tabs = PANE_IDS.map((pane, index) => (pane === state.pane ? `[${index + 1} ${pane}]` : ` ${index + 1} ${pane} `)).join("");
-  return `echolet operator · ${profile?.label ?? "no profile"} ·${tabs}`;
+  const label = profile?.label ?? "no profile";
+  const fullTabs = PANE_IDS.map((pane, index) => (pane === state.pane ? `[${index + 1} ${pane}]` : ` ${index + 1} ${pane} `)).join("");
+  const tier1 = `echolet operator · ${label} ·${fullTabs}`;
+  if (codePoints(tier1).length <= cols) return tier1;
+
+  const tier2 = `operator · ${label} ·${fullTabs}`;
+  if (codePoints(tier2).length <= cols) return tier2;
+
+  const compactTabs = PANE_IDS.map((pane, index) => (pane === state.pane ? `[${index + 1} ${pane}]` : ` ${index + 1} `)).join("");
+  const tier3 = `operator · ${label} ·${compactTabs}`;
+  if (codePoints(tier3).length <= cols) return tier3;
+
+  const prefix = "operator · ";
+  const suffix = ` ·${compactTabs}`;
+  const labelRoom = cols - codePoints(prefix).length - codePoints(suffix).length;
+  if (labelRoom >= 4) {
+    const clipped = `${codePoints(label).slice(0, labelRoom - 1).join("")}…`;
+    return `${prefix}${clipped}${suffix}`;
+  }
+  const bareRoom = Math.max(0, cols - codePoints(suffix).length);
+  return bareRoom > 0 ? `${clipLine(label, bareRoom)}${suffix}` : clipLine(compactTabs, cols);
 }
 
 /**
@@ -80,23 +100,65 @@ function headerLine(state: OperatorState): string {
 interface FooterKey {
   readonly label: string;
   readonly rank: number;
+  readonly isAvailable?: (state: OperatorState) => boolean;
 }
 
+const hasActiveProfile = (state: OperatorState): boolean =>
+  state.profiles[state.activeProfile] !== undefined;
+
+const canHistory = (state: OperatorState): boolean =>
+  hasActiveProfile(state) && state.selectedContactId !== null;
+
+const contactsSnapshotFor = (state: OperatorState) => {
+  const profile = state.profiles[state.activeProfile];
+  return buildContactsSnapshot({
+    profileLabel: profile?.label ?? "",
+    pinned: state.pinnedContacts ?? [],
+    observed: state.contacts,
+    candidates: profile?.contactCandidates ?? [],
+    selected: state.contactsCursor ?? 0,
+    nowMs: state.observedAtMs ?? 0,
+    busy: state.busy,
+    interactive: state.modal === undefined && state.input === undefined,
+  });
+};
+
+const canNavigateContacts = (state: OperatorState): boolean =>
+  hasActiveProfile(state) && state.pane === "contacts" && contactsSnapshotFor(state).rows.length > 0;
+
+const canNameContact = (state: OperatorState): boolean =>
+  !state.busy && canNavigateContacts(state);
+
+const canImportCandidate = (state: OperatorState): boolean =>
+  hasActiveProfile(state) && state.pane === "contacts" && contactsSnapshotFor(state).selectedRow?.provenance === "candidate";
+
+const canEnterSetup = (state: OperatorState): boolean => {
+  const profile = state.profiles[state.activeProfile];
+  return state.pane === "profiles" && !state.busy && profile !== undefined && nextSetupStep(profile) !== undefined;
+};
+
+const canEnterContactHistory = (state: OperatorState): boolean => {
+  if (!hasActiveProfile(state) || state.pane !== "contacts") return false;
+  const selected = contactsSnapshotFor(state).selectedRow;
+  return selected !== undefined && selected.provenance !== "candidate";
+};
+
+const canCycleProfile = (state: OperatorState): boolean =>
+  hasActiveProfile(state) && state.profiles.length >= 2;
+
 const FOOTER_KEYS: readonly FooterKey[] = [
-  { label: "[1-5] pane", rank: 3 },
-  { label: "[p] poll", rank: 4 },
-  { label: "[d] doctor", rank: 5 },
-  { label: "[r] publish", rank: 6 },
-  { label: "[h] history", rank: 7 },
-  { label: "[i] import", rank: 8 },
-  { label: "[c] contact", rank: 9 },
-  { label: "[t] profile", rank: 10 },
+  { label: "[1-4] pane", rank: 3 },
+  { label: "[p] poll", rank: 4, isAvailable: hasActiveProfile },
+  { label: "[d] doctor", rank: 5, isAvailable: hasActiveProfile },
+  { label: "[r] publish", rank: 6, isAvailable: hasActiveProfile },
+  { label: "[h] history", rank: 7, isAvailable: canHistory },
+  { label: "[t] profile", rank: 8, isAvailable: canCycleProfile },
   { label: "[?] help", rank: 2 },
   { label: "[q] quit", rank: 1 },
 ];
 
 const FOOTER_KEYS_HELP_OPEN: readonly FooterKey[] = FOOTER_KEYS.map((entry) =>
-  entry.label === "[?] help" ? { label: "[?] close", rank: entry.rank } : entry);
+  entry.label === "[?] help" ? { ...entry, label: "[?] close" } : entry);
 
 const FOOTER_SEPARATOR = "  ";
 
@@ -147,7 +209,9 @@ function footerLine(state: OperatorState, cols: number): string {
      */
     return `${submitLabel(input)}[esc] cancel  [ctrl-c] quit`;
   }
-  return fitFooter(state.help === true ? FOOTER_KEYS_HELP_OPEN : FOOTER_KEYS, cols);
+  const entries = (state.help === true ? FOOTER_KEYS_HELP_OPEN : FOOTER_KEYS)
+    .filter((entry) => entry.isAvailable === undefined || entry.isAvailable(state));
+  return fitFooter(entries, cols);
 }
 
 /**
@@ -160,6 +224,8 @@ function submitLabel(input: InputState): string {
   switch (input.field) {
     case "message":
       return "[enter] send  ";
+    case "contact-name":
+      return "[enter] save  ";
     case "relay-url":
     case "export-path":
     case "card-path":
@@ -215,38 +281,60 @@ function activityLine(state: OperatorState): string {
  * operator, and this is it. It replaces the pane body rather than floating over it, so it inherits
  * the frame's shape, the notice and the escape-free guarantee without a second layout to audit.
  */
-const HELP_LINES_HEAD: readonly string[] = [
-  "key bindings",
-  "  1-5        select pane",
-  "  enter      start the next registration step (profiles pane, while one is left)",
-  "  p          poll",
-  "  d          doctor",
-  "  r          relay publish",
-  "  h          history for the selected contact",
-  "  w          write a message (history pane, with a contact selected)",
-  "  i          import the contact card named at startup",
-  "  c          next contact",
-  "  t          next profile",
-  "  ?          close this list",
+interface HelpRow {
+  readonly line: string;
+  readonly isAvailable?: (state: OperatorState) => boolean;
+}
+
+const HELP_PANE_ROWS: readonly HelpRow[] = [
+  { line: "  1-4        select pane" },
+  { line: "  enter      start the next registration step", isAvailable: canEnterSetup },
+  { line: "  enter      open history for the selected contact", isAvailable: canEnterContactHistory },
+  { line: "  j          next contact or card", isAvailable: canNavigateContacts },
+  { line: "  k          previous contact or card", isAvailable: canNavigateContacts },
+  { line: "  p          poll", isAvailable: hasActiveProfile },
+  { line: "  d          doctor", isAvailable: hasActiveProfile },
+  { line: "  r          relay publish", isAvailable: hasActiveProfile },
+  { line: "  h          history for the selected contact", isAvailable: canHistory },
+  { line: "  w          write a message (history pane, with a contact selected)" },
+  { line: "  i          import the highlighted contact card", isAvailable: canImportCandidate },
+  { line: "  n          name the highlighted contact or card locally", isAvailable: canNameContact },
+  { line: "  t          next profile", isAvailable: canCycleProfile },
+  { line: "  ?          close this list" },
+  { line: "  q          quit (ctrl-c also quits)" },
 ];
 
 /**
- * The list's own quit row, named by who actually owns the keyboard (`mapKey`'s own order: modal,
- * compose row, panes) rather than by a constant that cannot ask.
- *
- * MEASURED (004-T30-tests F-005): a static `q` row was dead wherever the compose row or a modal owned
- * the keyboard, and `overlayModal` — which has no idea what it is covering — could truncate the row
- * to just the dead half (F-003). Asking here is the same fix `footerLine` already makes for the same
- * reason.
+ * The bindings live for whoever currently owns the keyboard (`mapKey`'s own order: modal, compose
+ * row, panes), filtered by the active state preconditions so the help list never advertises a key
+ * that is dead or hijacked.
  */
-function helpQuitLine(state: OperatorState): string {
-  return state.modal !== undefined || state.input !== undefined
-    ? "  ctrl-c     quit"
-    : "  q          quit (ctrl-c also quits)";
-}
-
 function helpLines(state: OperatorState): readonly string[] {
-  return [...HELP_LINES_HEAD, helpQuitLine(state)];
+  if (state.modal !== undefined) {
+    return [
+      "key bindings",
+      "  y          trust",
+      "  n          reject",
+      "  esc        cancel",
+      "  ctrl-c     quit",
+    ];
+  }
+  const input = state.input;
+  if (input !== undefined) {
+    const submit = submitLabel(input).trimEnd();
+    return [
+      "key bindings",
+      ...(submit === "" ? [] : [`  ${submit}`]),
+      "  esc        cancel",
+      "  ctrl-c     quit",
+    ];
+  }
+  return [
+    "key bindings",
+    ...HELP_PANE_ROWS
+      .filter((row) => row.isAvailable === undefined || row.isAvailable(state))
+      .map((row) => row.line),
+  ];
 }
 
 /**
@@ -269,29 +357,13 @@ function paneLines(state: OperatorState, pane: PaneId, width: number, bodyRows: 
       if (profile === undefined) return [clipLine("no profile configured — run init first", width)];
       return formatProfilesLines(buildProfilesSnapshot({ profile, contacts: state.contacts, health: state.health }), width, bodyRows);
     }
+    case "contacts": {
+      return formatContactsLines(contactsSnapshotFor(state), width, bodyRows);
+    }
     case "mailbox":
       return formatMailboxLines(buildMailboxSnapshot({ mailbox: state.mailbox, rejections: state.rejections }), width, bodyRows);
     case "history":
       return formatHistoryLines(buildHistorySnapshot({ entries: state.history, selectedContactId: state.selectedContactId }), width, bodyRows);
-    case "rejections": {
-      const snapshot = buildMailboxSnapshot({ mailbox: state.mailbox, rejections: state.rejections });
-      if (snapshot.rejectionCount === 0) return [clipLine("no permanently rejected envelopes in the last poll", width)];
-      return fitPane({
-        head: [`${snapshot.rejectionCount} rejected by the last poll`],
-        rows: snapshot.rejectionLines.map((line) => `  ${line}`),
-        // The untriaged rejections are the ones that arrived last; `poll` reports them in arrival
-        // order, so the tail is what the operator has not yet decided about.
-        keep: "tail",
-      }, bodyRows, width);
-    }
-    case "health": {
-      const snapshot = buildProfilesSnapshot({
-        profile: profile ?? { label: "-", profileDir: "-", relayUrl: state.health.relayUrl, storeKeyEnv: "-", identityId: "-", deviceId: "-", contactCount: 0, published: false },
-        contacts: state.contacts,
-        health: state.health,
-      });
-      return [clipLine(snapshot.healthLine, width), "", clipLine(`status  ${state.health.status}`, width)];
-    }
     default:
       return [];
   }
@@ -370,7 +442,7 @@ export function renderFrame(state: OperatorState, viewport: Viewport): Frame {
     return degraded;
   }
 
-  const head = [UNAUDITED_NOTICE, headerLine(state), "─".repeat(cols)].slice(0, Math.min(HEAD_ROWS, rows));
+  const head = [UNAUDITED_NOTICE, headerLine(state, cols), "─".repeat(cols)].slice(0, Math.min(HEAD_ROWS, rows));
   const tail = [activityLine(state), footerLine(state, cols)].slice(0, Math.max(0, Math.min(TAIL_ROWS, rows - head.length)));
 
   const bodyRows = Math.max(0, rows - head.length - tail.length);

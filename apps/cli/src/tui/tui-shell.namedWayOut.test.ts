@@ -132,7 +132,7 @@ const NAMED_KEY_SEQUENCES: Readonly<Record<string, string>> = {
 /**
  * The keystroke a printed token stands for, or `undefined` when the token names no single key.
  *
- * `[1-5]` and `[y/N]` name no one key and are not tokens: they must not absorb a nearby "quit" and
+ * `[1-4]` and `[y/N]` name no one key and are not tokens: they must not absorb a nearby "quit" and
  * turn an unattributed advertisement into an attributed one.
  */
 function keySequence(token: string): string | undefined {
@@ -224,7 +224,19 @@ function profile(overrides: Partial<ProfileView> = {}): ProfileView {
     state: "ready",
     storeKeyPresent: true,
     setup: ["ok", "ok", "ok", "ok", "ok", "ok"],
-    contactCardPath: "/tmp/echolet-named-way-out/bob-card.json",
+    contactCandidates: [{
+      path: "/tmp/echolet-named-way-out/bob-card.json",
+      name: "Bob",
+      readable: true,
+      createdAtMs: OBSERVED_AT_MS - 60_000,
+      expiresAtMs: OBSERVED_AT_MS + 86_400_000,
+      identifiers: {
+        identity_id: CONTACT.identityId,
+        device_id: CONTACT.deviceId,
+        device_pubkey: CONTACT.devicePubkey,
+        signal_identity_key: CONTACT.signalIdentityKey,
+      },
+    }],
     ...overrides,
   };
 }
@@ -287,8 +299,10 @@ const STATES: readonly { readonly name: string; readonly state: OperatorState }[
   { name: "profiles pane, registered", state: baseState({ pane: "profiles" }) },
   { name: "mailbox pane", state: baseState({ pane: "mailbox" }) },
   { name: "conversation pane, continuation rows", state: baseState({ pane: "history" }) },
-  { name: "rejections pane", state: baseState({ pane: "rejections" }) },
-  { name: "health pane", state: baseState({ pane: "health" }) },
+  { name: "contacts pane, pinned selected", state: baseState({ pane: "contacts", pinnedContacts: [CONTACT], contactsCursor: 0 }) },
+  { name: "contacts pane, candidate selected", state: baseState({ pane: "contacts", pinnedContacts: [CONTACT], contactsCursor: 1 }) },
+  { name: "contacts pane, empty", state: baseState({ pane: "contacts", profiles: [profile({ contactCandidates: [] })], contacts: [], pinnedContacts: [] }) },
+  { name: "compose row open, contact-name", state: baseState({ pane: "contacts", pinnedContacts: [CONTACT], input: { field: "contact-name", buffer: "Bob Local", renderedAt: OBSERVED_AT_MS, maxBytes: 128 } }) },
   { name: "key list open", state: baseState({ help: true }) },
   { name: "command in flight", state: baseState({ busy: true }) },
   { name: "command in flight, key list open", state: baseState({ busy: true, help: true }) },
@@ -379,7 +393,7 @@ describe("AC8, second clause: the console names a way out, and the one it names 
       advertisedWaysOut([line]).map((advertisement) => advertisement.sequence);
 
     // The footer, in both of the forms `footerLine` builds.
-    expect(read("[1-5] pane  [p] poll  [?] help  [q] quit")).toEqual(["q"]);
+    expect(read("[1-4] pane  [p] poll  [?] help  [q] quit")).toEqual(["q"]);
     expect(read("[enter] send  [esc] cancel  [ctrl-c] quit")).toEqual([CTRL_C]);
     // The key list, whose one line names two keys and must be read as naming both.
     expect(read("  q          quit (ctrl-c also quits)")).toEqual(["q", CTRL_C]);
@@ -445,5 +459,320 @@ describe("AC8, second clause: the console names a way out, and the one it names 
         + (reading.advertised.length === 0 ? "" : ` (it does name ${reading.advertised.map((advertisement) => printable(advertisement.sequence)).join(", ")})`));
 
     expect(silences, `${String(silences.length)} frame(s) leave the operator to guess:\n${silences.join("\n")}`).toEqual([]);
+  });
+});
+
+/*
+ * ── FLOW 004 T33: WIDENED ADVERTISED-KEY HONESTY (RED PHASE) ───────────────────────────────────
+ *
+ * The first describe block above scans only `QUIT_WORD`. This block widens the same honesty
+ * invariant to EVERY key the console advertises on any painted frame: bracketed bindings in the
+ * footer, modal, and setup header; key-list rows in `HELP_LINES_HEAD` / `helpQuitLine` (including
+ * when partially occluded by `overlayModal`); prose `ctrl-c` hints; and degraded-frame prompts.
+ */
+
+import type { Intent } from "./tui-shell";
+import { modalIntent, trustModalIsComplete } from "./modal-host";
+import { PANE_IDS, nextSetupStep } from "./state";
+
+type AdvertisementSource = "bracket" | "help-row" | "degraded" | "prose";
+
+interface AdvertisedKey {
+  readonly token: string;
+  readonly sequences: readonly string[];
+  readonly source: AdvertisementSource;
+  readonly line: string;
+}
+
+const BRACKET_BINDING = /\[([^\]]{1,12})\]/g;
+const HELP_ROW_TOKEN = /^ {2}(\d-\d|ctrl[-+]c|\^c|enter|return|esc|escape|[a-z?])(?:\s{5,}\S|\s*[│╭╰])/i;
+const PROSE_CTRL_C = /(?<![\w-])(ctrl[-+]c|\^c)(?![\w-])/gi;
+const DEGRADED_PRESS = /\bpress\s+(ctrl[-+]c|\^c|esc|escape|enter|return|[b-z?])\s+to\s+quit\b/gi;
+
+function expandKeyToken(raw: string, allowBareSingleLetter: boolean): readonly string[] | undefined {
+  const trimmed = raw.trim();
+  const range = /^(\d)-(\d)$/.exec(trimmed);
+  if (range !== null) {
+    const start = Number(range[1]);
+    const end = Number(range[2]);
+    if (start <= end) {
+      return Array.from({ length: end - start + 1 }, (_unused, offset) => String(start + offset));
+    }
+    return undefined;
+  }
+  const named = NAMED_KEY_SEQUENCES[trimmed.toLowerCase()];
+  if (named !== undefined) return [named];
+  if ([...trimmed].length === 1 && !/\s/.test(trimmed)) {
+    if (!allowBareSingleLetter && trimmed.toLowerCase() === "a") return undefined;
+    return [trimmed.toLowerCase()];
+  }
+  return undefined;
+}
+
+function advertisedKeys(frame: readonly string[]): readonly AdvertisedKey[] {
+  const found: AdvertisedKey[] = [];
+  for (const rawLine of frame) {
+    const line = rawLine.trimEnd();
+
+    for (const match of line.matchAll(BRACKET_BINDING)) {
+      const inner = match[1] ?? "";
+      const sequences = expandKeyToken(inner, true);
+      if (sequences !== undefined) {
+        found.push({ token: inner.trim(), sequences, source: "bracket", line });
+      }
+    }
+
+    const helpMatch = HELP_ROW_TOKEN.exec(line);
+    if (helpMatch !== null) {
+      const token = helpMatch[1] ?? "";
+      const sequences = expandKeyToken(token, true);
+      if (sequences !== undefined) {
+        found.push({ token, sequences, source: "help-row", line });
+      }
+      const tail = line.slice(helpMatch[0].length);
+      for (const prose of tail.matchAll(PROSE_CTRL_C)) {
+        const ctrlToken = prose[1] ?? "";
+        const ctrlSeq = expandKeyToken(ctrlToken, false);
+        if (ctrlSeq !== undefined) {
+          found.push({ token: ctrlToken, sequences: ctrlSeq, source: "prose", line });
+        }
+      }
+    }
+
+    for (const match of line.matchAll(DEGRADED_PRESS)) {
+      const token = match[1] ?? "";
+      const sequences = expandKeyToken(token, false);
+      if (sequences !== undefined) {
+        found.push({ token, sequences, source: "degraded", line });
+      }
+    }
+  }
+  return found;
+}
+
+function intentMatchesAdvertisement(
+  ad: AdvertisedKey,
+  sequence: string,
+  intent: Intent | undefined,
+  state: OperatorState,
+): boolean {
+  if (intent === undefined) return false;
+  const key = ad.token.toLowerCase();
+
+  if (ad.source === "degraded" || ad.source === "prose") {
+    return intent.kind === "quit";
+  }
+
+  if (key === "1-4" || key === "1-5") {
+    const expectedPane = PANE_IDS[Number(sequence) - 1];
+    return expectedPane !== undefined && intent.kind === "select-pane" && intent.pane === expectedPane;
+  }
+
+  switch (key) {
+    case "ctrl-c":
+    case "ctrl+c":
+    case "^c":
+    case "q":
+      return intent.kind === "quit";
+    case "?":
+      return intent.kind === "toggle-help";
+    case "p":
+      return intent.kind === "run" && intent.request.command === "poll";
+    case "d":
+      return intent.kind === "run" && intent.request.command === "doctor";
+    case "r":
+      return intent.kind === "run" && intent.request.command === "relay publish";
+    case "h":
+      return intent.kind === "run" && intent.request.command === "history";
+    case "i":
+      return intent.kind === "run" && intent.request.command === "contact import";
+    case "w":
+      return intent.kind === "input-open" && intent.field === "message";
+    case "j":
+    case "k":
+      return intent.kind === "move-contacts-cursor";
+    case "t":
+      return intent.kind === "select-profile";
+    case "y":
+      return intent.kind === "trust-confirm";
+    case "n":
+      return state.modal !== undefined
+        ? intent.kind === "trust-cancel"
+        : intent.kind === "input-open" && intent.field === "contact-name";
+    case "esc":
+    case "escape":
+      return state.modal !== undefined ? intent.kind === "trust-cancel" : intent.kind === "input-cancel";
+    case "enter":
+    case "return":
+      if (ad.source === "bracket" && (ad.line.includes("[enter] send") || ad.line.includes("[enter] run") || ad.line.includes("[enter] save"))) {
+        return intent.kind === "input-submit";
+      }
+      if (state.pane === "contacts") {
+        return intent.kind === "select-contact";
+      }
+      return intent.kind === "run" || intent.kind === "input-open";
+    default:
+      return false;
+  }
+}
+
+const BUSY_BANNER = "running… (busy — a command key starts nothing)";
+const COMMAND_KEYS = new Set(["p", "d", "r", "h", "i", "w", "n", "enter", "return"]);
+
+function isDocumentedPreconditionRefusal(ad: AdvertisedKey, frameText: string, state: OperatorState): boolean {
+  // Surface ownership mismatch (`modal` or `input` hijacking pane/help bindings) is NEVER a documented precondition.
+  if (state.modal !== undefined || state.input !== undefined) return false;
+
+  const key = ad.token.toLowerCase();
+  if (state.busy && COMMAND_KEYS.has(key) && frameText.includes(BUSY_BANNER)) {
+    return true;
+  }
+  const activeProfile = state.profiles[state.activeProfile];
+  if (key === "w") {
+    return state.pane !== "history" || state.selectedContactId === null || activeProfile?.published !== true;
+  }
+  if (key === "enter" || key === "return") {
+    return state.pane !== "profiles" || activeProfile === undefined || nextSetupStep(activeProfile) === undefined;
+  }
+  return false;
+}
+
+function isDocumentedReducerRefusal(state: OperatorState, intent: Intent): boolean {
+  if (intent.kind !== "trust-confirm") return false;
+  return state.modal !== undefined && (state.modal.renderedAt === null || !trustModalIsComplete(state.modal));
+}
+
+function keyboardOwner(state: OperatorState): string {
+  if (state.modal !== undefined) return "modal";
+  if (state.input !== undefined) return "compose";
+  return "pane";
+}
+
+describe("Widened advertised-key honesty (T33 RED): every painted key matches its live binding", () => {
+  it("anti-vacuity: recognizes every printed key shape and rejects non-advertisement text", () => {
+    const read = (lines: readonly string[]): readonly { readonly token: string; readonly sequences: readonly string[]; readonly source: AdvertisementSource }[] =>
+      advertisedKeys(lines).map(({ token, sequences, source }) => ({ token, sequences, source }));
+
+    // Footer & modal bracketed bindings, including multi-key range [1-4] and contacts action row.
+    expect(read(["[1-4] pane  [p] poll  [d] doctor  [r] publish  [h] history  [t] profile  [?] help  [q] quit"])).toEqual([
+      { token: "1-4", sequences: ["1", "2", "3", "4"], source: "bracket" },
+      { token: "p", sequences: ["p"], source: "bracket" },
+      { token: "d", sequences: ["d"], source: "bracket" },
+      { token: "r", sequences: ["r"], source: "bracket" },
+      { token: "h", sequences: ["h"], source: "bracket" },
+      { token: "t", sequences: ["t"], source: "bracket" },
+      { token: "?", sequences: ["?"], source: "bracket" },
+      { token: "q", sequences: ["q"], source: "bracket" },
+    ]);
+    expect(read(["[j] next  [k] prev  [i] import  [n] name"])).toEqual([
+      { token: "j", sequences: ["j"], source: "bracket" },
+      { token: "k", sequences: ["k"], source: "bracket" },
+      { token: "i", sequences: ["i"], source: "bracket" },
+      { token: "n", sequences: ["n"], source: "bracket" },
+    ]);
+    expect(read(["[y] trust  [n] reject  [esc] cancel  [ctrl-c] quit"])).toEqual([
+      { token: "y", sequences: ["y"], source: "bracket" },
+      { token: "n", sequences: ["n"], source: "bracket" },
+      { token: "esc", sequences: [ESC], source: "bracket" },
+      { token: "ctrl-c", sequences: [CTRL_C], source: "bracket" },
+    ]);
+    expect(read(["[enter] send  [esc] cancel  [ctrl-c] quit"])).toEqual([
+      { token: "enter", sequences: ["\r"], source: "bracket" },
+      { token: "esc", sequences: [ESC], source: "bracket" },
+      { token: "ctrl-c", sequences: [CTRL_C], source: "bracket" },
+    ]);
+
+    // Help-list left-column rows, including prose ctrl-c and modal-occluded prefixes.
+    expect(read([
+      "key bindings",
+      "  1-4        select pane",
+      "  enter      start the next registration step (profiles pane, while one is left)",
+      "  w          write a message (history pane, with a contact selected)",
+      "  ?          close this list",
+      "  q          quit (ctrl-c also quits)",
+      "  ctrl-c     quit",
+      "  1-4   │  profile: alice",
+      "  1-4   ╭─────────────────────────────────────────╮",
+    ])).toEqual([
+      { token: "1-4", sequences: ["1", "2", "3", "4"], source: "help-row" },
+      { token: "enter", sequences: ["\r"], source: "help-row" },
+      { token: "w", sequences: ["w"], source: "help-row" },
+      { token: "?", sequences: ["?"], source: "help-row" },
+      { token: "q", sequences: ["q"], source: "help-row" },
+      { token: "ctrl-c", sequences: [CTRL_C], source: "prose" },
+      { token: "ctrl-c", sequences: [CTRL_C], source: "help-row" },
+      { token: "1-4", sequences: ["1", "2", "3", "4"], source: "help-row" },
+      { token: "1-4", sequences: ["1", "2", "3", "4"], source: "help-row" },
+    ]);
+
+    // Degraded-frame instructions.
+    expect(read(["resize, or press q to quit", "resize, or press ctrl-c to quit"])).toEqual([
+      { token: "q", sequences: ["q"], source: "degraded" },
+      { token: "ctrl-c", sequences: [CTRL_C], source: "degraded" },
+    ]);
+
+    // Non-advertisements must NOT be matched: header tabs, activity exit codes, history metadata/body,
+    // contact IDs, timestamps, rejection codes, and CLI [y/N] prompts.
+    expect(read([
+      "echolet operator · alice ·[1 profiles] 2 contacts  3 history  4 mailbox",
+      "poll → ok (exit 0)",
+      "running… (busy — a command key starts nothing) poll → ok (exit 0)",
+      "  1  outbound  2f7c1b00-5428-4ae6-87da-bcdd8fb42ec5",
+      "    body 0 xxxxxxxxxx",
+      "  Kx8dq0vY2mN4pR7sT1uW3xZ5aB6cD8eF0gH2iJ4kL6M  0f3a1c72-4d5e-4a6b-8c9d-1e2f3a4b5c6d",
+      "  8b1d0c44-1f2e-4a3b-9c8d-7e6f5a4b3c2d  UNKNOWN_SENDER",
+      "Trust these contact identifiers? [y/N]",
+      "press the documented key to quit",
+    ])).toEqual([]);
+
+    // Sanity check on the real sweep: scanner must fire heavily on real painted frames.
+    const realAds = STATES.flatMap(({ state }) =>
+      VIEWPORTS.flatMap((viewport) => advertisedKeys(renderFrame(state, viewport))));
+    expect(realAds.length).toBeGreaterThan(0);
+    // Keep modalIntent import verified against modal tokens.
+    expect(modalIntent(decodeKey("y"))).toBe("trust-confirm");
+  });
+
+  it("never advertises a key that is dead or hijacked in that state", () => {
+    const failures: string[] = [];
+
+    for (const { name, state } of STATES) {
+      const owner = keyboardOwner(state);
+      for (const viewport of VIEWPORTS) {
+        const frame = renderFrame(state, viewport);
+        const frameText = frame.join("\n");
+        const ads = advertisedKeys(frame);
+
+        for (const ad of ads) {
+          for (const seq of ad.sequences) {
+            const intent = mapKey(decodeKey(seq), state);
+            const matched = intentMatchesAdvertisement(ad, seq, intent, state);
+
+            if (!matched) {
+              if (isDocumentedPreconditionRefusal(ad, frameText, state)) continue;
+              const reason = owner !== "pane"
+                ? `dead/hijacked under ${owner} keyboard ownership (got ${intent?.kind ?? "undefined"})`
+                : `unbound in mapKey (got ${intent?.kind ?? "undefined"})`;
+              failures.push(
+                `${name} at ${String(viewport.cols)}x${String(viewport.rows)}: [${ad.source}] key "${ad.token}" (${printable(seq)}) ${reason} — ${JSON.stringify(ad.line)}`,
+              );
+              continue;
+            }
+
+            if (intent !== undefined) {
+              const step = reduce(state, intent);
+              const meaningful = step.effects.length > 0 || step.state !== state || isDocumentedReducerRefusal(state, intent);
+              if (!meaningful) {
+                failures.push(
+                  `${name} at ${String(viewport.cols)}x${String(viewport.rows)}: [${ad.source}] key "${ad.token}" (${printable(seq)}) bound to ${intent.kind} but reduce was a silent no-op — ${JSON.stringify(ad.line)}`,
+                );
+              }
+            }
+          }
+        }
+      }
+    }
+
+    expect(failures, `${String(failures.length)} dead/hijacked advertised key(s) found:\n${failures.join("\n")}`).toEqual([]);
   });
 });

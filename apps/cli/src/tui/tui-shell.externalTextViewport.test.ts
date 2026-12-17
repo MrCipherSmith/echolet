@@ -109,7 +109,7 @@ function baseState(overrides: Partial<OperatorState> = {}): OperatorState {
       deviceId: "733d80b0-e7e2-5e6c-ba84-0bcd96a373ea",
       contactCount: 1,
       published: true,
-      contactCardPath: CARD_PATH,
+      contactCandidates: [{ path: CARD_PATH, readable: true }],
     }],
     activeProfile: 0,
     contacts: [],
@@ -230,6 +230,7 @@ describe("T13-H: routes 4 and 6 — a stranger's contact card, in the modal and 
     // meaningless, and an OSC sequence in one steers the terminal at the exact moment the operator
     // is being asked to make the surface's only irreversible decision.
     const shell = drive(203, 61);
+    shell.press("2");
     shell.press("i");
     await drain();
     expect(shell.requests.map((request) => request.command)).toEqual(["contact import"]);
@@ -259,6 +260,7 @@ describe("T13-H: routes 4 and 6 — a stranger's contact card, in the modal and 
     // session. So a filter applied only where the MODAL is rendered leaves the same bytes on every
     // subsequent frame, long after the panel that carried them is gone.
     const shell = drive(203, 61);
+    shell.press("2");
     shell.press("i");
     await drain();
 

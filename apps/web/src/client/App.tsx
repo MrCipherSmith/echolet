@@ -424,8 +424,8 @@ export function App() {
       } else {
         alert(`Ошибка отправки: ${data.code || "UNKNOWN"}`);
       }
-    } catch (err: any) {
-      alert(`Ошибка: ${err.message}`);
+    } catch (err: unknown) {
+      alert(`Ошибка: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setSending(false);
     }

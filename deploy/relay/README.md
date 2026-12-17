@@ -10,8 +10,8 @@ this file only says what each artifact is.
 | `docker-compose.yml` | **The production file.** One relay service over TLS, parameterised entirely by an env file. No `build:` stanza — the hosts have no Go toolchain and no checkout. |
 | `run-relay.sh` | The plain-`docker run` equivalent, reading the same env file, for a host without the compose plugin. Also carries the insecure loopback mode (below). |
 | `env/geekom.env.example`, `env/depr.env.example` | Per-host TLS configuration. Copy to `*.env` and fill in the image tag and the host's tailnet address. |
-| `docker-compose.insecure-loopback.yml` | **Plain HTTP, 127.0.0.1 only.** The stopgap shape that is actually running on both hosts today, because the tailnet's HTTPS Certificates toggle is off. Never a fallback — see below. |
-| `env/insecure-loopback.env.example` | Configuration for that stopgap. Host-agnostic apart from the callsign. |
+| `docker-compose.insecure-loopback.yml` | **Plain HTTP, 127.0.0.1 only.** Local/loopback development and reproducibility shape (historically used as a stopgap before HTTPS Certificates were enabled; today both `depr` and `geekom` run the TLS shape). Never a fallback — see below. |
+| `env/insecure-loopback.env.example` | Configuration for the loopback-only shape. Host-agnostic apart from the callsign. |
 | `systemd/echolet-cert-renew.{service,timer}` | Daily `tailscale cert` refresh — **but only as committed.** These units assume a **root install and host paths** (`/etc/systemd/system`, `/etc/echolet`); they work as-is only on a host with usable root. On a host without it, renewal runs by a different, user-scope mechanism with the same operator-visible contract (same schedule, no restart) but a different status command — checking with the wrong scope reports nothing rather than erroring. Contains no restart either way: the running relay reloads a renewed pair on its own. See the runbook's [§4.1](../../docs/requirements/echolet-cli-prototype/deployment-runbook.md#41-renewal-is-installed-on-both-hosts-by-two-different-mechanisms) for both mechanisms, which host runs which, and the exact status/history commands per host. |
 
 Four rules that the files enforce and this table cannot:
@@ -49,7 +49,7 @@ Four rules that the files enforce and this table cannot:
 | Certificate missing | **hard startup failure**, unchanged | there is no certificate |
 | Needs `sudo` on the host | yes (`tailscale cert`, `/etc/echolet`, `/var/lib/echolet`) | **no** — named Docker volume, `docker` group only |
 | Data | host bind mount `ECHOLET_HOST_DATA_DIR` | named volume `ECHOLET_DATA_VOLUME` |
-| Blocked today by | HTTPS Certificates toggle (runbook §3.1) | nothing |
+| Status on `depr` and `geekom` | **Active on both hosts** (HTTPS Certificates enabled, runbook §3.1) | historical / local loopback only |
 | Evidence for AC4 | yes | **no** |
 
 Hardening is identical in both: read-only root filesystem, `/tmp` tmpfs, uid

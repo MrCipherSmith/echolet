@@ -89,12 +89,14 @@
 ### `ECHOLET_CLEANUP_INTERVAL_SECONDS` — удалена как настройка (flow 003, T28)
 Эта переменная **больше не документируется как рабочая настройка** и убрана из
 `.env.local` примера ниже, обоих compose-файлов, `run-relay.sh` и всех трёх
-env-примеров в `deploy/relay/env/`. Причина: `CleanupService.runCleanup()`
-(`apps/relay/internal/service/cleanup_service.go`) состоит из двух вызовов
-`slog.Debug` и не выполняет никакой работы — сохранённые конструктором
-`mailboxRepo`, `challengeRepo` и `mailboxTTL` не читаются нигде. Циферблат,
-который ничего не поворачивает, хуже, чем отсутствие циферблата, поэтому он
-снят с операторской поверхности, а не имплементирован задним числом.
+env-примеров в `deploy/relay/env/`. Причина: удержание записей обеспечивает исключительно TTL самого Badger по
+`ECHOLET_MAILBOX_TTL_HOURS` (и собственный TTL challenge), а фиксированный тик
+`CleanupService.runCleanup()` (`apps/relay/internal/service/cleanup_service.go`,
+обновлён в PR #3 `d1dba6e`) выполняет только зарегистрированные задачи
+обслуживания — сборку мусора value log (`st.CollectGarbage()`) и переизмерение
+квоты диска (`storageQuota.Refresh()`). Операторского интервала здесь не
+требуется, поэтому циферблат снят с операторской поверхности (при этом поля
+конструктора `mailboxRepo`, `challengeRepo` и `mailboxTTL` по-прежнему не читаются).
 
 **Удержание записей обеспечивает исключительно TTL самого Badger по
 `ECHOLET_MAILBOX_TTL_HOURS`** (см. выше) и не нуждается ни в каком интервале.

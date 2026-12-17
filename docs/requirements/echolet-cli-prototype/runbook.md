@@ -15,7 +15,7 @@ with QR contact exchange on emulators or devices. It does not apply here.
 - **Node 22.13+.** Node 22.12 lacks `node:sqlite`; under it most CLI suites fail
   to collect in a way that looks exactly like broken code. Verified on 26.5.0.
 - Go 1.26+, pnpm 10+.
-- `pnpm install --frozen-lockfile` and `pnpm --filter @echolet/cli build` once.
+- `pnpm install --frozen-lockfile` and `pnpm --filter @goodea/echolet build` once.
 
 ## 1-3. Directories, keys, relay
 

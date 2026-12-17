@@ -2,7 +2,7 @@
 Version: 1.0.0
 
 ## Module Identity
-- **Name**: `@echolet/cli` (or `echolet` if available)
+- **Name**: `@goodea/echolet`
 - **Primary Entrypoint**: `apps/cli/dist/cli.js`
 
 ## Storage Structure

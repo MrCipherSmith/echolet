@@ -13,7 +13,8 @@ import type { InputField, OperatorState, PaneId } from "./state";
 export type Intent =
   | { readonly kind: "select-pane"; readonly pane: PaneId }
   | { readonly kind: "select-profile"; readonly index: number }
-  | { readonly kind: "select-contact"; readonly identityId: string }
+  | { readonly kind: "select-contact"; readonly identityId: string; readonly pane?: PaneId }
+  | { readonly kind: "move-contacts-cursor"; readonly delta: -1 | 1 }
   | { readonly kind: "run"; readonly request: CliRequest }
   /** Opens or closes the key list. Bound to `?`, the one key an operator will try. */
   | { readonly kind: "toggle-help" }

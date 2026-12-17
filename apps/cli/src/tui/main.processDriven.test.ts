@@ -414,8 +414,8 @@ describe("T23 — AC2 over real children: the mailbox reports what a command sai
     operator.release(await operator.awaitReservedChild("doctor"), INVALID_CONFIGURATION_ENVELOPE, 2);
     await operator.awaitFrame(STARTUP_OUTCOME);
 
-    // The mailbox pane, which is where the two counts are painted (mailbox-pane.ts:33-34).
-    operator.press("2");
+    // The mailbox pane (ordinal 4 in Branch A), which is where the two counts are painted (mailbox-pane.ts:33-34).
+    operator.press("4");
     await operator.awaitFrame("outbox");
 
     // First poll: three envelopes arrive. `more: true` is unique to this reply, so waiting for it

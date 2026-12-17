@@ -156,7 +156,7 @@ describe("D-2: a truncated pane keeps the rows the operator came for", () => {
     const rejections = rejectionsOf(30);
 
     expectKeepsNewestAndSaysHowMany(
-      renderFrame(stateWith({ pane: "rejections", rejections }), MIN_VIEWPORT),
+      renderFrame(stateWith({ pane: "mailbox", rejections }), MIN_VIEWPORT),
       rejections.map((rejection) => rejection.envelopeId),
       MIN_VIEWPORT,
     );
@@ -176,7 +176,7 @@ describe("D-2: a truncated pane keeps the rows the operator came for", () => {
       taller,
     );
     expectKeepsNewestAndSaysHowMany(
-      renderFrame(stateWith({ pane: "rejections", rejections }), taller),
+      renderFrame(stateWith({ pane: "mailbox", rejections }), taller),
       rejections.map((rejection) => rejection.envelopeId),
       taller,
     );

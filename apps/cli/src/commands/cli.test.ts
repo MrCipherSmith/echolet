@@ -118,6 +118,7 @@ describe("Echolet command line process contract", () => {
 
   it("routes publish/send/poll through HTTP and exposes plaintext only through explicitly requested history", async () => {
     const requests: Array<{ path: string; body: Record<string, unknown> }> = [];
+    // eslint-disable-next-line prefer-const -- peer is assigned after server start once bob's card is exported
     let peer: ContactCard | undefined, mode: "normal" | "unavailable" | "malformed" = "normal";
     const marker = "SYNTHETIC_PROCESS_PLAINTEXT";
     const server = createServer((request, reply) => {

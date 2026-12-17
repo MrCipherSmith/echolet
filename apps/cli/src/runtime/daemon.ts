@@ -24,8 +24,8 @@ export function isProcessAlive(pid: number): boolean {
   try {
     process.kill(pid, 0);
     return true;
-  } catch (err: any) {
-    return err?.code === "EPERM";
+  } catch (err: unknown) {
+    return (err as NodeJS.ErrnoException | null)?.code === "EPERM";
   }
 }
 
@@ -244,8 +244,8 @@ export function getDaemonStatus(name: string): {
   try {
     process.kill(pid, 0);
     return { running: true, pid, logPath, meta: metaObj };
-  } catch (e: any) {
-    if (e?.code === "EPERM") {
+  } catch (e: unknown) {
+    if ((e as NodeJS.ErrnoException | null)?.code === "EPERM") {
       return { running: true, pid, logPath, meta: metaObj };
     }
     // Stale PID file

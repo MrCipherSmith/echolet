@@ -323,9 +323,9 @@ const server = http.createServer(async (req, res) => {
       }
       res.writeHead(outcome.ok ? 200 : 500, { "Content-Type": "application/json" });
       res.end(JSON.stringify(outcome));
-    } catch (err: any) {
+    } catch (err: unknown) {
       res.writeHead(500, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ ok: false, error: err.message }));
+      res.end(JSON.stringify({ ok: false, error: err instanceof Error ? err.message : String(err) }));
     }
     return;
   }
@@ -408,7 +408,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   // --- Static Files Serving ---
-  let filePath = pathname === "/" ? "index.html" : pathname.replace(/^\//, "");
+  const filePath = pathname === "/" ? "index.html" : pathname.replace(/^\//, "");
   let target = resolve(CLIENT_DIST, filePath);
 
   if (!existsSync(target)) {

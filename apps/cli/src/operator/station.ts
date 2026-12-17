@@ -122,8 +122,8 @@ export async function handleStationCommand(args: string[]): Promise<void> {
       await messenger.publish();
       await messenger.close();
       console.log(`✅ Связки успешно опубликованы на ретрансляторе!`);
-    } catch (err: any) {
-      console.warn(`⚠️ Не удалось опубликовать ключи на релее прямо сейчас: ${err.message}`);
+    } catch (err: unknown) {
+      console.warn(`⚠️ Не удалось опубликовать ключи на релее прямо сейчас: ${err instanceof Error ? err.message : String(err)}`);
       console.warn(`(Станция опубликует их автоматически при первом подключении к сети)`);
     }
 

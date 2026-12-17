@@ -71,7 +71,7 @@ function state(): OperatorState {
       deviceId: "733d80b0-e7e2-5e6c-ba84-0bcd96a373ea",
       contactCount: 0,
       published: false,
-      contactCardPath: CARD_PATH,
+      contactCandidates: [{ path: CARD_PATH, readable: true, identifiers: IDENTIFIERS }],
     }],
     activeProfile: 0,
     contacts: [],

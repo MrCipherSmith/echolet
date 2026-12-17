@@ -533,8 +533,8 @@ async function main(): Promise<number> {
       await new Promise((res) => child.on("exit", res));
       return 0;
     }
-  } catch (err: any) {
-    console.error(`\n❌ Ошибка: ${err?.message || err}`);
+  } catch (err: unknown) {
+    console.error(`\n❌ Ошибка: ${err instanceof Error ? err.message : String(err)}`);
     return 1;
   }
   // --- END LAYERED DISPATCHER (Falls through to strict protocol parser) ---

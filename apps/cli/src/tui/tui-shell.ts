@@ -1,4 +1,5 @@
 import type { CliCommand, CliOutcome, CliRequest } from "./cli-bridge";
+import { buildContactsSnapshot, type ContactsRow } from "./contacts-pane";
 import { explain } from "./failure-text";
 import type { Effect, Intent, Step } from "./intents";
 import { modalIntent, trustModalIsComplete } from "./modal-host";
@@ -178,12 +179,23 @@ function paneKeyIntent(key: KeyEvent, state: OperatorState): Intent | undefined 
       return state.selectedContactId === null
         ? undefined
         : { kind: "run", request: { command: "history", profileDir: profile.profileDir, contactIdentityId: state.selectedContactId } };
-    case "i":
+    case "i": {
+      if (state.pane !== "contacts") return undefined;
+      const selected = selectedContactRow(state);
       // Deliberately without `--yes`: the modal opens on the identifiers the child prints, and the
       // operator answers the child's own prompt afterwards.
-      return profile.contactCardPath === undefined
-        ? undefined
-        : { kind: "run", request: { command: "contact import", profileDir: profile.profileDir, from: profile.contactCardPath } };
+      if (selected === undefined || selected.provenance !== "candidate" || selected.candidate === undefined) {
+        return undefined;
+      }
+      return { kind: "run", request: { command: "contact import", profileDir: profile.profileDir, from: selected.candidate.path } };
+    }
+    case "j":
+      return state.pane === "contacts" ? { kind: "move-contacts-cursor", delta: 1 } : undefined;
+    case "k":
+      return state.pane === "contacts" ? { kind: "move-contacts-cursor", delta: -1 } : undefined;
+    case "n":
+      if (state.pane !== "contacts" || state.busy) return undefined;
+      return selectedContactRow(state) === undefined ? undefined : { kind: "input-open", field: "contact-name" };
     case "w":
       /*
        * Write a message to the selected contact (t35 §2.2 step 1).
@@ -208,7 +220,7 @@ function paneKeyIntent(key: KeyEvent, state: OperatorState): Intent | undefined 
       return state.pane !== "history" || state.selectedContactId === null || state.busy || profile.published !== true
         ? undefined
         : { kind: "input-open", field: "message" };
-    case "return":
+    case "return": {
       /*
        * The checklist advances one step per keystroke, and never further (t35 §2.1, "Advancing is
        * manual"). Chaining 1→2→3 was rejected there: two of the three need an operand the operator
@@ -216,15 +228,18 @@ function paneKeyIntent(key: KeyEvent, state: OperatorState): Intent | undefined 
        * of the three failed" a question the operator reconstructs from a log rather than reads on a
        * line.
        *
-       * Bound on the profiles pane, which is where the checklist is painted, and refused outright
-       * while a child is alive rather than left to the D-1 gate below — because half the steps open
-       * an operand row rather than a `run`, and a row opened during a command would be a second
-       * thing in flight in everything but name.
+       * On the contacts pane, `Enter` opens history for the highlighted pinned/observed contact
+       * (Branch A). On a candidate row or while busy on profiles it returns `undefined`.
        */
-      return state.pane !== "profiles" || state.busy ? undefined : setupStepIntent(profile);
-    case "c": {
-      const next = state.contacts[(state.contacts.findIndex((contact) => contact.identityId === state.selectedContactId) + 1) % Math.max(1, state.contacts.length)];
-      return next === undefined ? undefined : { kind: "select-contact", identityId: next.identityId };
+      if (state.pane === "profiles") {
+        return state.busy ? undefined : setupStepIntent(profile);
+      }
+      if (state.pane === "contacts") {
+        const selected = selectedContactRow(state);
+        if (selected === undefined || selected.provenance === "candidate") return undefined;
+        return { kind: "select-contact", identityId: selected.identityId, pane: "history" };
+      }
+      return undefined;
     }
     case "t":
       return state.profiles.length < 2 ? undefined : { kind: "select-profile", index: (state.activeProfile + 1) % state.profiles.length };
@@ -294,8 +309,13 @@ function initialBuffer(state: OperatorState, field: InputField): string {
   switch (field) {
     case "export-path":
       return `${profile.profileDir}/card-${cardInstant(state.observedAtMs ?? 0)}.json`;
-    case "card-path":
-      return profile.contactCardPath ?? "";
+    case "card-path": {
+      if (state.pane === "contacts") {
+        const selected = selectedContactRow(state);
+        if (selected?.candidate !== undefined) return selected.candidate.path;
+      }
+      return profile.contactCandidates?.[0]?.path ?? "";
+    }
     default:
       return "";
   }
@@ -312,7 +332,21 @@ export function reduce(state: OperatorState, intent: Intent): Step {
       return { state: { ...state, activeProfile: index }, effects: [] };
     }
     case "select-contact":
-      return { state: { ...state, selectedContactId: intent.identityId }, effects: [] };
+      return {
+        state: {
+          ...state,
+          selectedContactId: intent.identityId,
+          ...(intent.pane === undefined ? {} : { pane: intent.pane }),
+        },
+        effects: [],
+      };
+    case "move-contacts-cursor": {
+      const snapshot = contactsSnapshotFor(state);
+      const count = snapshot.rows.length;
+      const current = snapshot.selectedIndex;
+      const next = count === 0 ? 0 : Math.max(0, Math.min(current + intent.delta, count - 1));
+      return { state: { ...state, contactsCursor: next }, effects: [] };
+    }
     case "toggle-help":
       return { state: { ...state, help: state.help !== true }, effects: [] };
     case "run":
@@ -398,6 +432,9 @@ export function reduce(state: OperatorState, intent: Intent): Step {
       // there would send a body the operator never saw. The buffer is kept, because a refusal that
       // also discarded the draft would punish the operator for the size of their window.
       if (input.renderedAt === null) return { state, effects: [] };
+      if (input.field === "contact-name") {
+        return { state: applyContactName(state, input.buffer), effects: [] };
+      }
       const request = submitRequest(state, input);
       if (request === undefined) return { state, effects: [] };
       // A relay URL the operator typed becomes the profile's own, so a retry after a failed `init`
@@ -565,6 +602,111 @@ function readRejections(value: unknown): RejectionView[] {
   });
 }
 
+function contactsSnapshotFor(state: OperatorState) {
+  const profile = state.profiles[state.activeProfile];
+  return buildContactsSnapshot({
+    profileLabel: profile?.label ?? "",
+    pinned: state.pinnedContacts ?? [],
+    observed: state.contacts,
+    candidates: profile?.contactCandidates ?? [],
+    selected: state.contactsCursor ?? 0,
+    nowMs: state.observedAtMs ?? 0,
+    busy: state.busy,
+  });
+}
+
+function selectedContactRow(state: OperatorState): ContactsRow | undefined {
+  return contactsSnapshotFor(state).selectedRow;
+}
+
+function applyContactName(state: OperatorState, rawName: string): OperatorState {
+  const snapshot = contactsSnapshotFor(state);
+  const selected = snapshot.selectedRow;
+  if (selected === undefined) return { ...state, input: undefined };
+
+  const localName = rawName === "" ? undefined : rawName;
+  if (selected.provenance === "candidate" && selected.candidate !== undefined) {
+    const candidateIndex = snapshot.selectedIndex - snapshot.pinnedCount;
+    const profiles = state.profiles.map((profile, profileIndex) => {
+      if (profileIndex !== state.activeProfile) return profile;
+      const contactCandidates = (profile.contactCandidates ?? []).map((candidate, idx) => {
+        if (idx !== candidateIndex) return candidate;
+        if (localName === undefined) {
+          const { name: _removed, ...rest } = candidate;
+          return rest;
+        }
+        return { ...candidate, name: localName };
+      });
+      return { ...profile, contactCandidates };
+    });
+    return { ...state, profiles, input: undefined };
+  }
+
+  const updateList = (contacts: readonly ContactView[]): ContactView[] =>
+    contacts.map((contact) => {
+      if (contact.identityId !== selected.identityId) return contact;
+      if (localName === undefined) {
+        const { displayName: _removed, ...rest } = contact;
+        return rest;
+      }
+      return { ...contact, displayName: localName };
+    });
+
+  return {
+    ...state,
+    pinnedContacts: updateList(state.pinnedContacts ?? []),
+    contacts: updateList(state.contacts),
+    input: undefined,
+  };
+}
+
+function readPinnedContact(entry: unknown): ContactView | undefined {
+  if (!isRecord(entry)) return undefined;
+  const { identity_id, device_id, device_pubkey, signal_identity_key } = entry;
+  if (
+    typeof identity_id !== "string" ||
+    typeof device_id !== "string" ||
+    typeof device_pubkey !== "string" ||
+    typeof signal_identity_key !== "string"
+  ) {
+    return undefined;
+  }
+  const identityId = paintable(identity_id);
+  const deviceId = paintable(device_id);
+  const devicePubkey = paintable(device_pubkey);
+  const signalIdentityKey = paintable(signal_identity_key);
+  if (
+    identityId.length === 0 ||
+    deviceId.length === 0 ||
+    devicePubkey.length === 0 ||
+    signalIdentityKey.length === 0
+  ) {
+    return undefined;
+  }
+  return { identityId, deviceId, devicePubkey, signalIdentityKey };
+}
+
+function foldPinnedContacts(
+  rawContacts: unknown,
+  priorPinned: readonly ContactView[] | undefined,
+  observed: readonly ContactView[],
+): readonly ContactView[] | undefined {
+  if (!Array.isArray(rawContacts)) return priorPinned;
+  const namesById = new Map<string, string>();
+  for (const contact of observed) {
+    if (contact.displayName !== undefined) namesById.set(contact.identityId, contact.displayName);
+  }
+  for (const contact of priorPinned ?? []) {
+    if (contact.displayName !== undefined) namesById.set(contact.identityId, contact.displayName);
+  }
+  return rawContacts.flatMap((entry): ContactView[] => {
+    const parsed = readPinnedContact(entry);
+    if (parsed === undefined) return [];
+    const displayName = namesById.get(parsed.identityId);
+    return [displayName === undefined ? parsed : { ...parsed, displayName }];
+  });
+}
+
 function readHistoryEntries(value: unknown): HistoryEntryView[] {
   if (!isRecord(value) || !Array.isArray(value.entries)) return [];
   return value.entries.flatMap((entry): HistoryEntryView[] => {
@@ -721,7 +863,8 @@ export function applyOutcome(state: OperatorState, request: CliRequest, outcome:
         deviceId: typeof data.device_id === "string" ? paintable(data.device_id) : profile.deviceId,
         contactCount: asNumber(data.contact_count, profile.contactCount),
       });
-      return { ...next, profiles };
+      const pinnedContacts = foldPinnedContacts(data.contacts, next.pinnedContacts, next.contacts);
+      return { ...next, profiles, pinnedContacts };
     }
     case "poll": {
       if (!isRecord(data)) return next;

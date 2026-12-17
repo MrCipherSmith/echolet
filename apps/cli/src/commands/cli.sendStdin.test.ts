@@ -176,6 +176,7 @@ describe("send reads its message body from stdin, and --text is rejected outrigh
     "delivers the exact stdin bytes as the stored plaintext, untrimmed — including an embedded and a " +
       "trailing newline — through a real publish -> import -> send -> history round trip",
     async () => {
+      // eslint-disable-next-line prefer-const -- assigned after server start once bob's card is exported
       let peer: ContactCard | undefined;
       const server = createServer((request, reply) => {
         void (async () => {

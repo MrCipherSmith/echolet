@@ -11,41 +11,43 @@ The prototype is accepted only when every required check below passes on the sam
 pnpm typecheck
 pnpm test
 go -C apps/relay test -race ./...
-pnpm --filter @echolet/cli test:e2e
+pnpm --filter @goodea/echolet test:e2e
 ```
 
 **As of flow 003 T28, the fourth command is the whole end-to-end suite.**
-`pnpm --filter @echolet/cli test:e2e` is `vitest run test/e2e` — the directory,
+`pnpm --filter @goodea/echolet test:e2e` is `vitest run test/e2e` — the directory,
 repointed rather than renamed because the script's name already said what it
-should run. **Re-measured on `23a17aa`:** `apps/cli/test/e2e/` now holds
-**seven files and 30 tests** (`two-process` 3, `flood-closure` 9,
+should run. **Updated post-Flow 004 (`ac83372`):** `apps/cli/test/e2e/` now holds
+**8 files and 31 tests** (`two-process` 3, `flood-closure` 9,
 `init-relay-url` 9, `rewalk-crash-safety` 4, `relay-tls` 3,
-`publication-claimability` 1, `prekey-pool-replenishment` 1, added by flow 003
-T26 after this figure was first written); all seven now run under the fourth
+`publication-claimability` 1, `prekey-pool-replenishment` 1 — added by flow 003
+T26 after the "six files, 29 tests" figure was first written — plus
+`console-real-cli` 1 added in `ac83372`; previously 7 files / 30 tests on
+`23a17aa`); all eight now run under the fourth
 command itself. This script is **not reliably green**, and the figure depends
 on host load: an independent verification (`t25-verification-report-r2.md`
-§1, §3.1, finding R2-004) measured a clean idle run at **exit 0, 7 files, 30
-tests, 30 passed, real wall-clock 885.14s**, and a contended run on the same
+§1, §3.1, finding R2-004) measured a clean idle run on the earlier 7-file set at
+**exit 0, 7 files, 30 tests, 30 passed, real wall-clock 885.14s**, and a contended run on the same
 host at **exit 143, 11 of 30 tests failed**, every failure an `E2E child
 timeout` (the suites' own 30s-per-child bound, not vitest's) — `vitest.config.ts`
-sets no pool limit, so all seven process-spawning files start at once. A
+sets no pool limit, so all process-spawning files start at once. A
 further re-run here, made while two other flow-003 agents were actively
 editing `apps/cli` concurrently, reproduced the same load-sensitivity rather
 than the idle figure: **exit 1, 4 of 30 tests failed** (two `flood-closure`,
 one `two-process`, one `publication-claimability`), all `E2E child timeout` or
 a 90s test timeout, real wall-clock 774.46s. **The wall-clock figure that
-describes a clean, idle run is 885.14s (14m45s), not 4m52.6s** — the earlier
-figure was correct when it was written, for six files, but the suite has
-since grown by one file that alone costs on the order of 500s. An earlier run
+describes a clean, idle run on the 7-file set is 885.14s (14m45s), not 4m52.6s** — the earlier
+figure was correct when it was written, for six files, but the suite grew by
+`prekey-pool-replenishment.test.ts` which alone costs on the order of 500s. An earlier run
 at 3m30.0s with one transient failure in `flood-closure.test.ts` that did not
 reproduce on retry remains recorded as historical, pre-T26, observed
-flakiness rather than a gate regression. These same seven files are
+flakiness rather than a gate regression. These same eight files are
 *also* reached by the second command, `pnpm test` — its default
 `include` was never narrowed — so the gate now exercises them twice under two
 different scripts; that redundancy is accepted rather than removed, because
 narrowing `pnpm test`'s scope was not this task's decision to make. There is
 **no root `test:e2e` script** — the fourth command still works only with
-`--filter @echolet/cli`.
+`--filter @goodea/echolet`.
 
 The CLI commands and the `test:e2e` script existed as planned surfaces when this
 document was written; both are implemented now, and the fourth command now runs
@@ -60,7 +62,7 @@ declares a `lint` script, and the command exits 0 having run nothing.
 
 | Metric | Threshold | Evidence source |
 |---|---:|---|
-| Clean two-process scenario iterations (`test/e2e/two-process.test.ts`) | 3/3 pass | CLI E2E report; this is one of six e2e files |
+| Clean two-process scenario iterations (`test/e2e/two-process.test.ts`) | 3/3 pass | CLI E2E report; one of 8 files (31 tests) in `apps/cli/test/e2e/` |
 | Concurrent claim winners | exactly 1 of at least 20 | Go race test |
 | Lost-response claim retries | same bundle bytes for same claim ID | Go integration test |
 | Reused OTK publications | 100% rejected across changed IDs, expiry, and restart | Go repository test |

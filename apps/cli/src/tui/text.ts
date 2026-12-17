@@ -119,5 +119,7 @@ export function paintable(text: string): string {
  */
 export function formatInstant(atMs: number | null): string {
   if (atMs === null || !Number.isFinite(atMs)) return "never";
-  return `${new Date(atMs).toISOString().slice(0, 19).replace("T", " ")}Z`;
+  const date = new Date(atMs);
+  if (Number.isNaN(date.getTime())) return "never";
+  return `${date.toISOString().slice(0, 19).replace("T", " ")}Z`;
 }

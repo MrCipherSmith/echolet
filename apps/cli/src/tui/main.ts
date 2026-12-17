@@ -1,8 +1,9 @@
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildArgv, parseCliOutcome, type CliOutcome, type CliRequest } from "./cli-bridge";
-import { PENDING_SETUP, createInitialState, type ProfileView, type StepOutcome, type TrustIdentifiers } from "./state";
+import { PENDING_SETUP, createInitialState, type ContactCandidate, type ProfileView, type StepOutcome, type TrustIdentifiers } from "./state";
 import { paintable } from "./text";
 import { runTuiShell, type TuiIo } from "./tui-shell";
 
@@ -60,13 +61,13 @@ const USAGE = [
   "  --store-key-env <var>  the NAME of the environment variable holding that profile's",
   "                         32-byte store key. The value is never read here: it reaches",
   "                         the CLI through the inherited environment.",
-  "  --card <path>          a contact card the preceding profile may import with [i]",
+  "  --card <path>          a contact card candidate for the preceding profile (repeatable)",
+  "  --name <label>         local label for the preceding --card",
   "  --cli <path>           the CLI bundle to drive (default: cli.js beside this file)",
   "  --help                 print this and exit",
   "",
-  "Keys: [1-5] pane  [enter] next registration step  [p] poll  [d] doctor",
-  "      [r] publish  [h] history  [i] import  [c] contact  [t] profile",
-  "      [?] help  [q] quit",
+  "Keys: [1-4] pane  [enter] next / open history  [j/k] contact  [p] poll  [d] doctor",
+  "      [r] publish  [h] history  [i] import  [n] name  [t] profile  [?] help  [q] quit",
 ].join("\n");
 
 const HELP_FLAGS = new Set(["--help", "-h"]);
@@ -114,6 +115,65 @@ function wantsHelp(argv: readonly string[]): boolean {
  * It FILTERS and does not reject: `paintable` keeps the printable remainder, so a hostile `--label`
  * still tells two profiles apart instead of becoming a placeholder or a refusal to start.
  */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Reads only the public contact-card fields needed to list a candidate on the contacts pane.
+ *
+ * Never reads store keys or private/prekey secrets, never writes to disk, and treats any
+ * unreadable or invalid file as `{ path, readable: false }`.
+ */
+function readContactCandidate(cardPath: string, name?: string): ContactCandidate {
+  const base = name === undefined ? { path: cardPath } : { path: cardPath, name };
+  try {
+    const raw = readFileSync(cardPath, "utf8");
+    const parsed: unknown = JSON.parse(raw);
+    if (!isRecord(parsed) || parsed.type !== "echolet_contact_card" || parsed.version !== 1) {
+      return { ...base, readable: false };
+    }
+    const bundle = parsed.signal_bundle;
+    if (!isRecord(bundle)) return { ...base, readable: false };
+    const deviceRecord = bundle.device_record;
+    if (!isRecord(deviceRecord)) return { ...base, readable: false };
+
+    const identityId = deviceRecord.identity_id;
+    const deviceId = deviceRecord.device_id;
+    const devicePubkey = deviceRecord.device_pubkey;
+    const signalIdentityKey = bundle.signal_identity_key;
+    const createdAtMs = bundle.created_at_ms;
+    const expiresAtMs = bundle.expires_at_ms;
+
+    const MAX_DATE_MS = 8_640_000_000_000_000;
+    if (
+      typeof identityId !== "string" || identityId.length === 0 ||
+      typeof deviceId !== "string" || deviceId.length === 0 ||
+      typeof devicePubkey !== "string" || devicePubkey.length === 0 ||
+      typeof signalIdentityKey !== "string" || signalIdentityKey.length === 0 ||
+      typeof createdAtMs !== "number" || !Number.isFinite(createdAtMs) || Math.abs(createdAtMs) > MAX_DATE_MS ||
+      typeof expiresAtMs !== "number" || !Number.isFinite(expiresAtMs) || Math.abs(expiresAtMs) > MAX_DATE_MS
+    ) {
+      return { ...base, readable: false };
+    }
+
+    return {
+      ...base,
+      readable: true,
+      createdAtMs,
+      expiresAtMs,
+      identifiers: {
+        identity_id: paintable(identityId),
+        device_id: paintable(deviceId),
+        device_pubkey: paintable(devicePubkey),
+        signal_identity_key: paintable(signalIdentityKey),
+      },
+    };
+  } catch {
+    return { ...base, readable: false };
+  }
+}
+
 function parseOptions(rawArgv: readonly string[]): Options {
   const argv = rawArgv.map((token) => paintable(token));
   const profiles: ProfileView[] = [];
@@ -122,13 +182,27 @@ function parseOptions(rawArgv: readonly string[]): Options {
   const assign = (key: string, value: string): void => {
     const current = profiles.at(-1);
     if (current === undefined) throw new Error(`${key} must follow a --profile`);
-    const patched: Record<string, unknown> = { ...current };
-    if (key === "--label") patched.label = value;
-    else if (key === "--relay-url") patched.relayUrl = value;
-    else if (key === "--store-key-env") patched.storeKeyEnv = value;
-    else if (key === "--card") patched.contactCardPath = resolve(value);
-    else throw new Error(`unknown option ${key}`);
-    profiles[profiles.length - 1] = patched as unknown as ProfileView;
+    if (key === "--label") {
+      profiles[profiles.length - 1] = { ...current, label: value };
+    } else if (key === "--relay-url") {
+      profiles[profiles.length - 1] = { ...current, relayUrl: value };
+    } else if (key === "--store-key-env") {
+      profiles[profiles.length - 1] = { ...current, storeKeyEnv: value };
+    } else if (key === "--card") {
+      const candidate = readContactCandidate(resolve(value));
+      profiles[profiles.length - 1] = {
+        ...current,
+        contactCandidates: [...(current.contactCandidates ?? []), candidate],
+      };
+    } else if (key === "--name") {
+      const candidates = [...(current.contactCandidates ?? [])];
+      const last = candidates.at(-1);
+      if (last === undefined) throw new Error("--name must follow a --card");
+      candidates[candidates.length - 1] = { ...last, name: value };
+      profiles[profiles.length - 1] = { ...current, contactCandidates: candidates };
+    } else {
+      throw new Error(`unknown option ${key}`);
+    }
   };
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -149,6 +223,7 @@ function parseOptions(rawArgv: readonly string[]): Options {
         deviceId: "(run doctor)",
         contactCount: 0,
         published: false,
+        contactCandidates: [],
         // Nothing has been observed about this profile yet, which is what makes the startup
         // `doctor` the one command the console runs unasked, and what puts the checklist on the
         // pane until a result says otherwise.

@@ -4,6 +4,7 @@
 // interpolated into a shell command line.
 
 const CALLSIGN_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/;
+// eslint-disable-next-line no-control-regex -- intentionally matches ASCII control chars to reject them in config values
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
 
 export const DEFAULT_REPEATER_PORT = 8081;
@@ -84,5 +85,6 @@ export function buildDockerRunArgs(config: RepeaterStartConfig, dataDir: string)
 }
 
 function printable(value: string): string {
+  // eslint-disable-next-line no-control-regex -- intentionally redacts ASCII control chars for safe diagnostics
   return value.replace(/[\u0000-\u001f\u007f]/g, "?");
 }
