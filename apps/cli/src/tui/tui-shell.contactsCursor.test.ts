@@ -212,4 +212,12 @@ describe("U-5: contacts-pane cursor, selection, import, and local naming", () =>
     expect(candSubmitted.state.input).toBeUndefined();
     expect(candSubmitted.state.profiles[0]?.contactCandidates?.[0]?.name).toBe("Charlie Renamed");
   });
+
+  it("steps k from the clamped selectedIndex when contactsCursor exceeds a shrunken list", () => {
+    // List has 3 merged rows (indices 0..2), so contactsCursor: 6 renders row 2 highlighted.
+    // A single k press must step from row 2 to row 1, not stay stuck at row 2.
+    const shrunken = makeState({ contactsCursor: 6 });
+    const step = reduce(shrunken, mapKey(key("k"), shrunken)!);
+    expect(step.state.contactsCursor).toBe(1);
+  });
 });

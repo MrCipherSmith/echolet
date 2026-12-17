@@ -97,4 +97,19 @@ describe("U-2: contacts-pane candidate expiry and unreadable cards", () => {
     expect(rendered).toContain(badPath);
     expect(rendered).toContain("this file is not a contact card");
   });
+
+  it("does not throw RangeError when a candidate carries an out-of-range finite timestamp", () => {
+    const huge = candidate({ expiresAtMs: 1e20 });
+    expect(() => {
+      const snapshot = buildContactsSnapshot({
+        profileLabel: "alice",
+        pinned: [],
+        observed: [],
+        candidates: [huge],
+        selected: 0,
+        nowMs: NOW,
+      });
+      formatContactsLines(snapshot, 120);
+    }).not.toThrow();
+  });
 });
