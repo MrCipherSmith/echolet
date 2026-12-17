@@ -7,17 +7,58 @@
   "id": "004",
   "slug": "echolet-console-client",
   "title": "Echolet: the console becomes a client - registration, conversations, address book",
-  "status": "in-progress",
+  "status": "done",
   "createdAt": "2026-09-08T23:00:34.327Z",
-  "updatedAt": "2026-09-11T22:51:30.756Z",
+  "updatedAt": "2026-12-17T18:27:17.632Z",
   "source": {
     "type": "description",
     "ref": null
   },
   "acChecksum": "sha256:5b479b63deca2b5b1d8c844a1838f25e28a1feef56f661062ac6119d05d5120c",
-  "acConfirmed": {},
+  "acConfirmed": {
+    "AC1": {
+      "at": "2026-12-17T07:27:51.781Z",
+      "note": "main.registration.processDriven.test.ts (4/4) and test/e2e/console-real-cli.test.ts (1/1) drive init -> relay publish -> contact export -> contact import -> doctor against real CLI/relay at 1370425. Recorded AC1 miss (T25 F-004, T29 F-006): Step 0 storeKeyEnv requires setting the env var outside the console before startup."
+    },
+    "AC2": {
+      "at": "2026-12-17T07:27:52.382Z",
+      "note": "tui-shell.storeTruth.test.ts (11/11), main.processDriven.test.ts (4/4), and test/e2e/console-real-cli.test.ts (1/1) verify mailbox counts are null when unobserved, never optimistically incremented on send, and match store [outbound, inbound] at 1370425."
+    },
+    "AC3": {
+      "at": "2026-12-17T07:27:52.706Z",
+      "note": "cli.sendStdin.test.ts, cli.sendEmptyText.test.ts, main.sendChild.test.ts, and T12/T18 mutation checks prove console passes plaintext solely on stdin and never in argv/env; --text stays accepted and documented in specification.md and runbook.md."
+    },
+    "AC4": {
+      "at": "2026-12-17T07:27:53.062Z",
+      "note": "Implemented Branch A contacts pane in 6198e98 (T35 RED 02add22 -> T36 GREEN 6198e98 -> T39 review fixes a115f7e/1370425): 4-pane layout (profiles, contacts, history, mailbox), 3-provenance merge (pinned/observed/candidates), deterministic expiry via nowMs, full unelided 4 out-of-band identifiers at >=72x16, 4-tier header <=72 cols, repeatable --card/--name; verified by all 11 U-1..U-9 and D-1..D-2 suites."
+    },
+    "AC5": {
+      "at": "2026-12-17T07:27:53.386Z",
+      "note": "tui-shell.exitClassMatrix.test.ts (32-cell 8 commands x 4 exit classes, covered.size === 32) and failure-text.test.ts (15/15) prove accurate command-specific exit-class messaging with no fabricated classes at 1370425."
+    },
+    "AC6": {
+      "at": "2026-12-17T07:27:53.697Z",
+      "note": "Re-verified unchanged on 1370425: 48/48 TUI suites (382/382 tests), 94/94 CLI suites (591 tests incl. 8/8 E2E), 11/11 Go -race packages, eslint (0 errors), typecheck (8/8), and Code Health PASS (score 95). Covers pure/deterministic/escape-free rows x cols renderFrame, zero key material leakage (incl. contacts pane U-9), UNAUDITED_NOTICE, single-flight, and renderedAt trust gate."
+    },
+    "AC7": {
+      "at": "2026-12-17T07:27:54.090Z",
+      "note": "tui-shell.input.test.ts, tui-shell.externalText.test.ts (27/27), and T12/T18/T25 mutation verification prove paintable() filters operator-typed control/escape chars at the reducer input-insert boundary (open scope note: 14 bidi format code points such as U+202E remain allowed per T12 F-004)."
+    },
+    "AC8": {
+      "at": "2026-12-17T07:27:54.596Z",
+      "note": "tui-shell.wayOut.test.ts (22 states x 10 viewports = 220 combos), tui-shell.quitWithChildInFlight.test.ts (3/3), and widened T33/T34 scanner in tui-shell.namedWayOut.test.ts (5/5, 19 states x 10 viewports, 0 dead/hijacked keys) pass at 1370425."
+    },
+    "AC9": {
+      "at": "2026-12-17T07:27:54.934Z",
+      "note": "Strict RED-before-GREEN git history verified across Flow 004 through 1370425 (ea5fe48->f1d6129, 02add22->6198e98, a115f7e->1370425); 0 skipped/only/todo tests repo-wide; all 11 T35 RED files untouched; 16 Branch A test alignments explicitly documented in 6198e98."
+    },
+    "AC10": {
+      "at": "2026-12-17T07:27:55.275Z",
+      "note": "T29 recorded a real tailnet run of shipped dist/tui.js + dist/cli.js against https://depr.tail5a88fb.ts.net:8443 (real Let's Encrypt TLS, full registration, outbound send, inbound 52-char reply painted, store verified). Limitations explicitly recorded per AC10: peer was a second local profile driven over pipes rather than a second human on depr, and Step 0 storeKeyEnv needed setup outside the console (named as AC1 miss)."
+    }
+  },
   "pr": {
-    "url": null
+    "url": "https://github.com/MrCipherSmith/echolet/pull/6"
   },
   "tasks": [
     {
@@ -721,15 +762,158 @@
       "id": "T33",
       "title": "Widen the scanner from the word quit to every key the console advertises",
       "kind": "test",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [],
       "attempts": {
-        "count": 0,
-        "log": []
+        "count": 1,
+        "log": [
+          {
+            "at": "2026-12-16T22:35:24.751Z",
+            "outcome": "started",
+            "detail": "004-T33-tests"
+          }
+        ]
       },
       "acRefs": [],
       "evidenceRefs": [],
-      "budget": {}
+      "budget": {},
+      "disposition": "completed"
+    },
+    {
+      "id": "T34",
+      "title": "Fix dead advertised keys exposed by T33 widened scanner",
+      "kind": "implement",
+      "status": "done",
+      "dependsOn": [
+        "T33"
+      ],
+      "attempts": {
+        "count": 1,
+        "log": [
+          {
+            "at": "2026-12-16T23:09:37.865Z",
+            "outcome": "started",
+            "detail": "004-T34-implement"
+          }
+        ]
+      },
+      "acRefs": [],
+      "evidenceRefs": [],
+      "budget": {},
+      "disposition": "completed"
+    },
+    {
+      "id": "T35",
+      "title": "RED tests for AC4 contacts pane Branch A and 72-col header",
+      "kind": "test",
+      "status": "done",
+      "dependsOn": [],
+      "attempts": {
+        "count": 1,
+        "log": [
+          {
+            "at": "2026-12-16T23:17:44.306Z",
+            "outcome": "started",
+            "detail": "004-T35-AC4-RED-tests"
+          }
+        ]
+      },
+      "acRefs": [],
+      "evidenceRefs": [],
+      "budget": {},
+      "disposition": "completed"
+    },
+    {
+      "id": "T36",
+      "title": "Implement AC4 contacts pane Branch A and 72-col header",
+      "kind": "implement",
+      "status": "done",
+      "dependsOn": [
+        "T35"
+      ],
+      "attempts": {
+        "count": 1,
+        "log": [
+          {
+            "at": "2026-12-16T23:29:04.367Z",
+            "outcome": "started",
+            "detail": "004-T36-AC4-implement"
+          }
+        ]
+      },
+      "acRefs": [],
+      "evidenceRefs": [],
+      "budget": {},
+      "disposition": "completed"
+    },
+    {
+      "id": "T37",
+      "title": "Restore repo-wide Code Health gate (eslint, typescript, dependencyAudit P0)",
+      "kind": "implement",
+      "status": "done",
+      "dependsOn": [],
+      "attempts": {
+        "count": 1,
+        "log": [
+          {
+            "at": "2026-12-16T22:36:28.857Z",
+            "outcome": "started",
+            "detail": "004-T37-health-gate"
+          }
+        ]
+      },
+      "acRefs": [],
+      "evidenceRefs": [],
+      "budget": {},
+      "disposition": "completed"
+    },
+    {
+      "id": "T38",
+      "title": "Final-tree verification for Flow 004 (AC2, AC5, AC6, AC8, AC9, suites, health)",
+      "kind": "verify",
+      "status": "done",
+      "dependsOn": [
+        "T34",
+        "T36",
+        "T37"
+      ],
+      "attempts": {
+        "count": 1,
+        "log": [
+          {
+            "at": "2026-12-17T06:01:24.018Z",
+            "outcome": "started",
+            "detail": "004-T38-final-verify"
+          }
+        ]
+      },
+      "acRefs": [],
+      "evidenceRefs": [],
+      "budget": {},
+      "disposition": "completed"
+    },
+    {
+      "id": "T39",
+      "title": "Managed review-orchestrator round ingested under Flow 004",
+      "kind": "review",
+      "status": "done",
+      "dependsOn": [
+        "T38"
+      ],
+      "attempts": {
+        "count": 1,
+        "log": [
+          {
+            "at": "2026-12-17T06:05:42.094Z",
+            "outcome": "started",
+            "detail": "004-T39-managed-review"
+          }
+        ]
+      },
+      "acRefs": [],
+      "evidenceRefs": [],
+      "budget": {},
+      "disposition": "completed"
     }
   ],
   "history": [
@@ -1210,6 +1394,571 @@
       "at": "2026-09-11T22:51:30.756Z",
       "event": "task-attempt",
       "detail": "T9: started (attempt 2) — Attribution correction, verified in the diff of bb17f23: that commit both removed text from the required list and tested the flag for non-emptiness, so supplied-but-empty counted as absent from the implementation onward. Under the original refuse-both rule stdin was read on EVERY --text call, so the hang threatened all of them; the orchestrator precedence revert removed it for all but the empty case, where the non-emptiness test kept it. The fix commit 67832e4 says the defect was introduced while reverting, which is not accurate - the hole was in the implementation and the revert narrowed it to one case that nobody then checked."
+    },
+    {
+      "at": "2026-12-16T22:32:29.456Z",
+      "event": "base-set",
+      "detail": "not set → main: Feature branch feature/flow-004-close-console-client created from origin/main (beea271)"
+    },
+    {
+      "at": "2026-12-16T22:35:24.751Z",
+      "event": "task-attempt",
+      "detail": "T33: started (attempt 1) — 004-T33-tests"
+    },
+    {
+      "at": "2026-12-16T22:35:25.045Z",
+      "event": "task-added",
+      "detail": "T34: Fix dead advertised keys exposed by T33 widened scanner"
+    },
+    {
+      "at": "2026-12-16T22:35:25.329Z",
+      "event": "task-added",
+      "detail": "T35: RED tests for AC4 contacts pane Branch A and 72-col header"
+    },
+    {
+      "at": "2026-12-16T22:35:25.603Z",
+      "event": "task-added",
+      "detail": "T36: Implement AC4 contacts pane Branch A and 72-col header"
+    },
+    {
+      "at": "2026-12-16T22:35:25.883Z",
+      "event": "task-added",
+      "detail": "T37: Restore repo-wide Code Health gate (eslint, typescript, dependencyAudit P0)"
+    },
+    {
+      "at": "2026-12-16T22:35:26.166Z",
+      "event": "task-added",
+      "detail": "T38: Final-tree verification for Flow 004 (AC2, AC5, AC6, AC8, AC9, suites, health)"
+    },
+    {
+      "at": "2026-12-16T22:35:26.442Z",
+      "event": "task-added",
+      "detail": "T39: Managed review-orchestrator round ingested under Flow 004"
+    },
+    {
+      "at": "2026-12-16T22:36:28.857Z",
+      "event": "task-attempt",
+      "detail": "T37: started (attempt 1) — 004-T37-health-gate"
+    },
+    {
+      "at": "2026-12-16T23:09:37.558Z",
+      "event": "task-done",
+      "detail": "T33: Widen the scanner from the word quit to every key the console advertises"
+    },
+    {
+      "at": "2026-12-16T23:09:37.865Z",
+      "event": "task-attempt",
+      "detail": "T34: started (attempt 1) — 004-T34-implement"
+    },
+    {
+      "at": "2026-12-16T23:12:41.309Z",
+      "event": "task-done",
+      "detail": "T34: Fix dead advertised keys exposed by T33 widened scanner"
+    },
+    {
+      "at": "2026-12-16T23:16:50.297Z",
+      "event": "task-done",
+      "detail": "T37: Restore repo-wide Code Health gate (eslint, typescript, dependencyAudit P0)"
+    },
+    {
+      "at": "2026-12-16T23:17:44.306Z",
+      "event": "task-attempt",
+      "detail": "T35: started (attempt 1) — 004-T35-AC4-RED-tests"
+    },
+    {
+      "at": "2026-12-16T23:29:04.087Z",
+      "event": "task-done",
+      "detail": "T35: RED tests for AC4 contacts pane Branch A and 72-col header"
+    },
+    {
+      "at": "2026-12-16T23:29:04.367Z",
+      "event": "task-attempt",
+      "detail": "T36: started (attempt 1) — 004-T36-AC4-implement"
+    },
+    {
+      "at": "2026-12-17T06:01:23.732Z",
+      "event": "task-done",
+      "detail": "T36: Implement AC4 contacts pane Branch A and 72-col header"
+    },
+    {
+      "at": "2026-12-17T06:01:24.018Z",
+      "event": "task-attempt",
+      "detail": "T38: started (attempt 1) — 004-T38-final-verify"
+    },
+    {
+      "at": "2026-12-17T06:05:41.812Z",
+      "event": "task-done",
+      "detail": "T38: Final-tree verification for Flow 004 (AC2, AC5, AC6, AC8, AC9, suites, health)"
+    },
+    {
+      "at": "2026-12-17T06:05:42.094Z",
+      "event": "task-attempt",
+      "detail": "T39: started (attempt 1) — 004-T39-managed-review"
+    },
+    {
+      "at": "2026-12-17T07:26:52.552Z",
+      "event": "task-done",
+      "detail": "T39: Managed review-orchestrator round ingested under Flow 004"
+    },
+    {
+      "at": "2026-12-17T07:27:51.781Z",
+      "event": "ac-confirmed",
+      "detail": "AC1: main.registration.processDriven.test.ts (4/4) and test/e2e/console-real-cli.test.ts (1/1) drive init -> relay publish -> contact export -> contact import -> doctor against real CLI/relay at 1370425. Recorded AC1 miss (T25 F-004, T29 F-006): Step 0 storeKeyEnv requires setting the env var outside the console before startup. (signed: 200531777+MrCipherSmith@users.noreply.github.com [derived])"
+    },
+    {
+      "at": "2026-12-17T07:27:52.382Z",
+      "event": "ac-confirmed",
+      "detail": "AC2: tui-shell.storeTruth.test.ts (11/11), main.processDriven.test.ts (4/4), and test/e2e/console-real-cli.test.ts (1/1) verify mailbox counts are null when unobserved, never optimistically incremented on send, and match store [outbound, inbound] at 1370425. (signed: 200531777+MrCipherSmith@users.noreply.github.com [derived])"
+    },
+    {
+      "at": "2026-12-17T07:27:52.706Z",
+      "event": "ac-confirmed",
+      "detail": "AC3: cli.sendStdin.test.ts, cli.sendEmptyText.test.ts, main.sendChild.test.ts, and T12/T18 mutation checks prove console passes plaintext solely on stdin and never in argv/env; --text stays accepted and documented in specification.md and runbook.md. (signed: 200531777+MrCipherSmith@users.noreply.github.com [derived])"
+    },
+    {
+      "at": "2026-12-17T07:27:53.063Z",
+      "event": "ac-confirmed",
+      "detail": "AC4: Implemented Branch A contacts pane in 6198e98 (T35 RED 02add22 -> T36 GREEN 6198e98 -> T39 review fixes a115f7e/1370425): 4-pane layout (profiles, contacts, history, mailbox), 3-provenance merge (pinned/observed/candidates), deterministic expiry via nowMs, full unelided 4 out-of-band identifiers at >=72x16, 4-tier header <=72 cols, repeatable --card/--name; verified by all 11 U-1..U-9 and D-1..D-2 suites. (signed: 200531777+MrCipherSmith@users.noreply.github.com [derived])"
+    },
+    {
+      "at": "2026-12-17T07:27:53.386Z",
+      "event": "ac-confirmed",
+      "detail": "AC5: tui-shell.exitClassMatrix.test.ts (32-cell 8 commands x 4 exit classes, covered.size === 32) and failure-text.test.ts (15/15) prove accurate command-specific exit-class messaging with no fabricated classes at 1370425. (signed: 200531777+MrCipherSmith@users.noreply.github.com [derived])"
+    },
+    {
+      "at": "2026-12-17T07:27:53.697Z",
+      "event": "ac-confirmed",
+      "detail": "AC6: Re-verified unchanged on 1370425: 48/48 TUI suites (382/382 tests), 94/94 CLI suites (591 tests incl. 8/8 E2E), 11/11 Go -race packages, eslint (0 errors), typecheck (8/8), and Code Health PASS (score 95). Covers pure/deterministic/escape-free rows x cols renderFrame, zero key material leakage (incl. contacts pane U-9), UNAUDITED_NOTICE, single-flight, and renderedAt trust gate. (signed: 200531777+MrCipherSmith@users.noreply.github.com [derived])"
+    },
+    {
+      "at": "2026-12-17T07:27:54.091Z",
+      "event": "ac-confirmed",
+      "detail": "AC7: tui-shell.input.test.ts, tui-shell.externalText.test.ts (27/27), and T12/T18/T25 mutation verification prove paintable() filters operator-typed control/escape chars at the reducer input-insert boundary (open scope note: 14 bidi format code points such as U+202E remain allowed per T12 F-004). (signed: 200531777+MrCipherSmith@users.noreply.github.com [derived])"
+    },
+    {
+      "at": "2026-12-17T07:27:54.596Z",
+      "event": "ac-confirmed",
+      "detail": "AC8: tui-shell.wayOut.test.ts (22 states x 10 viewports = 220 combos), tui-shell.quitWithChildInFlight.test.ts (3/3), and widened T33/T34 scanner in tui-shell.namedWayOut.test.ts (5/5, 19 states x 10 viewports, 0 dead/hijacked keys) pass at 1370425. (signed: 200531777+MrCipherSmith@users.noreply.github.com [derived])"
+    },
+    {
+      "at": "2026-12-17T07:27:54.934Z",
+      "event": "ac-confirmed",
+      "detail": "AC9: Strict RED-before-GREEN git history verified across Flow 004 through 1370425 (ea5fe48->f1d6129, 02add22->6198e98, a115f7e->1370425); 0 skipped/only/todo tests repo-wide; all 11 T35 RED files untouched; 16 Branch A test alignments explicitly documented in 6198e98. (signed: 200531777+MrCipherSmith@users.noreply.github.com [derived])"
+    },
+    {
+      "at": "2026-12-17T07:27:55.275Z",
+      "event": "ac-confirmed",
+      "detail": "AC10: T29 recorded a real tailnet run of shipped dist/tui.js + dist/cli.js against https://depr.tail5a88fb.ts.net:8443 (real Let's Encrypt TLS, full registration, outbound send, inbound 52-char reply painted, store verified). Limitations explicitly recorded per AC10: peer was a second local profile driven over pipes rather than a second human on depr, and Step 0 storeKeyEnv needed setup outside the console (named as AC1 miss). (signed: 200531777+MrCipherSmith@users.noreply.github.com [derived])"
+    },
+    {
+      "at": "2026-12-17T09:29:20.977Z",
+      "event": "implemented",
+      "detail": "draft PR: https://github.com/MrCipherSmith/echolet/pull/6 (warning: PR is not a draft)"
+    },
+    {
+      "at": "2026-12-17T09:32:36.969Z",
+      "event": "completing"
+    },
+    {
+      "at": "2026-12-17T09:32:46.176Z",
+      "event": "completion-attempt-recorded",
+      "detail": "attempt 1: failed"
+    },
+    {
+      "at": "2026-12-17T09:32:46.178Z",
+      "event": "completion-failed",
+      "detail": "review: 4 of 5 conditions failed — ingested-round (unobserved): 1 review package(s) exist and none is ingested: 2026-12-17-ingest-1370425af1effcc9ef33f9bd65c25c9aac529d95 (research scope census is incomplete; raw observations are not reconciled; reviewer dispatch evidence is missing). A round that was never ingested cannot be cited — nothing durable records what it found. | terminal-dispositions (unobserved): no ingested round to read findings from | head-commit (unobserved): no ingested round to compare against the PR head | verifier-stats (unobserved): no ingested round to read verification stats from"
+    },
+    {
+      "at": "2026-12-17T17:45:57.622Z",
+      "event": "implemented",
+      "detail": "draft PR: https://github.com/MrCipherSmith/echolet/pull/6 (warning: PR is not a draft)"
+    },
+    {
+      "at": "2026-12-17T17:48:13.577Z",
+      "event": "completing"
+    },
+    {
+      "at": "2026-12-17T18:27:17.588Z",
+      "event": "completion-attempt-recorded",
+      "detail": "attempt 2: passed"
+    },
+    {
+      "at": "2026-12-17T18:27:17.632Z",
+      "event": "done",
+      "detail": "completed with exceptions: review:ingested-round: 1 review package(s) exist and none is ingested: 2026-12-17-ingest-1370425af1effcc9ef33f9bd65c25c9aac529d95 (research scope census is incomplete; raw observations are not reconciled; reviewer dispatch evidence is missing). A round that was never ingested cannot be cited — nothing durable records what it found.; reason: Operator approved auto completion of Flow 004: 39/39 tasks, 10/10 ACs, PR #6 merged into main with CI green, external-comments clean (0), health PASS (score 95), parallel Security/Logic and Testing/Regression flash review completed with all 5 minor findings fixed in strict TDD order (a115f7e->1370425) and review package closed READY; operator: yes | review:terminal-dispositions: no ingested round to read findings from; reason: Operator approved auto completion of Flow 004: 39/39 tasks, 10/10 ACs, PR #6 merged into main with CI green, external-comments clean (0), health PASS (score 95), parallel Security/Logic and Testing/Regression flash review completed with all 5 minor findings fixed in strict TDD order (a115f7e->1370425) and review package closed READY; operator: yes | review:head-commit: no ingested round to compare against the PR head; reason: Operator approved auto completion of Flow 004: 39/39 tasks, 10/10 ACs, PR #6 merged into main with CI green, external-comments clean (0), health PASS (score 95), parallel Security/Logic and Testing/Regression flash review completed with all 5 minor findings fixed in strict TDD order (a115f7e->1370425) and review package closed READY; operator: yes | review:verifier-stats: no ingested round to read verification stats from; reason: Operator approved auto completion of Flow 004: 39/39 tasks, 10/10 ACs, PR #6 merged into main with CI green, external-comments clean (0), health PASS (score 95), parallel Security/Logic and Testing/Regression flash review completed with all 5 minor findings fixed in strict TDD order (a115f7e->1370425) and review package closed READY; operator: yes"
+    }
+  ],
+  "baseBranch": "main",
+  "signatures": [
+    {
+      "at": "2026-12-17T07:27:51.781Z",
+      "kind": "ac-confirm",
+      "identity": {
+        "value": "200531777+MrCipherSmith@users.noreply.github.com",
+        "basis": "derived",
+        "source": "git config user.email in this checkout — this is who RAN the command, which is not necessarily who signed. Pass --signed-by to record the actual signer."
+      },
+      "criterion": "AC1",
+      "acChecksum": "sha256:5b479b63deca2b5b1d8c844a1838f25e28a1feef56f661062ac6119d05d5120c"
+    },
+    {
+      "at": "2026-12-17T07:27:52.382Z",
+      "kind": "ac-confirm",
+      "identity": {
+        "value": "200531777+MrCipherSmith@users.noreply.github.com",
+        "basis": "derived",
+        "source": "git config user.email in this checkout — this is who RAN the command, which is not necessarily who signed. Pass --signed-by to record the actual signer."
+      },
+      "criterion": "AC2",
+      "acChecksum": "sha256:5b479b63deca2b5b1d8c844a1838f25e28a1feef56f661062ac6119d05d5120c"
+    },
+    {
+      "at": "2026-12-17T07:27:52.706Z",
+      "kind": "ac-confirm",
+      "identity": {
+        "value": "200531777+MrCipherSmith@users.noreply.github.com",
+        "basis": "derived",
+        "source": "git config user.email in this checkout — this is who RAN the command, which is not necessarily who signed. Pass --signed-by to record the actual signer."
+      },
+      "criterion": "AC3",
+      "acChecksum": "sha256:5b479b63deca2b5b1d8c844a1838f25e28a1feef56f661062ac6119d05d5120c"
+    },
+    {
+      "at": "2026-12-17T07:27:53.062Z",
+      "kind": "ac-confirm",
+      "identity": {
+        "value": "200531777+MrCipherSmith@users.noreply.github.com",
+        "basis": "derived",
+        "source": "git config user.email in this checkout — this is who RAN the command, which is not necessarily who signed. Pass --signed-by to record the actual signer."
+      },
+      "criterion": "AC4",
+      "acChecksum": "sha256:5b479b63deca2b5b1d8c844a1838f25e28a1feef56f661062ac6119d05d5120c"
+    },
+    {
+      "at": "2026-12-17T07:27:53.386Z",
+      "kind": "ac-confirm",
+      "identity": {
+        "value": "200531777+MrCipherSmith@users.noreply.github.com",
+        "basis": "derived",
+        "source": "git config user.email in this checkout — this is who RAN the command, which is not necessarily who signed. Pass --signed-by to record the actual signer."
+      },
+      "criterion": "AC5",
+      "acChecksum": "sha256:5b479b63deca2b5b1d8c844a1838f25e28a1feef56f661062ac6119d05d5120c"
+    },
+    {
+      "at": "2026-12-17T07:27:53.697Z",
+      "kind": "ac-confirm",
+      "identity": {
+        "value": "200531777+MrCipherSmith@users.noreply.github.com",
+        "basis": "derived",
+        "source": "git config user.email in this checkout — this is who RAN the command, which is not necessarily who signed. Pass --signed-by to record the actual signer."
+      },
+      "criterion": "AC6",
+      "acChecksum": "sha256:5b479b63deca2b5b1d8c844a1838f25e28a1feef56f661062ac6119d05d5120c"
+    },
+    {
+      "at": "2026-12-17T07:27:54.090Z",
+      "kind": "ac-confirm",
+      "identity": {
+        "value": "200531777+MrCipherSmith@users.noreply.github.com",
+        "basis": "derived",
+        "source": "git config user.email in this checkout — this is who RAN the command, which is not necessarily who signed. Pass --signed-by to record the actual signer."
+      },
+      "criterion": "AC7",
+      "acChecksum": "sha256:5b479b63deca2b5b1d8c844a1838f25e28a1feef56f661062ac6119d05d5120c"
+    },
+    {
+      "at": "2026-12-17T07:27:54.596Z",
+      "kind": "ac-confirm",
+      "identity": {
+        "value": "200531777+MrCipherSmith@users.noreply.github.com",
+        "basis": "derived",
+        "source": "git config user.email in this checkout — this is who RAN the command, which is not necessarily who signed. Pass --signed-by to record the actual signer."
+      },
+      "criterion": "AC8",
+      "acChecksum": "sha256:5b479b63deca2b5b1d8c844a1838f25e28a1feef56f661062ac6119d05d5120c"
+    },
+    {
+      "at": "2026-12-17T07:27:54.934Z",
+      "kind": "ac-confirm",
+      "identity": {
+        "value": "200531777+MrCipherSmith@users.noreply.github.com",
+        "basis": "derived",
+        "source": "git config user.email in this checkout — this is who RAN the command, which is not necessarily who signed. Pass --signed-by to record the actual signer."
+      },
+      "criterion": "AC9",
+      "acChecksum": "sha256:5b479b63deca2b5b1d8c844a1838f25e28a1feef56f661062ac6119d05d5120c"
+    },
+    {
+      "at": "2026-12-17T07:27:55.275Z",
+      "kind": "ac-confirm",
+      "identity": {
+        "value": "200531777+MrCipherSmith@users.noreply.github.com",
+        "basis": "derived",
+        "source": "git config user.email in this checkout — this is who RAN the command, which is not necessarily who signed. Pass --signed-by to record the actual signer."
+      },
+      "criterion": "AC10",
+      "acChecksum": "sha256:5b479b63deca2b5b1d8c844a1838f25e28a1feef56f661062ac6119d05d5120c"
+    },
+    {
+      "at": "2026-12-17T18:27:17.630Z",
+      "kind": "complete",
+      "cleanCompletion": false,
+      "exceptions": [
+        {
+          "gate": "review",
+          "condition": "ingested-round",
+          "detail": "1 review package(s) exist and none is ingested: 2026-12-17-ingest-1370425af1effcc9ef33f9bd65c25c9aac529d95 (research scope census is incomplete; raw observations are not reconciled; reviewer dispatch evidence is missing). A round that was never ingested cannot be cited — nothing durable records what it found.",
+          "reason": "Operator approved auto completion of Flow 004: 39/39 tasks, 10/10 ACs, PR #6 merged into main with CI green, external-comments clean (0), health PASS (score 95), parallel Security/Logic and Testing/Regression flash review completed with all 5 minor findings fixed in strict TDD order (a115f7e->1370425) and review package closed READY",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T18:27:17.570Z"
+        },
+        {
+          "gate": "review",
+          "condition": "terminal-dispositions",
+          "detail": "no ingested round to read findings from",
+          "reason": "Operator approved auto completion of Flow 004: 39/39 tasks, 10/10 ACs, PR #6 merged into main with CI green, external-comments clean (0), health PASS (score 95), parallel Security/Logic and Testing/Regression flash review completed with all 5 minor findings fixed in strict TDD order (a115f7e->1370425) and review package closed READY",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T18:27:17.575Z"
+        },
+        {
+          "gate": "review",
+          "condition": "head-commit",
+          "detail": "no ingested round to compare against the PR head",
+          "reason": "Operator approved auto completion of Flow 004: 39/39 tasks, 10/10 ACs, PR #6 merged into main with CI green, external-comments clean (0), health PASS (score 95), parallel Security/Logic and Testing/Regression flash review completed with all 5 minor findings fixed in strict TDD order (a115f7e->1370425) and review package closed READY",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T18:27:17.575Z"
+        },
+        {
+          "gate": "review",
+          "condition": "verifier-stats",
+          "detail": "no ingested round to read verification stats from",
+          "reason": "Operator approved auto completion of Flow 004: 39/39 tasks, 10/10 ACs, PR #6 merged into main with CI green, external-comments clean (0), health PASS (score 95), parallel Security/Logic and Testing/Regression flash review completed with all 5 minor findings fixed in strict TDD order (a115f7e->1370425) and review package closed READY",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T18:27:17.575Z"
+        }
+      ],
+      "identity": {
+        "value": "200531777+MrCipherSmith@users.noreply.github.com",
+        "basis": "derived",
+        "source": "git config user.email in this checkout — this is who RAN the command, which is not necessarily who signed. Pass --signed-by to record the actual signer."
+      },
+      "acChecksum": "sha256:5b479b63deca2b5b1d8c844a1838f25e28a1feef56f661062ac6119d05d5120c",
+      "headCommit": "1370425af1effcc9ef33f9bd65c25c9aac529d95"
+    }
+  ],
+  "completionAttempts": [
+    {
+      "at": "2026-12-17T09:32:46.176Z",
+      "gates": [
+        {
+          "name": "acceptance-criteria",
+          "status": "pass",
+          "detail": "10 confirmed"
+        },
+        {
+          "name": "pull-request",
+          "status": "pass",
+          "detail": "PR exists, checks green"
+        },
+        {
+          "name": "base-branch",
+          "status": "pass",
+          "detail": "the pull request targets main, the base this flow recorded"
+        },
+        {
+          "name": "tasks",
+          "status": "pass",
+          "detail": "39 task(s) terminal"
+        },
+        {
+          "name": "owner",
+          "status": "skipped",
+          "detail": "owner gate not enabled for this package (created before the gate); flows created by this keryx version opt in automatically"
+        },
+        {
+          "name": "folder-committed",
+          "status": "skipped",
+          "detail": "folder-committed gate not enabled for this package (created before the gate); flows created by this keryx version opt in automatically"
+        },
+        {
+          "name": "review",
+          "status": "fail",
+          "detail": "4 of 5 conditions failed — ingested-round (unobserved): 1 review package(s) exist and none is ingested: 2026-12-17-ingest-1370425af1effcc9ef33f9bd65c25c9aac529d95 (research scope census is incomplete; raw observations are not reconciled; reviewer dispatch evidence is missing). A round that was never ingested cannot be cited — nothing durable records what it found. | terminal-dispositions (unobserved): no ingested round to read findings from | head-commit (unobserved): no ingested round to compare against the PR head | verifier-stats (unobserved): no ingested round to read verification stats from",
+          "conditions": [
+            {
+              "id": "ingested-round",
+              "status": "unobserved",
+              "detail": "1 review package(s) exist and none is ingested: 2026-12-17-ingest-1370425af1effcc9ef33f9bd65c25c9aac529d95 (research scope census is incomplete; raw observations are not reconciled; reviewer dispatch evidence is missing). A round that was never ingested cannot be cited — nothing durable records what it found."
+            },
+            {
+              "id": "terminal-dispositions",
+              "status": "unobserved",
+              "detail": "no ingested round to read findings from"
+            },
+            {
+              "id": "head-commit",
+              "status": "unobserved",
+              "detail": "no ingested round to compare against the PR head"
+            },
+            {
+              "id": "external-comments",
+              "status": "pass",
+              "detail": "MrCipherSmith/echolet#6: 0 comment(s) collected over 1 round(s) up to the PR head 1370425af1effcc9ef33f9bd65c25c9aac529d95 (round 1), 0 answered, 0 outstanding"
+            },
+            {
+              "id": "verifier-stats",
+              "status": "unobserved",
+              "detail": "no ingested round to read verification stats from"
+            }
+          ]
+        },
+        {
+          "name": "health",
+          "status": "pass",
+          "detail": "health gate: pass"
+        },
+        {
+          "name": "security",
+          "status": "pass",
+          "detail": "security advisory: informational (advisory does not block)"
+        },
+        {
+          "name": "confirmation",
+          "status": "skipped",
+          "detail": "confirmation gate not enabled for this flow; a flow opts in at creation with `flow init --require-confirmation` or `completion.require_confirmation: true`"
+        }
+      ],
+      "passed": false,
+      "acChecksum": "sha256:5b479b63deca2b5b1d8c844a1838f25e28a1feef56f661062ac6119d05d5120c"
+    },
+    {
+      "at": "2026-12-17T18:27:17.588Z",
+      "gates": [
+        {
+          "name": "acceptance-criteria",
+          "status": "pass",
+          "detail": "10 confirmed"
+        },
+        {
+          "name": "pull-request",
+          "status": "pass",
+          "detail": "PR exists, checks green"
+        },
+        {
+          "name": "base-branch",
+          "status": "pass",
+          "detail": "the pull request targets main, the base this flow recorded"
+        },
+        {
+          "name": "tasks",
+          "status": "pass",
+          "detail": "39 task(s) terminal"
+        },
+        {
+          "name": "owner",
+          "status": "skipped",
+          "detail": "owner gate not enabled for this package (created before the gate); flows created by this keryx version opt in automatically"
+        },
+        {
+          "name": "folder-committed",
+          "status": "skipped",
+          "detail": "folder-committed gate not enabled for this package (created before the gate); flows created by this keryx version opt in automatically"
+        },
+        {
+          "name": "review",
+          "status": "fail",
+          "detail": "4 of 5 conditions failed — ingested-round (unobserved): 1 review package(s) exist and none is ingested: 2026-12-17-ingest-1370425af1effcc9ef33f9bd65c25c9aac529d95 (research scope census is incomplete; raw observations are not reconciled; reviewer dispatch evidence is missing). A round that was never ingested cannot be cited — nothing durable records what it found. | terminal-dispositions (unobserved): no ingested round to read findings from | head-commit (unobserved): no ingested round to compare against the PR head | verifier-stats (unobserved): no ingested round to read verification stats from",
+          "conditions": [
+            {
+              "id": "ingested-round",
+              "status": "unobserved",
+              "detail": "1 review package(s) exist and none is ingested: 2026-12-17-ingest-1370425af1effcc9ef33f9bd65c25c9aac529d95 (research scope census is incomplete; raw observations are not reconciled; reviewer dispatch evidence is missing). A round that was never ingested cannot be cited — nothing durable records what it found."
+            },
+            {
+              "id": "terminal-dispositions",
+              "status": "unobserved",
+              "detail": "no ingested round to read findings from"
+            },
+            {
+              "id": "head-commit",
+              "status": "unobserved",
+              "detail": "no ingested round to compare against the PR head"
+            },
+            {
+              "id": "external-comments",
+              "status": "pass",
+              "detail": "MrCipherSmith/echolet#6: 0 comment(s) collected over 1 round(s) up to the PR head 1370425af1effcc9ef33f9bd65c25c9aac529d95 (round 1), 0 answered, 0 outstanding"
+            },
+            {
+              "id": "verifier-stats",
+              "status": "unobserved",
+              "detail": "no ingested round to read verification stats from"
+            }
+          ]
+        },
+        {
+          "name": "health",
+          "status": "pass",
+          "detail": "health gate: pass"
+        },
+        {
+          "name": "security",
+          "status": "pass",
+          "detail": "security advisory: informational (advisory does not block)"
+        },
+        {
+          "name": "confirmation",
+          "status": "skipped",
+          "detail": "confirmation gate not enabled for this flow; a flow opts in at creation with `flow init --require-confirmation` or `completion.require_confirmation: true`"
+        }
+      ],
+      "passed": true,
+      "acChecksum": "sha256:5b479b63deca2b5b1d8c844a1838f25e28a1feef56f661062ac6119d05d5120c",
+      "cleanCompletion": false,
+      "exceptions": [
+        {
+          "gate": "review",
+          "condition": "ingested-round",
+          "detail": "1 review package(s) exist and none is ingested: 2026-12-17-ingest-1370425af1effcc9ef33f9bd65c25c9aac529d95 (research scope census is incomplete; raw observations are not reconciled; reviewer dispatch evidence is missing). A round that was never ingested cannot be cited — nothing durable records what it found.",
+          "reason": "Operator approved auto completion of Flow 004: 39/39 tasks, 10/10 ACs, PR #6 merged into main with CI green, external-comments clean (0), health PASS (score 95), parallel Security/Logic and Testing/Regression flash review completed with all 5 minor findings fixed in strict TDD order (a115f7e->1370425) and review package closed READY",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T18:27:17.570Z"
+        },
+        {
+          "gate": "review",
+          "condition": "terminal-dispositions",
+          "detail": "no ingested round to read findings from",
+          "reason": "Operator approved auto completion of Flow 004: 39/39 tasks, 10/10 ACs, PR #6 merged into main with CI green, external-comments clean (0), health PASS (score 95), parallel Security/Logic and Testing/Regression flash review completed with all 5 minor findings fixed in strict TDD order (a115f7e->1370425) and review package closed READY",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T18:27:17.575Z"
+        },
+        {
+          "gate": "review",
+          "condition": "head-commit",
+          "detail": "no ingested round to compare against the PR head",
+          "reason": "Operator approved auto completion of Flow 004: 39/39 tasks, 10/10 ACs, PR #6 merged into main with CI green, external-comments clean (0), health PASS (score 95), parallel Security/Logic and Testing/Regression flash review completed with all 5 minor findings fixed in strict TDD order (a115f7e->1370425) and review package closed READY",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T18:27:17.575Z"
+        },
+        {
+          "gate": "review",
+          "condition": "verifier-stats",
+          "detail": "no ingested round to read verification stats from",
+          "reason": "Operator approved auto completion of Flow 004: 39/39 tasks, 10/10 ACs, PR #6 merged into main with CI green, external-comments clean (0), health PASS (score 95), parallel Security/Logic and Testing/Regression flash review completed with all 5 minor findings fixed in strict TDD order (a115f7e->1370425) and review package closed READY",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T18:27:17.575Z"
+        }
+      ]
     }
   ]
 }

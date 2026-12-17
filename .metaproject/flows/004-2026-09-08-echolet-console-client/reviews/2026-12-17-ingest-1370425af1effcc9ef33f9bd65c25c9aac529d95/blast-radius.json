@@ -1,0 +1,2058 @@
+{
+  "schemaVersion": 1,
+  "scope": "blast-radius",
+  "depth": 2,
+  "maxFiles": 40,
+  "changedFiles": [
+    ".metaproject/data/gdgraph/artifacts/module-map.json",
+    ".metaproject/data/gdgraph/artifacts/summary.md",
+    ".metaproject/data/memory/.provenance.json",
+    ".metaproject/data/retention/last-auto-sweep.json",
+    ".metaproject/data/testing/context.json",
+    ".metaproject/data/testing/context.md",
+    ".metaproject/data/testing/recommendations.md",
+    ".metaproject/data/wiki/freshness/latest.json",
+    ".metaproject/data/wiki/freshness/latest.md",
+    ".metaproject/flows/001-2026-09-05-echolet-assessment-fixes/flow.json",
+    ".metaproject/flows/001-2026-09-05-echolet-assessment-fixes/journal.md",
+    ".metaproject/flows/002-2026-09-07-echolet-close-the-flood-class-operator-c/flow.json",
+    ".metaproject/flows/002-2026-09-07-echolet-close-the-flood-class-operator-c/journal.md",
+    ".metaproject/flows/003-2026-09-07-echolet-residuals-and-tui/dispatches/003-T17-tests-result.json",
+    ".metaproject/flows/003-2026-09-07-echolet-residuals-and-tui/flow.json",
+    ".metaproject/flows/003-2026-09-07-echolet-residuals-and-tui/journal.md",
+    ".metaproject/flows/003-2026-09-07-echolet-residuals-and-tui/t17-e2e-contention-report.md",
+    ".metaproject/flows/004-2026-09-08-echolet-console-client/flow.json",
+    ".metaproject/flows/004-2026-09-08-echolet-console-client/journal.md",
+    ".metaproject/health.config.json",
+    ".metaproject/memory/constraints/how-the-apps-cli-e2e-contention-fix-may-and-may-not-be-done.md",
+    ".metaproject/memory/constraints/vitest-worker-rpc-timeout-is-a-fixed-60s-and-not-configurable.md",
+    ".metaproject/memory/decisions/test-harness-ceilings-are-derived-from-a-measured-worst-case-times-about-2-2.md",
+    ".metaproject/memory/known-mistakes/the-apps-cli-e2e-suites-orphan-relay-processes-even-on-passing-runs.md",
+    ".metaproject/memory/lessons/check-the-base-branch-before-concluding-earlier-work-was-lost.md",
+    ".metaproject/wiki/index.md",
+    "apps/cli/package.json",
+    "apps/cli/src/commands/cli.dashOptionValues.test.ts",
+    "apps/cli/src/commands/cli.sendStdin.test.ts",
+    "apps/cli/src/commands/cli.test.ts",
+    "apps/cli/src/commands/cli.ts",
+    "apps/cli/src/operator/contact.ts",
+    "apps/cli/src/operator/repeaterConfig.ts",
+    "apps/cli/src/operator/station.ts",
+    "apps/cli/src/runtime/daemon.ts",
+    "apps/cli/src/tui/contacts-pane.expiry.test.ts",
+    "apps/cli/src/tui/contacts-pane.identifiers.test.ts",
+    "apps/cli/src/tui/contacts-pane.merge.test.ts",
+    "apps/cli/src/tui/contacts-pane.overflow.test.ts",
+    "apps/cli/src/tui/contacts-pane.ts",
+    "apps/cli/src/tui/intents.ts",
+    "apps/cli/src/tui/main.argvEscape.test.ts",
+    "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+    "apps/cli/src/tui/main.processDriven.test.ts",
+    "apps/cli/src/tui/main.repeatableCard.processDriven.test.ts",
+    "apps/cli/src/tui/main.ts",
+    "apps/cli/src/tui/profiles-pane.ts",
+    "apps/cli/src/tui/shell-chrome.header.test.ts",
+    "apps/cli/src/tui/shell-chrome.legend.test.ts",
+    "apps/cli/src/tui/shell-chrome.overflow.test.ts",
+    "apps/cli/src/tui/shell-chrome.recency.test.ts",
+    "apps/cli/src/tui/shell-chrome.ts",
+    "apps/cli/src/tui/state.ts",
+    "apps/cli/src/tui/text.ts",
+    "apps/cli/src/tui/tui-shell.cKeyRetired.test.ts",
+    "apps/cli/src/tui/tui-shell.contactsCursor.test.ts",
+    "apps/cli/src/tui/tui-shell.exitClassMatrix.test.ts",
+    "apps/cli/src/tui/tui-shell.externalTextViewport.test.ts",
+    "apps/cli/src/tui/tui-shell.inputTrustExclusion.test.ts",
+    "apps/cli/src/tui/tui-shell.namedWayOut.test.ts",
+    "apps/cli/src/tui/tui-shell.outcomeEscape.test.ts",
+    "apps/cli/src/tui/tui-shell.pinnedFold.test.ts",
+    "apps/cli/src/tui/tui-shell.registration.test.ts",
+    "apps/cli/src/tui/tui-shell.singleFlight.test.ts",
+    "apps/cli/src/tui/tui-shell.storeTruth.test.ts",
+    "apps/cli/src/tui/tui-shell.trustViewport.test.ts",
+    "apps/cli/src/tui/tui-shell.ts",
+    "apps/cli/src/tui/tui-shell.wayOut.test.ts",
+    "apps/cli/src/tui/tui.keyMaterial.test.ts",
+    "apps/cli/test/childProcessTimeouts.ts",
+    "apps/cli/test/e2e/console-real-cli.test.ts",
+    "apps/cli/test/e2e/flood-closure.test.ts",
+    "apps/cli/test/e2e/init-relay-url.test.ts",
+    "apps/cli/test/e2e/prekey-pool-replenishment.test.ts",
+    "apps/cli/test/e2e/publication-claimability.test.ts",
+    "apps/cli/test/e2e/relay-tls.test.ts",
+    "apps/cli/test/e2e/rewalk-crash-safety.test.ts",
+    "apps/cli/test/e2e/two-process.test.ts",
+    "apps/mobile/package.json",
+    "apps/web/package.json",
+    "apps/web/src/client/App.tsx",
+    "apps/web/src/client/hardwareComponents.tsx",
+    "apps/web/src/server/cliBridge.ts",
+    "apps/web/src/server/server.ts",
+    "deploy/relay/README.md",
+    "deploy/relay/docker-compose.insecure-loopback.yml",
+    "deploy/relay/env/insecure-loopback.env.example",
+    "docs/OPS-23_LOCAL_ENV_VARS.md",
+    "docs/STATUS_CURRENT.md",
+    "docs/requirements/echolet-cli-prototype/README.md",
+    "docs/requirements/echolet-cli-prototype/deployment-runbook.md",
+    "docs/requirements/echolet-cli-prototype/metrics-and-validation.md",
+    "docs/requirements/echolet-cli-prototype/runbook.md",
+    "docs/requirements/echolet-cli-prototype/specification.md",
+    "docs/requirements/echolet-cli/specification.md",
+    "eslint.config.mjs",
+    "package.json",
+    "packages/client-core/package.json",
+    "packages/protocol/package.json",
+    "packages/session-node/package.json",
+    "pnpm-lock.yaml",
+    "tsconfig.json"
+  ],
+  "files": [
+    {
+      "file": "apps/cli/src/tui/mailbox-pane.ts",
+      "hop": 1,
+      "fanIn": 3,
+      "via": "apps/cli/src/tui/text.ts",
+      "path": [
+        "apps/cli/src/tui/mailbox-pane.ts",
+        "apps/cli/src/tui/text.ts"
+      ],
+      "source": "graph",
+      "isTest": false
+    },
+    {
+      "file": "apps/web/src/server/stationStatus.ts",
+      "hop": 1,
+      "fanIn": 3,
+      "via": "apps/web/src/server/cliBridge.ts",
+      "path": [
+        "apps/web/src/server/stationStatus.ts",
+        "apps/web/src/server/cliBridge.ts"
+      ],
+      "source": "graph",
+      "isTest": false
+    },
+    {
+      "file": "apps/web/src/server/contactCards.ts",
+      "hop": 1,
+      "fanIn": 2,
+      "via": "apps/web/src/server/cliBridge.ts",
+      "path": [
+        "apps/web/src/server/contactCards.ts",
+        "apps/web/src/server/cliBridge.ts"
+      ],
+      "source": "graph",
+      "isTest": false
+    },
+    {
+      "file": "apps/cli/src/operator/repeater.ts",
+      "hop": 1,
+      "fanIn": 1,
+      "via": "apps/cli/src/runtime/daemon.ts",
+      "path": [
+        "apps/cli/src/operator/repeater.ts",
+        "apps/cli/src/runtime/daemon.ts"
+      ],
+      "source": "graph",
+      "isTest": false
+    }
+  ],
+  "dropped": [
+    {
+      "file": "apps/cli/src/tui/history-pane.readable.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/shell-chrome.ts",
+      "source": "graph",
+      "reason": "test-consumer",
+      "detail": "exercises {MIN_VIEWPORT, renderFrame} of apps/cli/src/tui/shell-chrome.ts (hop 1, from apps/cli/src/tui/shell-chrome.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/tui/main.registration.processDriven.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "test-consumer",
+      "detail": "exercises apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts (hop 1, from apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/tui/profiles-pane.setup.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/shell-chrome.ts",
+      "source": "graph",
+      "reason": "test-consumer",
+      "detail": "exercises {renderFrame} of apps/cli/src/tui/shell-chrome.ts (hop 1, from apps/cli/src/tui/shell-chrome.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/tui/profiles-pane.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/state.ts",
+      "source": "graph",
+      "reason": "test-consumer",
+      "detail": "exercises {ProfileView} of apps/cli/src/tui/state.ts (hop 1, from apps/cli/src/tui/state.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/tui/shell-chrome.input.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/shell-chrome.ts",
+      "source": "graph",
+      "reason": "test-consumer",
+      "detail": "exercises {MIN_VIEWPORT, renderFrame} of apps/cli/src/tui/shell-chrome.ts (hop 1, from apps/cli/src/tui/shell-chrome.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/tui/shell-chrome.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/shell-chrome.ts",
+      "source": "graph",
+      "reason": "test-consumer",
+      "detail": "exercises {MIN_VIEWPORT, renderFrame, styleFrame} of apps/cli/src/tui/shell-chrome.ts (hop 1, from apps/cli/src/tui/shell-chrome.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/tui/tui-shell.externalText.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/tui-shell.ts",
+      "source": "graph",
+      "reason": "test-consumer",
+      "detail": "exercises {applyOutcome, mapKey, reduce} of apps/cli/src/tui/tui-shell.ts (hop 1, from apps/cli/src/tui/tui-shell.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/tui/tui-shell.input.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/intents.ts",
+      "source": "graph",
+      "reason": "test-consumer",
+      "detail": "exercises {Intent} of apps/cli/src/tui/intents.ts (hop 1, from apps/cli/src/tui/intents.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/tui/tui-shell.inputViewport.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/tui-shell.ts",
+      "source": "graph",
+      "reason": "test-consumer",
+      "detail": "exercises {runTuiShell} of apps/cli/src/tui/tui-shell.ts (hop 1, from apps/cli/src/tui/tui-shell.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/tui/tui-shell.keystrokeDispatch.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/tui-shell.ts",
+      "source": "graph",
+      "reason": "test-consumer",
+      "detail": "exercises {runTuiShell} of apps/cli/src/tui/tui-shell.ts (hop 1, from apps/cli/src/tui/tui-shell.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/tui/tui-shell.quitWithChildInFlight.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/tui-shell.ts",
+      "source": "graph",
+      "reason": "test-consumer",
+      "detail": "exercises {runTuiShell} of apps/cli/src/tui/tui-shell.ts (hop 1, from apps/cli/src/tui/tui-shell.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/tui/tui-shell.smallViewport.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/tui-shell.ts",
+      "source": "graph",
+      "reason": "test-consumer",
+      "detail": "exercises {runTuiShell} of apps/cli/src/tui/tui-shell.ts (hop 1, from apps/cli/src/tui/tui-shell.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/tui/tui-shell.submitSingleFlight.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/tui-shell.ts",
+      "source": "graph",
+      "reason": "test-consumer",
+      "detail": "exercises {reduce, runTuiShell} of apps/cli/src/tui/tui-shell.ts (hop 1, from apps/cli/src/tui/tui-shell.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/tui/tui-shell.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/intents.ts",
+      "source": "graph",
+      "reason": "test-consumer",
+      "detail": "exercises {Intent} of apps/cli/src/tui/intents.ts (hop 1, from apps/cli/src/tui/intents.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/web/src/server/cliBridge.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/web/src/server/cliBridge.ts",
+      "source": "graph",
+      "reason": "test-consumer",
+      "detail": "exercises {CliBridge} of apps/web/src/server/cliBridge.ts (hop 1, from apps/web/src/server/cliBridge.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/web/src/server/contactCards.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/web/src/server/cliBridge.ts",
+      "source": "graph",
+      "reason": "test-consumer",
+      "detail": "exercises {CliBridge, CliOutcome} of apps/web/src/server/cliBridge.ts (hop 1, from apps/web/src/server/cliBridge.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/operator/repeater.dockerArgv.test.ts",
+      "hop": 2,
+      "fanIn": 0,
+      "via": "apps/cli/src/runtime/daemon.ts",
+      "source": "graph",
+      "reason": "test-consumer",
+      "detail": "exercises {handleRepeaterCommand} of apps/cli/src/operator/repeater.ts (hop 2, from apps/cli/src/runtime/daemon.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/tui/mailbox-pane.test.ts",
+      "hop": 2,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/text.ts",
+      "source": "graph",
+      "reason": "test-consumer",
+      "detail": "exercises {buildMailboxSnapshot} of apps/cli/src/tui/mailbox-pane.ts (hop 2, from apps/cli/src/tui/text.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/tui/profiles-pane.rosterClaim.test.ts",
+      "hop": 2,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/text.ts",
+      "source": "graph",
+      "reason": "test-consumer",
+      "detail": "exercises {buildProfilesSnapshot} of apps/cli/src/tui/profiles-pane.ts (hop 2, from apps/cli/src/tui/text.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/web/src/server/stationStatus.test.ts",
+      "hop": 2,
+      "fanIn": 0,
+      "via": "apps/web/src/server/cliBridge.ts",
+      "source": "graph",
+      "reason": "test-consumer",
+      "detail": "exercises {StationStatus} of apps/web/src/server/stationStatus.ts (hop 2, from apps/web/src/server/cliBridge.ts): run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/commands/cli.doctorContacts.test.ts",
+      "hop": 3,
+      "fanIn": 0,
+      "via": "apps/cli/src/commands/cli.ts",
+      "source": "related-test",
+      "reason": "test-consumer",
+      "detail": "a test named after the changed apps/cli/src/commands/cli.ts: run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/commands/cli.doctorOffline.test.ts",
+      "hop": 3,
+      "fanIn": 0,
+      "via": "apps/cli/src/commands/cli.ts",
+      "source": "related-test",
+      "reason": "test-consumer",
+      "detail": "a test named after the changed apps/cli/src/commands/cli.ts: run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/commands/cli.processFailures.test.ts",
+      "hop": 3,
+      "fanIn": 0,
+      "via": "apps/cli/src/commands/cli.ts",
+      "source": "related-test",
+      "reason": "test-consumer",
+      "detail": "a test named after the changed apps/cli/src/commands/cli.ts: run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/commands/cli.relayErrorCodes.test.ts",
+      "hop": 3,
+      "fanIn": 0,
+      "via": "apps/cli/src/commands/cli.ts",
+      "source": "related-test",
+      "reason": "test-consumer",
+      "detail": "a test named after the changed apps/cli/src/commands/cli.ts: run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/commands/cli.sendEmptyText.test.ts",
+      "hop": 3,
+      "fanIn": 0,
+      "via": "apps/cli/src/commands/cli.ts",
+      "source": "related-test",
+      "reason": "test-consumer",
+      "detail": "a test named after the changed apps/cli/src/commands/cli.ts: run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/commands/cli.senderQuota.test.ts",
+      "hop": 3,
+      "fanIn": 0,
+      "via": "apps/cli/src/commands/cli.ts",
+      "source": "related-test",
+      "reason": "test-consumer",
+      "detail": "a test named after the changed apps/cli/src/commands/cli.ts: run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/operator/repeaterConfig.test.ts",
+      "hop": 3,
+      "fanIn": 0,
+      "via": "apps/cli/src/operator/repeaterConfig.ts",
+      "source": "related-test",
+      "reason": "test-consumer",
+      "detail": "a test named after the changed apps/cli/src/operator/repeaterConfig.ts: run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/operator/station.test.ts",
+      "hop": 3,
+      "fanIn": 0,
+      "via": "apps/cli/src/operator/station.ts",
+      "source": "related-test",
+      "reason": "test-consumer",
+      "detail": "a test named after the changed apps/cli/src/operator/station.ts: run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/runtime/daemon.test.ts",
+      "hop": 3,
+      "fanIn": 0,
+      "via": "apps/cli/src/runtime/daemon.ts",
+      "source": "related-test",
+      "reason": "test-consumer",
+      "detail": "a test named after the changed apps/cli/src/runtime/daemon.ts: run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/tui/failure-text.test.ts",
+      "hop": 3,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/text.ts",
+      "source": "related-test",
+      "reason": "test-consumer",
+      "detail": "a test named after the changed apps/cli/src/tui/text.ts: run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/tui/main.sendChild.test.ts",
+      "hop": 3,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.ts",
+      "source": "related-test",
+      "reason": "test-consumer",
+      "detail": "a test named after the changed apps/cli/src/tui/main.ts: run it, it is not read"
+    },
+    {
+      "file": "apps/cli/src/runtime/profile.ts",
+      "hop": 1,
+      "fanIn": 25,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/transport/relayClient.ts",
+      "hop": 1,
+      "fanIn": 23,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/tui/cli-bridge.ts",
+      "hop": 1,
+      "fanIn": 22,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/runtime/outbound.ts",
+      "hop": 1,
+      "fanIn": 12,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/tui/modal-host.ts",
+      "hop": 1,
+      "fanIn": 8,
+      "via": "apps/cli/src/tui/state.ts",
+      "source": "graph",
+      "reason": "unrelated-symbol",
+      "detail": "imports {KeyEvent, TrustIdentifiers, TrustModal, Viewport} from apps/cli/src/tui/state.ts; changed: {ContactCandidate, OperatorState, PANE_IDS, PaneId, ProfileView, createInitialState, nextSetupStep, profileIsInSetup, setupIsComplete}"
+    },
+    {
+      "file": "apps/cli/src/runtime/inbound.ts",
+      "hop": 1,
+      "fanIn": 6,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/tui/pane-fit.ts",
+      "hop": 1,
+      "fanIn": 6,
+      "via": "apps/cli/src/tui/text.ts",
+      "source": "graph",
+      "reason": "unrelated-symbol",
+      "detail": "imports {clipLine} from apps/cli/src/tui/text.ts; changed: {formatInstant}"
+    },
+    {
+      "file": "apps/cli/src/runtime/config.ts",
+      "hop": 1,
+      "fanIn": 4,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/runtime/globalPaths.ts",
+      "hop": 1,
+      "fanIn": 3,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"data\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 138 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/tui/failure-text.ts",
+      "hop": 1,
+      "fanIn": 3,
+      "via": "apps/cli/src/tui/text.ts",
+      "source": "graph",
+      "reason": "unrelated-symbol",
+      "detail": "imports {paintable} from apps/cli/src/tui/text.ts; changed: {formatInstant}"
+    },
+    {
+      "file": "apps/cli/src/operator/prompts.ts",
+      "hop": 1,
+      "fanIn": 2,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"close\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 80 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/tui/history-pane.ts",
+      "hop": 1,
+      "fanIn": 2,
+      "via": "apps/cli/src/tui/state.ts",
+      "source": "graph",
+      "reason": "unrelated-symbol",
+      "detail": "imports {HistoryEntryView} from apps/cli/src/tui/state.ts; changed: {ContactCandidate, OperatorState, PANE_IDS, PaneId, ProfileView, createInitialState, nextSetupStep, profileIsInSetup, setupIsComplete}"
+    },
+    {
+      "file": "apps/mobile/src/services/relayApi.ts",
+      "hop": 1,
+      "fanIn": 2,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/web/src/client/stationStatus.ts",
+      "hop": 1,
+      "fanIn": 2,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"connect\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 25 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/mobile/src/screens/MessagingScreen.tsx",
+      "hop": 1,
+      "fanIn": 1,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/mobile/src/screens/OnboardingScreen.tsx",
+      "hop": 1,
+      "fanIn": 1,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "AGENTS.md",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"data\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 138 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "CLAUDE.md",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"data\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 138 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/operator/profile.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/runtime/config.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/runtime/globalPaths.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"data\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 138 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/runtime/inbound.batchIsolation.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/runtime/inbound.pollBatchSize.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"data\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 138 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/runtime/inbound.pollProgress.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/runtime/inbound.readMark.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/runtime/inbound.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/runtime/outbound.claimResidual.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/runtime/outbound.concurrentSend.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"data\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 138 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/runtime/outbound.publicationPool.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/runtime/outbound.publicationPrecondition.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/runtime/outbound.publish.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/test/childProcessTimeouts.ts",
+      "source": "graph",
+      "reason": "unrelated-symbol",
+      "detail": "imports {CLI_TEST_TIMEOUT_MS} from apps/cli/test/childProcessTimeouts.ts; changed: {E2E_CHILD_TIMEOUT_MS, E2E_RELAY_READY_TIMEOUT_MS}"
+    },
+    {
+      "file": "apps/cli/src/runtime/outbound.senderAuthentication.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/test/childProcessTimeouts.ts",
+      "source": "graph",
+      "reason": "unrelated-symbol",
+      "detail": "imports {CLI_TEST_TIMEOUT_MS} from apps/cli/test/childProcessTimeouts.ts; changed: {E2E_CHILD_TIMEOUT_MS, E2E_RELAY_READY_TIMEOUT_MS}"
+    },
+    {
+      "file": "apps/cli/src/runtime/outbound.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/runtime/profile.publicationPool.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"data\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 138 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/runtime/profile.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/transport/relayClient.claimable.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"data\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 138 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/transport/relayClient.loopbackHostname.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"data\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 138 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/transport/relayClient.pollCapacity.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/transport/relayClient.prekeyUnavailable.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/transport/relayClient.responseBoundDerivation.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/transport/relayClient.senderQuota.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/transport/relayClient.sizeSymmetry.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/transport/relayClient.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/tui/cli-bridge.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/cli/src/tui/history-pane.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/state.ts",
+      "source": "graph",
+      "reason": "unrelated-symbol",
+      "detail": "imports {HistoryEntryView} from apps/cli/src/tui/state.ts; changed: {ContactCandidate, OperatorState, PANE_IDS, PaneId, ProfileView, createInitialState, nextSetupStep, profileIsInSetup, setupIsComplete}"
+    },
+    {
+      "file": "apps/cli/src/tui/modal-host.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/state.ts",
+      "source": "graph",
+      "reason": "unrelated-symbol",
+      "detail": "imports {KeyEvent, TrustIdentifiers, Viewport} from apps/cli/src/tui/state.ts; changed: {ContactCandidate, OperatorState, PANE_IDS, PaneId, ProfileView, createInitialState, nextSetupStep, profileIsInSetup, setupIsComplete}"
+    },
+    {
+      "file": "apps/cli/test/globalSetup.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/cmd/relay/main.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/api/handler/device_record_handler.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/api/handler/identifier_bounds_test.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/api/handler/mailbox_ack_read_position_oracle_test.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/api/handler/mailbox_backfill_authorization_test.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/api/handler/mailbox_device_authorization_test.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/api/handler/mailbox_envelope_identifier_test.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"error\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 147 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/api/handler/mailbox_handler_test.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"close\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 80 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/api/handler/mailbox_poll_byte_budget_derivation_test.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"close\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 80 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/api/handler/mailbox_sender_authentication_test.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"close\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 80 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/api/handler/mailbox_sender_quota_test.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"close\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 80 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/api/handler/prekey_bundle_identifier_bounds_test.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"close\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 80 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/api/handler/prekey_pool_test.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"close\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 80 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/api/handler/unconfigured_max_message_bytes_test.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"close\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 80 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/api/router/router.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"close\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 80 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/middleware/rate_limit.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"connect\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 25 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/middleware/rate_limit_test.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"connect\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 25 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/server/process_shutdown_escalation_test.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"connect\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 25 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/server/process_shutdown_test.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"connect\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 25 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/server/server.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"connect\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 25 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/relay/internal/server/server_test.go",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"connect\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 25 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/web/public/gallery.html",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"connect\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 25 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/web/src/client/gallery.html",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"connect\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 25 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/web/src/client/index.html",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"connect\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 25 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/web/src/client/stationStatus.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"connect\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 25 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/web/src/client/styles.css",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"connect\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 25 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "docs/releases/v0.1.1.md",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"connect\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 25 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "docs/requirements/echolet-cli-prototype/implementation-plan.md",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"connect\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 25 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "docs/requirements/echolet-cli-prototype/prd.md",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"connect\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 25 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "packages/session-node/src/EncryptedSqliteStore.test.ts",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"connect\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 25 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "scripts/gate/selftest.sh",
+      "hop": 1,
+      "fanIn": 0,
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+      "source": "text-link",
+      "reason": "text-hub",
+      "detail": "event \"connect\" (changed in apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts) is mentioned by 25 files, over the 20-file hub limit; its consumers are not followed one by one"
+    },
+    {
+      "file": "apps/web/src/server/stationApi.ts",
+      "hop": 2,
+      "fanIn": 2,
+      "via": "apps/web/src/server/cliBridge.ts",
+      "source": "graph",
+      "reason": "unrelated-symbol",
+      "detail": "imports {StationStatusSnapshot} from apps/web/src/server/stationStatus.ts; changed: {StationStatus}"
+    }
+  ],
+  "unresolved": [
+    {
+      "file": ".metaproject/data/gdgraph/artifacts/module-map.json",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/data/gdgraph/artifacts/summary.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/data/memory/.provenance.json",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/data/retention/last-auto-sweep.json",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/data/testing/context.json",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/data/testing/context.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/data/testing/recommendations.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/data/wiki/freshness/latest.json",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/data/wiki/freshness/latest.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/flows/001-2026-09-05-echolet-assessment-fixes/flow.json",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/flows/001-2026-09-05-echolet-assessment-fixes/journal.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/flows/002-2026-09-07-echolet-close-the-flood-class-operator-c/flow.json",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/flows/002-2026-09-07-echolet-close-the-flood-class-operator-c/journal.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/flows/003-2026-09-07-echolet-residuals-and-tui/dispatches/003-T17-tests-result.json",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/flows/003-2026-09-07-echolet-residuals-and-tui/flow.json",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/flows/003-2026-09-07-echolet-residuals-and-tui/journal.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/flows/003-2026-09-07-echolet-residuals-and-tui/t17-e2e-contention-report.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/flows/004-2026-09-08-echolet-console-client/flow.json",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/flows/004-2026-09-08-echolet-console-client/journal.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/health.config.json",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/memory/constraints/how-the-apps-cli-e2e-contention-fix-may-and-may-not-be-done.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/memory/constraints/vitest-worker-rpc-timeout-is-a-fixed-60s-and-not-configurable.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/memory/decisions/test-harness-ceilings-are-derived-from-a-measured-worst-case-times-about-2-2.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/memory/known-mistakes/the-apps-cli-e2e-suites-orphan-relay-processes-even-on-passing-runs.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/memory/lessons/check-the-base-branch-before-concluding-earlier-work-was-lost.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": ".metaproject/wiki/index.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "apps/cli/package.json",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "apps/mobile/package.json",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "apps/web/package.json",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "deploy/relay/README.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "deploy/relay/docker-compose.insecure-loopback.yml",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "deploy/relay/env/insecure-loopback.env.example",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "docs/OPS-23_LOCAL_ENV_VARS.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "docs/STATUS_CURRENT.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "docs/requirements/echolet-cli-prototype/README.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "docs/requirements/echolet-cli-prototype/deployment-runbook.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "docs/requirements/echolet-cli-prototype/metrics-and-validation.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "docs/requirements/echolet-cli-prototype/runbook.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "docs/requirements/echolet-cli-prototype/specification.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "docs/requirements/echolet-cli/specification.md",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "eslint.config.mjs",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "package.json",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "packages/client-core/package.json",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "packages/protocol/package.json",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "packages/session-node/package.json",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    },
+    {
+      "file": "pnpm-lock.yaml",
+      "reason": "excluded-by-pre-filter",
+      "detail": "lockfile: dependency-manager output \"pnpm-lock.yaml\" — not seeded, on the same rule scope A drops it by"
+    },
+    {
+      "file": "tsconfig.json",
+      "reason": "not-a-graph-node",
+      "detail": "the code graph has no node for this path, so it has no dependents to walk. This is NOT `nothing depends on it`: the graph indexes code, and Markdown, JSON and shell files are absent from it by construction."
+    }
+  ],
+  "counts": {
+    "changedFilesSeen": 102,
+    "changedFilesResolved": 55,
+    "changedFilesUnresolved": 47,
+    "candidates": 35,
+    "retained": 4,
+    "droppedByCap": 0,
+    "droppedByPreFilter": 0,
+    "droppedUnrelatedSymbol": 9,
+    "droppedHubDamped": 0,
+    "droppedTextHub": 70,
+    "droppedTestConsumer": 31,
+    "textLinksAdded": 1,
+    "relatedTestsAdded": 11,
+    "testsRetained": 0,
+    "hopHistogram": {
+      "1": 4
+    }
+  },
+  "graph": {
+    "nodes": 212,
+    "edges": 417
+  },
+  "reach": {
+    "mode": "symbol",
+    "seeds": [
+      {
+        "file": "apps/cli/src/commands/cli.dashOptionValues.test.ts",
+        "names": [],
+        "mode": "symbol",
+        "detail": "the change touches no exported declaration"
+      },
+      {
+        "file": "apps/cli/src/commands/cli.sendStdin.test.ts",
+        "names": [],
+        "mode": "symbol",
+        "detail": "the change touches no exported declaration"
+      },
+      {
+        "file": "apps/cli/src/commands/cli.test.ts",
+        "names": [],
+        "mode": "symbol",
+        "detail": "the change touches no exported declaration"
+      },
+      {
+        "file": "apps/cli/src/commands/cli.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/operator/contact.ts",
+        "names": [
+          "handleContactCommand"
+        ],
+        "mode": "symbol",
+        "detail": "changed exports: handleContactCommand"
+      },
+      {
+        "file": "apps/cli/src/operator/repeaterConfig.ts",
+        "names": [],
+        "mode": "symbol",
+        "detail": "the change touches no exported declaration"
+      },
+      {
+        "file": "apps/cli/src/operator/station.ts",
+        "names": [
+          "handleStationCommand"
+        ],
+        "mode": "symbol",
+        "detail": "changed exports: handleStationCommand"
+      },
+      {
+        "file": "apps/cli/src/runtime/daemon.ts",
+        "names": [
+          "getDaemonStatus",
+          "isProcessAlive"
+        ],
+        "mode": "symbol",
+        "detail": "changed exports: getDaemonStatus, isProcessAlive"
+      },
+      {
+        "file": "apps/cli/src/tui/contacts-pane.expiry.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/contacts-pane.identifiers.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/contacts-pane.merge.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/contacts-pane.overflow.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/contacts-pane.ts",
+        "names": [
+          "BuildContactsSnapshotInput",
+          "ContactsMark",
+          "ContactsProvenance",
+          "ContactsRow",
+          "ContactsSnapshot",
+          "buildContactsSnapshot",
+          "formatContactsLines"
+        ],
+        "mode": "symbol",
+        "detail": "changed exports: BuildContactsSnapshotInput, ContactsMark, ContactsProvenance, ContactsRow, ContactsSnapshot, buildContactsSnapshot, formatContactsLines"
+      },
+      {
+        "file": "apps/cli/src/tui/intents.ts",
+        "names": [
+          "Intent"
+        ],
+        "mode": "symbol",
+        "detail": "changed exports: Intent"
+      },
+      {
+        "file": "apps/cli/src/tui/main.argvEscape.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/main.processDriven.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/main.repeatableCard.processDriven.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/main.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/profiles-pane.ts",
+        "names": [],
+        "mode": "symbol",
+        "detail": "the change touches no exported declaration"
+      },
+      {
+        "file": "apps/cli/src/tui/shell-chrome.header.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/shell-chrome.legend.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/shell-chrome.overflow.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/shell-chrome.recency.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/shell-chrome.ts",
+        "names": [
+          "MIN_VIEWPORT",
+          "isBelowMinViewport",
+          "renderFrame",
+          "styleFrame"
+        ],
+        "mode": "symbol",
+        "detail": "changed exports: MIN_VIEWPORT, isBelowMinViewport, renderFrame, styleFrame"
+      },
+      {
+        "file": "apps/cli/src/tui/state.ts",
+        "names": [
+          "ContactCandidate",
+          "OperatorState",
+          "PANE_IDS",
+          "PaneId",
+          "ProfileView",
+          "createInitialState",
+          "nextSetupStep",
+          "profileIsInSetup",
+          "setupIsComplete"
+        ],
+        "mode": "symbol",
+        "detail": "changed exports: ContactCandidate, OperatorState, PANE_IDS, PaneId, ProfileView, createInitialState, nextSetupStep, profileIsInSetup, setupIsComplete"
+      },
+      {
+        "file": "apps/cli/src/tui/text.ts",
+        "names": [
+          "formatInstant"
+        ],
+        "mode": "symbol",
+        "detail": "changed exports: formatInstant"
+      },
+      {
+        "file": "apps/cli/src/tui/tui-shell.cKeyRetired.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/tui-shell.contactsCursor.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/tui-shell.exitClassMatrix.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/tui-shell.externalTextViewport.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/tui-shell.inputTrustExclusion.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/tui-shell.namedWayOut.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/tui-shell.outcomeEscape.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/tui-shell.pinnedFold.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/tui-shell.registration.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/tui-shell.singleFlight.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/tui-shell.storeTruth.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/tui-shell.trustViewport.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/tui-shell.ts",
+        "names": [
+          "applyOutcome",
+          "mapKey",
+          "reduce",
+          "runTuiShell"
+        ],
+        "mode": "symbol",
+        "detail": "changed exports: applyOutcome, mapKey, reduce, runTuiShell"
+      },
+      {
+        "file": "apps/cli/src/tui/tui-shell.wayOut.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/src/tui/tui.keyMaterial.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/test/childProcessTimeouts.ts",
+        "names": [
+          "E2E_CHILD_TIMEOUT_MS",
+          "E2E_RELAY_READY_TIMEOUT_MS"
+        ],
+        "mode": "symbol",
+        "detail": "changed exports: E2E_CHILD_TIMEOUT_MS, E2E_RELAY_READY_TIMEOUT_MS"
+      },
+      {
+        "file": "apps/cli/test/e2e/console-real-cli.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/test/e2e/flood-closure.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/test/e2e/init-relay-url.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/test/e2e/prekey-pool-replenishment.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/test/e2e/publication-claimability.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/test/e2e/relay-tls.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/test/e2e/rewalk-crash-safety.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/cli/test/e2e/two-process.test.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      },
+      {
+        "file": "apps/web/src/client/App.tsx",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the head source did not parse"
+      },
+      {
+        "file": "apps/web/src/client/hardwareComponents.tsx",
+        "names": [
+          "playHardwareClick"
+        ],
+        "mode": "symbol",
+        "detail": "changed exports: playHardwareClick"
+      },
+      {
+        "file": "apps/web/src/server/cliBridge.ts",
+        "names": [
+          "CliBridge",
+          "CliOutcome"
+        ],
+        "mode": "symbol",
+        "detail": "changed exports: CliBridge, CliOutcome"
+      },
+      {
+        "file": "apps/web/src/server/server.ts",
+        "names": "*",
+        "mode": "file-edge",
+        "detail": "the change touches module-level code (a side effect), not only exported declarations"
+      }
+    ],
+    "barrels": [],
+    "textKeys": 5,
+    "textHubs": [
+      {
+        "key": "error",
+        "kind": "event",
+        "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+        "hits": 147
+      },
+      {
+        "key": "connect",
+        "kind": "event",
+        "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+        "hits": 25
+      },
+      {
+        "key": "data",
+        "kind": "event",
+        "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+        "hits": 138
+      },
+      {
+        "key": "close",
+        "kind": "event",
+        "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts",
+        "hits": 80
+      }
+    ],
+    "textSkipped": 0
+  },
+  "testsToRun": [
+    {
+      "file": "apps/cli/src/commands/cli.doctorContacts.test.ts",
+      "reason": "related-test",
+      "symbols": [],
+      "via": "apps/cli/src/commands/cli.ts"
+    },
+    {
+      "file": "apps/cli/src/commands/cli.doctorOffline.test.ts",
+      "reason": "related-test",
+      "symbols": [],
+      "via": "apps/cli/src/commands/cli.ts"
+    },
+    {
+      "file": "apps/cli/src/commands/cli.processFailures.test.ts",
+      "reason": "related-test",
+      "symbols": [],
+      "via": "apps/cli/src/commands/cli.ts"
+    },
+    {
+      "file": "apps/cli/src/commands/cli.relayErrorCodes.test.ts",
+      "reason": "related-test",
+      "symbols": [],
+      "via": "apps/cli/src/commands/cli.ts"
+    },
+    {
+      "file": "apps/cli/src/commands/cli.sendEmptyText.test.ts",
+      "reason": "related-test",
+      "symbols": [],
+      "via": "apps/cli/src/commands/cli.ts"
+    },
+    {
+      "file": "apps/cli/src/commands/cli.senderQuota.test.ts",
+      "reason": "related-test",
+      "symbols": [],
+      "via": "apps/cli/src/commands/cli.ts"
+    },
+    {
+      "file": "apps/cli/src/operator/repeater.dockerArgv.test.ts",
+      "reason": "graph-consumer",
+      "symbols": [
+        "handleRepeaterCommand"
+      ],
+      "via": "apps/cli/src/runtime/daemon.ts"
+    },
+    {
+      "file": "apps/cli/src/operator/repeaterConfig.test.ts",
+      "reason": "related-test",
+      "symbols": [],
+      "via": "apps/cli/src/operator/repeaterConfig.ts"
+    },
+    {
+      "file": "apps/cli/src/operator/station.test.ts",
+      "reason": "related-test",
+      "symbols": [],
+      "via": "apps/cli/src/operator/station.ts"
+    },
+    {
+      "file": "apps/cli/src/runtime/daemon.test.ts",
+      "reason": "related-test",
+      "symbols": [],
+      "via": "apps/cli/src/runtime/daemon.ts"
+    },
+    {
+      "file": "apps/cli/src/tui/failure-text.test.ts",
+      "reason": "related-test",
+      "symbols": [],
+      "via": "apps/cli/src/tui/text.ts"
+    },
+    {
+      "file": "apps/cli/src/tui/history-pane.readable.test.ts",
+      "reason": "graph-consumer",
+      "symbols": [
+        "MIN_VIEWPORT",
+        "renderFrame"
+      ],
+      "via": "apps/cli/src/tui/shell-chrome.ts"
+    },
+    {
+      "file": "apps/cli/src/tui/mailbox-pane.test.ts",
+      "reason": "graph-consumer",
+      "symbols": [
+        "buildMailboxSnapshot"
+      ],
+      "via": "apps/cli/src/tui/text.ts"
+    },
+    {
+      "file": "apps/cli/src/tui/main.registration.processDriven.test.ts",
+      "reason": "text-link",
+      "symbols": [],
+      "via": "apps/cli/src/tui/main.doctorContactsFold.processDriven.test.ts"
+    },
+    {
+      "file": "apps/cli/src/tui/main.sendChild.test.ts",
+      "reason": "related-test",
+      "symbols": [],
+      "via": "apps/cli/src/tui/main.ts"
+    },
+    {
+      "file": "apps/cli/src/tui/profiles-pane.rosterClaim.test.ts",
+      "reason": "graph-consumer",
+      "symbols": [
+        "buildProfilesSnapshot"
+      ],
+      "via": "apps/cli/src/tui/text.ts"
+    },
+    {
+      "file": "apps/cli/src/tui/profiles-pane.setup.test.ts",
+      "reason": "graph-consumer",
+      "symbols": [
+        "renderFrame"
+      ],
+      "via": "apps/cli/src/tui/shell-chrome.ts"
+    },
+    {
+      "file": "apps/cli/src/tui/profiles-pane.test.ts",
+      "reason": "graph-consumer",
+      "symbols": [
+        "ProfileView"
+      ],
+      "via": "apps/cli/src/tui/state.ts"
+    },
+    {
+      "file": "apps/cli/src/tui/shell-chrome.input.test.ts",
+      "reason": "graph-consumer",
+      "symbols": [
+        "MIN_VIEWPORT",
+        "renderFrame"
+      ],
+      "via": "apps/cli/src/tui/shell-chrome.ts"
+    },
+    {
+      "file": "apps/cli/src/tui/shell-chrome.test.ts",
+      "reason": "graph-consumer",
+      "symbols": [
+        "MIN_VIEWPORT",
+        "renderFrame",
+        "styleFrame"
+      ],
+      "via": "apps/cli/src/tui/shell-chrome.ts"
+    },
+    {
+      "file": "apps/cli/src/tui/tui-shell.externalText.test.ts",
+      "reason": "graph-consumer",
+      "symbols": [
+        "applyOutcome",
+        "mapKey",
+        "reduce"
+      ],
+      "via": "apps/cli/src/tui/tui-shell.ts"
+    },
+    {
+      "file": "apps/cli/src/tui/tui-shell.input.test.ts",
+      "reason": "graph-consumer",
+      "symbols": [
+        "Intent"
+      ],
+      "via": "apps/cli/src/tui/intents.ts"
+    },
+    {
+      "file": "apps/cli/src/tui/tui-shell.inputViewport.test.ts",
+      "reason": "graph-consumer",
+      "symbols": [
+        "runTuiShell"
+      ],
+      "via": "apps/cli/src/tui/tui-shell.ts"
+    },
+    {
+      "file": "apps/cli/src/tui/tui-shell.keystrokeDispatch.test.ts",
+      "reason": "graph-consumer",
+      "symbols": [
+        "runTuiShell"
+      ],
+      "via": "apps/cli/src/tui/tui-shell.ts"
+    },
+    {
+      "file": "apps/cli/src/tui/tui-shell.quitWithChildInFlight.test.ts",
+      "reason": "graph-consumer",
+      "symbols": [
+        "runTuiShell"
+      ],
+      "via": "apps/cli/src/tui/tui-shell.ts"
+    },
+    {
+      "file": "apps/cli/src/tui/tui-shell.smallViewport.test.ts",
+      "reason": "graph-consumer",
+      "symbols": [
+        "runTuiShell"
+      ],
+      "via": "apps/cli/src/tui/tui-shell.ts"
+    },
+    {
+      "file": "apps/cli/src/tui/tui-shell.submitSingleFlight.test.ts",
+      "reason": "graph-consumer",
+      "symbols": [
+        "reduce",
+        "runTuiShell"
+      ],
+      "via": "apps/cli/src/tui/tui-shell.ts"
+    },
+    {
+      "file": "apps/cli/src/tui/tui-shell.test.ts",
+      "reason": "graph-consumer",
+      "symbols": [
+        "Intent"
+      ],
+      "via": "apps/cli/src/tui/intents.ts"
+    },
+    {
+      "file": "apps/web/src/server/cliBridge.test.ts",
+      "reason": "graph-consumer",
+      "symbols": [
+        "CliBridge"
+      ],
+      "via": "apps/web/src/server/cliBridge.ts"
+    },
+    {
+      "file": "apps/web/src/server/contactCards.test.ts",
+      "reason": "graph-consumer",
+      "symbols": [
+        "CliBridge",
+        "CliOutcome"
+      ],
+      "via": "apps/web/src/server/cliBridge.ts"
+    },
+    {
+      "file": "apps/web/src/server/stationStatus.test.ts",
+      "reason": "graph-consumer",
+      "symbols": [
+        "StationStatus"
+      ],
+      "via": "apps/web/src/server/cliBridge.ts"
+    }
+  ],
+  "testCommand": "npm test --"
+}

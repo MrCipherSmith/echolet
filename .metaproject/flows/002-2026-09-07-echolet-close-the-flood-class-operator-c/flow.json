@@ -7,9 +7,9 @@
   "id": "002",
   "slug": "echolet-close-the-flood-class-operator-c",
   "title": "Echolet: close the flood class, operator console, and two-relay deployment",
-  "status": "in-progress",
+  "status": "done",
   "createdAt": "2026-09-07T06:55:37.619Z",
-  "updatedAt": "2026-09-07T19:48:42.045Z",
+  "updatedAt": "2026-12-17T05:39:19.361Z",
   "source": {
     "type": "description",
     "ref": null
@@ -824,6 +824,307 @@
       "at": "2026-09-07T19:48:42.045Z",
       "event": "ac-confirmed",
       "detail": "AC4: Verified by the orchestrator from this Mac with no verification bypass: https://depr.tail5a88fb.ts.net:8443/health answers 200 with ssl_verify_result=0 against the system trust store, remote_ip 100.100.188.64 (non-loopback, over the tailnet), certificate CN=depr.tail5a88fb.ts.net issued by Let's Encrypt YE2, valid Sep 7 2026 to Dec 6 2026. No silent downgrade: plain HTTP to the same port answers 400 'Client sent an HTTP request to an HTTPS server', and the CLI still refuses an http:// non-loopback URL as exit 2 INVALID_CONFIGURATION. The full acceptance scenario ran from this machine against that URL with no tunnel: offline delivery, reply, byte-identical exact retry returning envelopeId 724fbc99-51db-41f2-8c7a-22f2a58105f0 twice, dedup poll 0, mirrored histories, CONTACT_NOT_TRUSTED exit 3, and 0 plaintext matches in the relay store and logs. The relay itself terminates TLS - not SSH, not a tunnel. State survived the switch on the original echolet-relay-data volume. The switch was performed by the unmodified committed run-relay.sh."
+    },
+    {
+      "at": "2026-12-17T00:50:54.670Z",
+      "event": "completing",
+      "detail": "merged commit: 1621777"
+    },
+    {
+      "at": "2026-12-17T00:50:54.686Z",
+      "event": "completion-attempt-recorded",
+      "detail": "attempt 1: failed"
+    },
+    {
+      "at": "2026-12-17T00:50:54.686Z",
+      "event": "completion-failed",
+      "detail": "review: 4 of 5 conditions failed — ingested-round (unobserved): no managed review package exists under `.metaproject/flows/002-2026-09-07-echolet-close-the-flood-class-operator-c/reviews/`. A flow with no recorded review has not been reviewed cleanly; it has not been reviewed. | terminal-dispositions (unobserved): no ingested round to read findings from | head-commit (unobserved): no ingested round to compare against the PR head | verifier-stats (unobserved): no ingested round to read verification stats from | confirmation: Gate pull-request is not currently failing."
+    },
+    {
+      "at": "2026-12-17T00:51:41.841Z",
+      "event": "completing",
+      "detail": "merged commit: 1621777"
+    },
+    {
+      "at": "2026-12-17T05:39:19.354Z",
+      "event": "completion-attempt-recorded",
+      "detail": "attempt 2: passed"
+    },
+    {
+      "at": "2026-12-17T05:39:19.361Z",
+      "event": "done",
+      "detail": "completed with exceptions: review:ingested-round: no managed review package exists under `.metaproject/flows/002-2026-09-07-echolet-close-the-flood-class-operator-c/reviews/`. A flow with no recorded review has not been reviewed cleanly; it has not been reviewed.; reason: Operator approved closing legacy direct-to-main Flow 002 after all 18/18 tasks, 8/8 ACs, main-merge (1621777 in origin/main), and repo-wide health gate (score 95) passed; operator: yes | review:terminal-dispositions: no ingested round to read findings from; reason: Operator approved closing legacy direct-to-main Flow 002 after all 18/18 tasks, 8/8 ACs, main-merge (1621777 in origin/main), and repo-wide health gate (score 95) passed; operator: yes | review:head-commit: no ingested round to compare against the PR head; reason: Operator approved closing legacy direct-to-main Flow 002 after all 18/18 tasks, 8/8 ACs, main-merge (1621777 in origin/main), and repo-wide health gate (score 95) passed; operator: yes | review:verifier-stats: no ingested round to read verification stats from; reason: Operator approved closing legacy direct-to-main Flow 002 after all 18/18 tasks, 8/8 ACs, main-merge (1621777 in origin/main), and repo-wide health gate (score 95) passed; operator: yes"
+    }
+  ],
+  "completionAttempts": [
+    {
+      "at": "2026-12-17T00:50:54.686Z",
+      "gates": [
+        {
+          "name": "acceptance-criteria",
+          "status": "pass",
+          "detail": "8 confirmed"
+        },
+        {
+          "name": "main-merge",
+          "status": "pass",
+          "detail": "1621777 is contained in origin/main"
+        },
+        {
+          "name": "base-branch",
+          "status": "skipped",
+          "detail": "not recorded: this flow never named a base branch, so there is nothing to compare the merge against. Not a pass — `keryx flow init --base <branch>` or `flow implemented --pr <url>` records one."
+        },
+        {
+          "name": "tasks",
+          "status": "pass",
+          "detail": "18 task(s) terminal"
+        },
+        {
+          "name": "owner",
+          "status": "skipped",
+          "detail": "owner gate not enabled for this package (created before the gate); flows created by this keryx version opt in automatically"
+        },
+        {
+          "name": "folder-committed",
+          "status": "skipped",
+          "detail": "folder-committed gate not enabled for this package (created before the gate); flows created by this keryx version opt in automatically"
+        },
+        {
+          "name": "review",
+          "status": "fail",
+          "detail": "4 of 5 conditions failed — ingested-round (unobserved): no managed review package exists under `.metaproject/flows/002-2026-09-07-echolet-close-the-flood-class-operator-c/reviews/`. A flow with no recorded review has not been reviewed cleanly; it has not been reviewed. | terminal-dispositions (unobserved): no ingested round to read findings from | head-commit (unobserved): no ingested round to compare against the PR head | verifier-stats (unobserved): no ingested round to read verification stats from",
+          "conditions": [
+            {
+              "id": "ingested-round",
+              "status": "unobserved",
+              "detail": "no managed review package exists under `.metaproject/flows/002-2026-09-07-echolet-close-the-flood-class-operator-c/reviews/`. A flow with no recorded review has not been reviewed cleanly; it has not been reviewed."
+            },
+            {
+              "id": "terminal-dispositions",
+              "status": "unobserved",
+              "detail": "no ingested round to read findings from"
+            },
+            {
+              "id": "head-commit",
+              "status": "unobserved",
+              "detail": "no ingested round to compare against the PR head"
+            },
+            {
+              "id": "external-comments",
+              "status": "pass",
+              "detail": "no PR is recorded on this flow, so no external comment can exist"
+            },
+            {
+              "id": "verifier-stats",
+              "status": "unobserved",
+              "detail": "no ingested round to read verification stats from"
+            }
+          ]
+        },
+        {
+          "name": "health",
+          "status": "pass",
+          "detail": "health gate: pass"
+        },
+        {
+          "name": "security",
+          "status": "pass",
+          "detail": "security advisory: informational (advisory does not block)"
+        },
+        {
+          "name": "confirmation",
+          "status": "skipped",
+          "detail": "confirmation gate not enabled for this flow; a flow opts in at creation with `flow init --require-confirmation` or `completion.require_confirmation: true`"
+        },
+        {
+          "name": "confirmation",
+          "status": "fail",
+          "detail": "Gate pull-request is not currently failing."
+        }
+      ],
+      "passed": false,
+      "acChecksum": "sha256:736524228b28b2c1a7b32bb2f60fc57784727eb5963477107d8ae0499208254b"
+    },
+    {
+      "at": "2026-12-17T05:39:19.354Z",
+      "gates": [
+        {
+          "name": "acceptance-criteria",
+          "status": "pass",
+          "detail": "8 confirmed"
+        },
+        {
+          "name": "main-merge",
+          "status": "pass",
+          "detail": "1621777 is contained in origin/main"
+        },
+        {
+          "name": "base-branch",
+          "status": "skipped",
+          "detail": "not recorded: this flow never named a base branch, so there is nothing to compare the merge against. Not a pass — `keryx flow init --base <branch>` or `flow implemented --pr <url>` records one."
+        },
+        {
+          "name": "tasks",
+          "status": "pass",
+          "detail": "18 task(s) terminal"
+        },
+        {
+          "name": "owner",
+          "status": "skipped",
+          "detail": "owner gate not enabled for this package (created before the gate); flows created by this keryx version opt in automatically"
+        },
+        {
+          "name": "folder-committed",
+          "status": "skipped",
+          "detail": "folder-committed gate not enabled for this package (created before the gate); flows created by this keryx version opt in automatically"
+        },
+        {
+          "name": "review",
+          "status": "fail",
+          "detail": "4 of 5 conditions failed — ingested-round (unobserved): no managed review package exists under `.metaproject/flows/002-2026-09-07-echolet-close-the-flood-class-operator-c/reviews/`. A flow with no recorded review has not been reviewed cleanly; it has not been reviewed. | terminal-dispositions (unobserved): no ingested round to read findings from | head-commit (unobserved): no ingested round to compare against the PR head | verifier-stats (unobserved): no ingested round to read verification stats from",
+          "conditions": [
+            {
+              "id": "ingested-round",
+              "status": "unobserved",
+              "detail": "no managed review package exists under `.metaproject/flows/002-2026-09-07-echolet-close-the-flood-class-operator-c/reviews/`. A flow with no recorded review has not been reviewed cleanly; it has not been reviewed."
+            },
+            {
+              "id": "terminal-dispositions",
+              "status": "unobserved",
+              "detail": "no ingested round to read findings from"
+            },
+            {
+              "id": "head-commit",
+              "status": "unobserved",
+              "detail": "no ingested round to compare against the PR head"
+            },
+            {
+              "id": "external-comments",
+              "status": "pass",
+              "detail": "no PR is recorded on this flow, so no external comment can exist"
+            },
+            {
+              "id": "verifier-stats",
+              "status": "unobserved",
+              "detail": "no ingested round to read verification stats from"
+            }
+          ]
+        },
+        {
+          "name": "health",
+          "status": "pass",
+          "detail": "health gate: pass"
+        },
+        {
+          "name": "security",
+          "status": "pass",
+          "detail": "security advisory: informational (advisory does not block)"
+        },
+        {
+          "name": "confirmation",
+          "status": "skipped",
+          "detail": "confirmation gate not enabled for this flow; a flow opts in at creation with `flow init --require-confirmation` or `completion.require_confirmation: true`"
+        }
+      ],
+      "passed": true,
+      "acChecksum": "sha256:736524228b28b2c1a7b32bb2f60fc57784727eb5963477107d8ae0499208254b",
+      "cleanCompletion": false,
+      "exceptions": [
+        {
+          "gate": "review",
+          "condition": "ingested-round",
+          "detail": "no managed review package exists under `.metaproject/flows/002-2026-09-07-echolet-close-the-flood-class-operator-c/reviews/`. A flow with no recorded review has not been reviewed cleanly; it has not been reviewed.",
+          "reason": "Operator approved closing legacy direct-to-main Flow 002 after all 18/18 tasks, 8/8 ACs, main-merge (1621777 in origin/main), and repo-wide health gate (score 95) passed",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T05:39:19.352Z"
+        },
+        {
+          "gate": "review",
+          "condition": "terminal-dispositions",
+          "detail": "no ingested round to read findings from",
+          "reason": "Operator approved closing legacy direct-to-main Flow 002 after all 18/18 tasks, 8/8 ACs, main-merge (1621777 in origin/main), and repo-wide health gate (score 95) passed",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T05:39:19.352Z"
+        },
+        {
+          "gate": "review",
+          "condition": "head-commit",
+          "detail": "no ingested round to compare against the PR head",
+          "reason": "Operator approved closing legacy direct-to-main Flow 002 after all 18/18 tasks, 8/8 ACs, main-merge (1621777 in origin/main), and repo-wide health gate (score 95) passed",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T05:39:19.352Z"
+        },
+        {
+          "gate": "review",
+          "condition": "verifier-stats",
+          "detail": "no ingested round to read verification stats from",
+          "reason": "Operator approved closing legacy direct-to-main Flow 002 after all 18/18 tasks, 8/8 ACs, main-merge (1621777 in origin/main), and repo-wide health gate (score 95) passed",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T05:39:19.352Z"
+        }
+      ]
+    }
+  ],
+  "merged": {
+    "commit": "1621777",
+    "ref": "origin/main",
+    "at": "2026-12-17T05:39:19.359Z"
+  },
+  "signatures": [
+    {
+      "at": "2026-12-17T05:39:19.359Z",
+      "kind": "complete",
+      "cleanCompletion": false,
+      "exceptions": [
+        {
+          "gate": "review",
+          "condition": "ingested-round",
+          "detail": "no managed review package exists under `.metaproject/flows/002-2026-09-07-echolet-close-the-flood-class-operator-c/reviews/`. A flow with no recorded review has not been reviewed cleanly; it has not been reviewed.",
+          "reason": "Operator approved closing legacy direct-to-main Flow 002 after all 18/18 tasks, 8/8 ACs, main-merge (1621777 in origin/main), and repo-wide health gate (score 95) passed",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T05:39:19.352Z"
+        },
+        {
+          "gate": "review",
+          "condition": "terminal-dispositions",
+          "detail": "no ingested round to read findings from",
+          "reason": "Operator approved closing legacy direct-to-main Flow 002 after all 18/18 tasks, 8/8 ACs, main-merge (1621777 in origin/main), and repo-wide health gate (score 95) passed",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T05:39:19.352Z"
+        },
+        {
+          "gate": "review",
+          "condition": "head-commit",
+          "detail": "no ingested round to compare against the PR head",
+          "reason": "Operator approved closing legacy direct-to-main Flow 002 after all 18/18 tasks, 8/8 ACs, main-merge (1621777 in origin/main), and repo-wide health gate (score 95) passed",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T05:39:19.352Z"
+        },
+        {
+          "gate": "review",
+          "condition": "verifier-stats",
+          "detail": "no ingested round to read verification stats from",
+          "reason": "Operator approved closing legacy direct-to-main Flow 002 after all 18/18 tasks, 8/8 ACs, main-merge (1621777 in origin/main), and repo-wide health gate (score 95) passed",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T05:39:19.352Z"
+        }
+      ],
+      "identity": {
+        "value": "200531777+MrCipherSmith@users.noreply.github.com",
+        "basis": "derived",
+        "source": "git config user.email in this checkout — this is who RAN the command, which is not necessarily who signed. Pass --signed-by to record the actual signer."
+      },
+      "acChecksum": "sha256:736524228b28b2c1a7b32bb2f60fc57784727eb5963477107d8ae0499208254b",
+      "headCommit": "1621777"
     }
   ]
 }

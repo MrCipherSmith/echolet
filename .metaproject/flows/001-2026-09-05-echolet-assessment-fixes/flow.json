@@ -9,7 +9,7 @@
   "title": "Echolet: resolve project assessment findings",
   "status": "in-progress",
   "createdAt": "2026-09-05T23:48:19.650Z",
-  "updatedAt": "2026-09-07T04:51:28.761Z",
+  "updatedAt": "2026-12-16T22:35:24.459Z",
   "source": {
     "type": "description",
     "ref": null
@@ -204,7 +204,7 @@
         "T7"
       ],
       "attempts": {
-        "count": 2,
+        "count": 3,
         "log": [
           {
             "at": "2026-09-05T23:56:08.677Z",
@@ -215,6 +215,11 @@
             "at": "2026-09-06T07:51:51.902Z",
             "outcome": "started",
             "detail": "Resume: different approach official libsignal 0.102.0, isolated reference runtime and encrypted transactional persistence"
+          },
+          {
+            "at": "2026-12-16T22:35:24.458Z",
+            "outcome": "blocked",
+            "detail": "Node/CLI reference runtime landed in T16-T54; mobile native Signal bridge (apps/mobile) remains unbuilt and blocked on mobile/external gates T10-T12."
           }
         ]
       },
@@ -2357,6 +2362,11 @@
       "at": "2026-09-07T04:51:28.761Z",
       "event": "task-done",
       "detail": "T29: Update prototype status and write change report"
+    },
+    {
+      "at": "2026-12-16T22:35:24.459Z",
+      "event": "task-attempt",
+      "detail": "T9: blocked (attempt 3) — Node/CLI reference runtime landed in T16-T54; mobile native Signal bridge (apps/mobile) remains unbuilt and blocked on mobile/external gates T10-T12."
     }
   ]
 }

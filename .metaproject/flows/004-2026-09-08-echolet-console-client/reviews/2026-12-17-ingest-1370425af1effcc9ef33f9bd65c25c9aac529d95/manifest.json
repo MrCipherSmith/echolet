@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "2026-12-17-ingest-1370425af1effcc9ef33f9bd65c25c9aac529d95",
+  "mode": "ingest",
+  "status": "closed",
+  "target": {
+    "kind": "report",
+    "ref": "1370425af1effcc9ef33f9bd65c25c9aac529d95",
+    "head": "1370425af1effcc9ef33f9bd65c25c9aac529d95"
+  },
+  "artifacts": {
+    "scope": ".metaproject/flows/004-2026-09-08-echolet-console-client/reviews/2026-12-17-ingest-1370425af1effcc9ef33f9bd65c25c9aac529d95/scope.md",
+    "coverage": ".metaproject/flows/004-2026-09-08-echolet-console-client/reviews/2026-12-17-ingest-1370425af1effcc9ef33f9bd65c25c9aac529d95/coverage.md",
+    "report": ".metaproject/flows/004-2026-09-08-echolet-console-client/reviews/2026-12-17-ingest-1370425af1effcc9ef33f9bd65c25c9aac529d95/report.md",
+    "findings": ".metaproject/flows/004-2026-09-08-echolet-console-client/reviews/2026-12-17-ingest-1370425af1effcc9ef33f9bd65c25c9aac529d95/findings.json",
+    "learning": ".metaproject/flows/004-2026-09-08-echolet-console-client/reviews/2026-12-17-ingest-1370425af1effcc9ef33f9bd65c25c9aac529d95/learning.md",
+    "decisions": ".metaproject/flows/004-2026-09-08-echolet-console-client/reviews/2026-12-17-ingest-1370425af1effcc9ef33f9bd65c25c9aac529d95/decisions.md",
+    "research": "research.json",
+    "reviewerDispatch": "research.json"
+  },
+  "coverage": [
+    {
+      "reviewer": "review-security-code",
+      "status": "run",
+      "reason": "selected for managed review package"
+    },
+    {
+      "reviewer": "review-logic",
+      "status": "run",
+      "reason": "selected for managed review package"
+    },
+    {
+      "reviewer": "review-testing-practices",
+      "status": "run",
+      "reason": "selected for managed review package"
+    },
+    {
+      "reviewer": "review-regression",
+      "status": "run",
+      "reason": "selected for managed review package"
+    }
+  ],
+  "filter_stats": {
+    "schema_version": 1,
+    "total": 0,
+    "dropped_prefilter": 2,
+    "dropped_low_confidence": null,
+    "dropped_refuted": 0,
+    "dropped_scope_b": 0,
+    "dropped_findings_cap": 0,
+    "merged_duplicates": 0,
+    "retained": 0,
+    "dismissed_by_round": null,
+    "by_reason": {
+      "prefilter:comment-only": 1,
+      "prefilter:lockfile": 1
+    },
+    "not_measured": [
+      {
+        "stage": "low_confidence",
+        "reason": "this pipeline has no confidence threshold: `confidence` is recorded on every finding and no stage filters on it. The field is declared because the roadmap names it, and reports `null` so that a threshold added later cannot be mistaken for one that had always dropped nothing."
+      },
+      {
+        "stage": "round_dismissed",
+        "reason": "the round recorded no dismissals channel (`--refuted` was not supplied). This is NOT `dismissed 0`: what survives to findings.json is then the survivors of an unlogged triage, which is why measuring such a corpus returns 100% precision by construction."
+      }
+    ]
+  },
+  "report_fields": [
+    "evidence-level"
+  ],
+  "createdAt": "2026-12-17T07:26:47.966Z",
+  "updatedAt": "2026-12-17T09:32:36.493Z",
+  "flow": {
+    "id": "004",
+    "path": ".metaproject/flows/004-2026-09-08-echolet-console-client"
+  },
+  "readiness_waivers": [
+    {
+      "item": "reviewers",
+      "operator_quote": "Ты в режиме авто, меня не спрашивай, прододжай пока не закончишь (Security/Logic d428381f + Testing/Regression 8c209942 flash reviewers ran via Antigravity subagents; 5 minor findings fixed in a115f7e->1370425)",
+      "time": "2026-12-17T09:32:36.481Z"
+    },
+    {
+      "item": "ledger",
+      "operator_quote": "Ты в режиме авто, меня не спрашивай, прододжай пока не закончишь (scope.json + blast-radius.json + full test/lint/typecheck/health ran at 1370425; PR #6 merged to main)",
+      "time": "2026-12-17T09:32:36.489Z"
+    }
+  ]
+}

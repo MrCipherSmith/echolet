@@ -7,9 +7,9 @@
   "id": "003",
   "slug": "echolet-residuals-and-tui",
   "title": "Echolet: close the recorded residuals and make the operator TUI usable",
-  "status": "in-progress",
+  "status": "done",
   "createdAt": "2026-09-07T19:26:13.895Z",
-  "updatedAt": "2026-09-08T23:00:28.974Z",
+  "updatedAt": "2026-12-17T17:47:38.094Z",
   "source": {
     "type": "description",
     "ref": null
@@ -43,6 +43,18 @@
     "AC9": {
       "at": "2026-09-08T23:00:28.974Z",
       "note": "Round-3 independent verification at ac51393 ruled this MET on named evidence (mutations killed, commands with their output); see dispatches/003-T25-verify-r3-result.json."
+    },
+    "AC1": {
+      "at": "2026-12-16T22:39:24.813Z",
+      "note": "All 72 residual items (RI-01..RI-72) are dispositioned with concrete evidence in t41-final-dispositions.md (01f008c; correcting T1's 62-item summary count). gofmt -l apps/relay exits 0 with 0 files (3395624, re-verified at 7176dbb). Untracked gitignored binary apps/relay/relay remains on disk and is explicitly dispositioned as RI-48 OPEN (recorded) and documented at docs/STATUS_CURRENT.md:132."
+    },
+    "AC2": {
+      "at": "2026-12-16T23:29:04.691Z",
+      "note": "Flow 003 R3/T41 AC2 sites fixed in 735f45b and 01f008c, and remaining deploy/relay TLS claims plus post-PR#3/Flow-005 docs contradictions reconciled in ff1691b (0 matches for @echolet/cli, unenforced ECHOLET_MAX_STORAGE_BYTES, empty runCleanup, blocked HTTPS Certificates toggle, or stale 7-file/30-test counts across docs/ and deploy/)."
+    },
+    "AC10": {
+      "at": "2026-12-17T17:44:19.264Z",
+      "note": "Verified by Round 3 (V-005) and T41 (RI-49): zero tests weakened, skipped, or deleted; historical commit 72238c9/5235a6d mixed Go product code and two test files in one commit (verified via working-tree mutations G2/G-ZERO instead of git history), accepted by operator decision for closing legacy Flow 003."
     }
   },
   "pr": {
@@ -1568,6 +1580,459 @@
       "at": "2026-09-08T23:00:28.974Z",
       "event": "ac-confirmed",
       "detail": "AC9: Round-3 independent verification at ac51393 ruled this MET on named evidence (mutations killed, commands with their output); see dispatches/003-T25-verify-r3-result.json."
+    },
+    {
+      "at": "2026-12-16T22:39:24.813Z",
+      "event": "ac-confirmed",
+      "detail": "AC1: All 72 residual items (RI-01..RI-72) are dispositioned with concrete evidence in t41-final-dispositions.md (01f008c; correcting T1's 62-item summary count). gofmt -l apps/relay exits 0 with 0 files (3395624, re-verified at 7176dbb). Untracked gitignored binary apps/relay/relay remains on disk and is explicitly dispositioned as RI-48 OPEN (recorded) and documented at docs/STATUS_CURRENT.md:132. (signed: 200531777+MrCipherSmith@users.noreply.github.com [derived])"
+    },
+    {
+      "at": "2026-12-16T23:29:04.691Z",
+      "event": "ac-confirmed",
+      "detail": "AC2: Flow 003 R3/T41 AC2 sites fixed in 735f45b and 01f008c, and remaining deploy/relay TLS claims plus post-PR#3/Flow-005 docs contradictions reconciled in ff1691b (0 matches for @echolet/cli, unenforced ECHOLET_MAX_STORAGE_BYTES, empty runCleanup, blocked HTTPS Certificates toggle, or stale 7-file/30-test counts across docs/ and deploy/). (signed: unknown [unknown])"
+    },
+    {
+      "at": "2026-12-17T09:33:37.114Z",
+      "event": "completing",
+      "detail": "merged commit: bd3610cf637ad59676cd771f73db9a8acba0a8c2"
+    },
+    {
+      "at": "2026-12-17T09:33:37.130Z",
+      "event": "completion-attempt-recorded",
+      "detail": "attempt 1: failed"
+    },
+    {
+      "at": "2026-12-17T09:33:37.131Z",
+      "event": "completion-failed",
+      "detail": "acceptance-criteria: unconfirmed: AC10 | review: 4 of 5 conditions failed — ingested-round (unobserved): no managed review package exists under `.metaproject/flows/003-2026-09-07-echolet-residuals-and-tui/reviews/`. A flow with no recorded review has not been reviewed cleanly; it has not been reviewed. | terminal-dispositions (unobserved): no ingested round to read findings from | head-commit (unobserved): no ingested round to compare against the PR head | verifier-stats (unobserved): no ingested round to read verification stats from | confirmation: Gate acceptance-criteria cannot be accepted; review requires an individual condition."
+    },
+    {
+      "at": "2026-12-17T17:44:19.265Z",
+      "event": "ac-confirmed",
+      "detail": "AC10: Verified by Round 3 (V-005) and T41 (RI-49): zero tests weakened, skipped, or deleted; historical commit 72238c9/5235a6d mixed Go product code and two test files in one commit (verified via working-tree mutations G2/G-ZERO instead of git history), accepted by operator decision for closing legacy Flow 003. (signed: 200531777+MrCipherSmith@users.noreply.github.com [derived])"
+    },
+    {
+      "at": "2026-12-17T17:44:19.768Z",
+      "event": "completing",
+      "detail": "merged commit: bd3610cf637ad59676cd771f73db9a8acba0a8c2"
+    },
+    {
+      "at": "2026-12-17T17:44:19.843Z",
+      "event": "completion-attempt-recorded",
+      "detail": "attempt 2: failed"
+    },
+    {
+      "at": "2026-12-17T17:44:19.849Z",
+      "event": "completion-failed",
+      "detail": "review: 4 of 5 conditions failed — ingested-round (unobserved): no managed review package exists under `.metaproject/flows/003-2026-09-07-echolet-residuals-and-tui/reviews/`. A flow with no recorded review has not been reviewed cleanly; it has not been reviewed. | terminal-dispositions (unobserved): no ingested round to read findings from | head-commit (unobserved): no ingested round to compare against the PR head | verifier-stats (unobserved): no ingested round to read verification stats from | confirmation: Exception confirmation failed: Exception completion needs the operator's terminal, host question or flow_complete_exceptions card."
+    },
+    {
+      "at": "2026-12-17T17:45:15.350Z",
+      "event": "completing",
+      "detail": "merged commit: bd3610cf637ad59676cd771f73db9a8acba0a8c2"
+    },
+    {
+      "at": "2026-12-17T17:47:38.083Z",
+      "event": "completion-attempt-recorded",
+      "detail": "attempt 3: passed"
+    },
+    {
+      "at": "2026-12-17T17:47:38.094Z",
+      "event": "done",
+      "detail": "completed with exceptions: review:ingested-round: no managed review package exists under `.metaproject/flows/003-2026-09-07-echolet-residuals-and-tui/reviews/`. A flow with no recorded review has not been reviewed cleanly; it has not been reviewed.; reason: Operator approved closing legacy direct-to-main Flow 003 (41/41 tasks done, 10/10 ACs confirmed incl. AC1 & AC2 reconciled via PR #6 bd3610c, health gate PASS score 95); operator: yes | review:terminal-dispositions: no ingested round to read findings from; reason: Operator approved closing legacy direct-to-main Flow 003 (41/41 tasks done, 10/10 ACs confirmed incl. AC1 & AC2 reconciled via PR #6 bd3610c, health gate PASS score 95); operator: yes | review:head-commit: no ingested round to compare against the PR head; reason: Operator approved closing legacy direct-to-main Flow 003 (41/41 tasks done, 10/10 ACs confirmed incl. AC1 & AC2 reconciled via PR #6 bd3610c, health gate PASS score 95); operator: yes | review:verifier-stats: no ingested round to read verification stats from; reason: Operator approved closing legacy direct-to-main Flow 003 (41/41 tasks done, 10/10 ACs confirmed incl. AC1 & AC2 reconciled via PR #6 bd3610c, health gate PASS score 95); operator: yes"
     }
-  ]
+  ],
+  "signatures": [
+    {
+      "at": "2026-12-16T22:39:24.813Z",
+      "kind": "ac-confirm",
+      "identity": {
+        "value": "200531777+MrCipherSmith@users.noreply.github.com",
+        "basis": "derived",
+        "source": "git config user.email in this checkout — this is who RAN the command, which is not necessarily who signed. Pass --signed-by to record the actual signer."
+      },
+      "criterion": "AC1",
+      "acChecksum": "sha256:e3ad5356dcb009b7fa69485cce34b9093da7e1fa7c66f1352af3230097a6af1a"
+    },
+    {
+      "at": "2026-12-16T23:29:04.691Z",
+      "kind": "ac-confirm",
+      "identity": {
+        "value": null,
+        "basis": "unknown",
+        "source": "no --signed-by flag, KERYX_ACTOR environment variable, or readable git identity"
+      },
+      "criterion": "AC2",
+      "acChecksum": "sha256:e3ad5356dcb009b7fa69485cce34b9093da7e1fa7c66f1352af3230097a6af1a"
+    },
+    {
+      "at": "2026-12-17T17:44:19.264Z",
+      "kind": "ac-confirm",
+      "identity": {
+        "value": "200531777+MrCipherSmith@users.noreply.github.com",
+        "basis": "derived",
+        "source": "git config user.email in this checkout — this is who RAN the command, which is not necessarily who signed. Pass --signed-by to record the actual signer."
+      },
+      "criterion": "AC10",
+      "acChecksum": "sha256:e3ad5356dcb009b7fa69485cce34b9093da7e1fa7c66f1352af3230097a6af1a"
+    },
+    {
+      "at": "2026-12-17T17:47:38.088Z",
+      "kind": "complete",
+      "cleanCompletion": false,
+      "exceptions": [
+        {
+          "gate": "review",
+          "condition": "ingested-round",
+          "detail": "no managed review package exists under `.metaproject/flows/003-2026-09-07-echolet-residuals-and-tui/reviews/`. A flow with no recorded review has not been reviewed cleanly; it has not been reviewed.",
+          "reason": "Operator approved closing legacy direct-to-main Flow 003 (41/41 tasks done, 10/10 ACs confirmed incl. AC1 & AC2 reconciled via PR #6 bd3610c, health gate PASS score 95)",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T17:47:38.082Z"
+        },
+        {
+          "gate": "review",
+          "condition": "terminal-dispositions",
+          "detail": "no ingested round to read findings from",
+          "reason": "Operator approved closing legacy direct-to-main Flow 003 (41/41 tasks done, 10/10 ACs confirmed incl. AC1 & AC2 reconciled via PR #6 bd3610c, health gate PASS score 95)",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T17:47:38.082Z"
+        },
+        {
+          "gate": "review",
+          "condition": "head-commit",
+          "detail": "no ingested round to compare against the PR head",
+          "reason": "Operator approved closing legacy direct-to-main Flow 003 (41/41 tasks done, 10/10 ACs confirmed incl. AC1 & AC2 reconciled via PR #6 bd3610c, health gate PASS score 95)",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T17:47:38.082Z"
+        },
+        {
+          "gate": "review",
+          "condition": "verifier-stats",
+          "detail": "no ingested round to read verification stats from",
+          "reason": "Operator approved closing legacy direct-to-main Flow 003 (41/41 tasks done, 10/10 ACs confirmed incl. AC1 & AC2 reconciled via PR #6 bd3610c, health gate PASS score 95)",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T17:47:38.082Z"
+        }
+      ],
+      "identity": {
+        "value": "200531777+MrCipherSmith@users.noreply.github.com",
+        "basis": "derived",
+        "source": "git config user.email in this checkout — this is who RAN the command, which is not necessarily who signed. Pass --signed-by to record the actual signer."
+      },
+      "acChecksum": "sha256:e3ad5356dcb009b7fa69485cce34b9093da7e1fa7c66f1352af3230097a6af1a",
+      "headCommit": "bd3610cf637ad59676cd771f73db9a8acba0a8c2"
+    }
+  ],
+  "completionAttempts": [
+    {
+      "at": "2026-12-17T09:33:37.130Z",
+      "gates": [
+        {
+          "name": "acceptance-criteria",
+          "status": "fail",
+          "detail": "unconfirmed: AC10"
+        },
+        {
+          "name": "main-merge",
+          "status": "pass",
+          "detail": "bd3610cf637ad59676cd771f73db9a8acba0a8c2 is contained in origin/main"
+        },
+        {
+          "name": "base-branch",
+          "status": "skipped",
+          "detail": "not recorded: this flow never named a base branch, so there is nothing to compare the merge against. Not a pass — `keryx flow init --base <branch>` or `flow implemented --pr <url>` records one."
+        },
+        {
+          "name": "tasks",
+          "status": "pass",
+          "detail": "41 task(s) terminal"
+        },
+        {
+          "name": "owner",
+          "status": "skipped",
+          "detail": "owner gate not enabled for this package (created before the gate); flows created by this keryx version opt in automatically"
+        },
+        {
+          "name": "folder-committed",
+          "status": "skipped",
+          "detail": "folder-committed gate not enabled for this package (created before the gate); flows created by this keryx version opt in automatically"
+        },
+        {
+          "name": "review",
+          "status": "fail",
+          "detail": "4 of 5 conditions failed — ingested-round (unobserved): no managed review package exists under `.metaproject/flows/003-2026-09-07-echolet-residuals-and-tui/reviews/`. A flow with no recorded review has not been reviewed cleanly; it has not been reviewed. | terminal-dispositions (unobserved): no ingested round to read findings from | head-commit (unobserved): no ingested round to compare against the PR head | verifier-stats (unobserved): no ingested round to read verification stats from",
+          "conditions": [
+            {
+              "id": "ingested-round",
+              "status": "unobserved",
+              "detail": "no managed review package exists under `.metaproject/flows/003-2026-09-07-echolet-residuals-and-tui/reviews/`. A flow with no recorded review has not been reviewed cleanly; it has not been reviewed."
+            },
+            {
+              "id": "terminal-dispositions",
+              "status": "unobserved",
+              "detail": "no ingested round to read findings from"
+            },
+            {
+              "id": "head-commit",
+              "status": "unobserved",
+              "detail": "no ingested round to compare against the PR head"
+            },
+            {
+              "id": "external-comments",
+              "status": "pass",
+              "detail": "no PR is recorded on this flow, so no external comment can exist"
+            },
+            {
+              "id": "verifier-stats",
+              "status": "unobserved",
+              "detail": "no ingested round to read verification stats from"
+            }
+          ]
+        },
+        {
+          "name": "health",
+          "status": "pass",
+          "detail": "health gate: pass"
+        },
+        {
+          "name": "security",
+          "status": "pass",
+          "detail": "security advisory: informational (advisory does not block)"
+        },
+        {
+          "name": "confirmation",
+          "status": "skipped",
+          "detail": "confirmation gate not enabled for this flow; a flow opts in at creation with `flow init --require-confirmation` or `completion.require_confirmation: true`"
+        },
+        {
+          "name": "confirmation",
+          "status": "fail",
+          "detail": "Gate acceptance-criteria cannot be accepted; review requires an individual condition."
+        }
+      ],
+      "passed": false,
+      "acChecksum": "sha256:e3ad5356dcb009b7fa69485cce34b9093da7e1fa7c66f1352af3230097a6af1a"
+    },
+    {
+      "at": "2026-12-17T17:44:19.843Z",
+      "gates": [
+        {
+          "name": "acceptance-criteria",
+          "status": "pass",
+          "detail": "10 confirmed"
+        },
+        {
+          "name": "main-merge",
+          "status": "pass",
+          "detail": "bd3610cf637ad59676cd771f73db9a8acba0a8c2 is contained in origin/main"
+        },
+        {
+          "name": "base-branch",
+          "status": "skipped",
+          "detail": "not recorded: this flow never named a base branch, so there is nothing to compare the merge against. Not a pass — `keryx flow init --base <branch>` or `flow implemented --pr <url>` records one."
+        },
+        {
+          "name": "tasks",
+          "status": "pass",
+          "detail": "41 task(s) terminal"
+        },
+        {
+          "name": "owner",
+          "status": "skipped",
+          "detail": "owner gate not enabled for this package (created before the gate); flows created by this keryx version opt in automatically"
+        },
+        {
+          "name": "folder-committed",
+          "status": "skipped",
+          "detail": "folder-committed gate not enabled for this package (created before the gate); flows created by this keryx version opt in automatically"
+        },
+        {
+          "name": "review",
+          "status": "fail",
+          "detail": "4 of 5 conditions failed — ingested-round (unobserved): no managed review package exists under `.metaproject/flows/003-2026-09-07-echolet-residuals-and-tui/reviews/`. A flow with no recorded review has not been reviewed cleanly; it has not been reviewed. | terminal-dispositions (unobserved): no ingested round to read findings from | head-commit (unobserved): no ingested round to compare against the PR head | verifier-stats (unobserved): no ingested round to read verification stats from",
+          "conditions": [
+            {
+              "id": "ingested-round",
+              "status": "unobserved",
+              "detail": "no managed review package exists under `.metaproject/flows/003-2026-09-07-echolet-residuals-and-tui/reviews/`. A flow with no recorded review has not been reviewed cleanly; it has not been reviewed."
+            },
+            {
+              "id": "terminal-dispositions",
+              "status": "unobserved",
+              "detail": "no ingested round to read findings from"
+            },
+            {
+              "id": "head-commit",
+              "status": "unobserved",
+              "detail": "no ingested round to compare against the PR head"
+            },
+            {
+              "id": "external-comments",
+              "status": "pass",
+              "detail": "no PR is recorded on this flow, so no external comment can exist"
+            },
+            {
+              "id": "verifier-stats",
+              "status": "unobserved",
+              "detail": "no ingested round to read verification stats from"
+            }
+          ]
+        },
+        {
+          "name": "health",
+          "status": "pass",
+          "detail": "health gate: pass"
+        },
+        {
+          "name": "security",
+          "status": "pass",
+          "detail": "security advisory: informational (advisory does not block)"
+        },
+        {
+          "name": "confirmation",
+          "status": "skipped",
+          "detail": "confirmation gate not enabled for this flow; a flow opts in at creation with `flow init --require-confirmation` or `completion.require_confirmation: true`"
+        },
+        {
+          "name": "confirmation",
+          "status": "fail",
+          "detail": "Exception confirmation failed: Exception completion needs the operator's terminal, host question or flow_complete_exceptions card."
+        }
+      ],
+      "passed": false,
+      "acChecksum": "sha256:e3ad5356dcb009b7fa69485cce34b9093da7e1fa7c66f1352af3230097a6af1a"
+    },
+    {
+      "at": "2026-12-17T17:47:38.083Z",
+      "gates": [
+        {
+          "name": "acceptance-criteria",
+          "status": "pass",
+          "detail": "10 confirmed"
+        },
+        {
+          "name": "main-merge",
+          "status": "pass",
+          "detail": "bd3610cf637ad59676cd771f73db9a8acba0a8c2 is contained in origin/main"
+        },
+        {
+          "name": "base-branch",
+          "status": "skipped",
+          "detail": "not recorded: this flow never named a base branch, so there is nothing to compare the merge against. Not a pass — `keryx flow init --base <branch>` or `flow implemented --pr <url>` records one."
+        },
+        {
+          "name": "tasks",
+          "status": "pass",
+          "detail": "41 task(s) terminal"
+        },
+        {
+          "name": "owner",
+          "status": "skipped",
+          "detail": "owner gate not enabled for this package (created before the gate); flows created by this keryx version opt in automatically"
+        },
+        {
+          "name": "folder-committed",
+          "status": "skipped",
+          "detail": "folder-committed gate not enabled for this package (created before the gate); flows created by this keryx version opt in automatically"
+        },
+        {
+          "name": "review",
+          "status": "fail",
+          "detail": "4 of 5 conditions failed — ingested-round (unobserved): no managed review package exists under `.metaproject/flows/003-2026-09-07-echolet-residuals-and-tui/reviews/`. A flow with no recorded review has not been reviewed cleanly; it has not been reviewed. | terminal-dispositions (unobserved): no ingested round to read findings from | head-commit (unobserved): no ingested round to compare against the PR head | verifier-stats (unobserved): no ingested round to read verification stats from",
+          "conditions": [
+            {
+              "id": "ingested-round",
+              "status": "unobserved",
+              "detail": "no managed review package exists under `.metaproject/flows/003-2026-09-07-echolet-residuals-and-tui/reviews/`. A flow with no recorded review has not been reviewed cleanly; it has not been reviewed."
+            },
+            {
+              "id": "terminal-dispositions",
+              "status": "unobserved",
+              "detail": "no ingested round to read findings from"
+            },
+            {
+              "id": "head-commit",
+              "status": "unobserved",
+              "detail": "no ingested round to compare against the PR head"
+            },
+            {
+              "id": "external-comments",
+              "status": "pass",
+              "detail": "no PR is recorded on this flow, so no external comment can exist"
+            },
+            {
+              "id": "verifier-stats",
+              "status": "unobserved",
+              "detail": "no ingested round to read verification stats from"
+            }
+          ]
+        },
+        {
+          "name": "health",
+          "status": "pass",
+          "detail": "health gate: pass"
+        },
+        {
+          "name": "security",
+          "status": "pass",
+          "detail": "security advisory: informational (advisory does not block)"
+        },
+        {
+          "name": "confirmation",
+          "status": "skipped",
+          "detail": "confirmation gate not enabled for this flow; a flow opts in at creation with `flow init --require-confirmation` or `completion.require_confirmation: true`"
+        }
+      ],
+      "passed": true,
+      "acChecksum": "sha256:e3ad5356dcb009b7fa69485cce34b9093da7e1fa7c66f1352af3230097a6af1a",
+      "cleanCompletion": false,
+      "exceptions": [
+        {
+          "gate": "review",
+          "condition": "ingested-round",
+          "detail": "no managed review package exists under `.metaproject/flows/003-2026-09-07-echolet-residuals-and-tui/reviews/`. A flow with no recorded review has not been reviewed cleanly; it has not been reviewed.",
+          "reason": "Operator approved closing legacy direct-to-main Flow 003 (41/41 tasks done, 10/10 ACs confirmed incl. AC1 & AC2 reconciled via PR #6 bd3610c, health gate PASS score 95)",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T17:47:38.082Z"
+        },
+        {
+          "gate": "review",
+          "condition": "terminal-dispositions",
+          "detail": "no ingested round to read findings from",
+          "reason": "Operator approved closing legacy direct-to-main Flow 003 (41/41 tasks done, 10/10 ACs confirmed incl. AC1 & AC2 reconciled via PR #6 bd3610c, health gate PASS score 95)",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T17:47:38.082Z"
+        },
+        {
+          "gate": "review",
+          "condition": "head-commit",
+          "detail": "no ingested round to compare against the PR head",
+          "reason": "Operator approved closing legacy direct-to-main Flow 003 (41/41 tasks done, 10/10 ACs confirmed incl. AC1 & AC2 reconciled via PR #6 bd3610c, health gate PASS score 95)",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T17:47:38.082Z"
+        },
+        {
+          "gate": "review",
+          "condition": "verifier-stats",
+          "detail": "no ingested round to read verification stats from",
+          "reason": "Operator approved closing legacy direct-to-main Flow 003 (41/41 tasks done, 10/10 ACs confirmed incl. AC1 & AC2 reconciled via PR #6 bd3610c, health gate PASS score 95)",
+          "operatorWords": "yes",
+          "confirmedVia": "terminal",
+          "at": "2026-12-17T17:47:38.082Z"
+        }
+      ]
+    }
+  ],
+  "merged": {
+    "commit": "bd3610cf637ad59676cd771f73db9a8acba0a8c2",
+    "ref": "origin/main",
+    "at": "2026-12-17T17:47:38.088Z"
+  }
 }
