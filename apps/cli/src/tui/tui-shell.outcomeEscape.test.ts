@@ -324,7 +324,7 @@ describe("the class, not the instance: nothing an outcome writes may carry a ste
       "a field written from a CLI outcome reached the state carrying a display-steering point",
     ).toEqual([]);
 
-    for (const pane of ["profiles", "mailbox", "history", "rejections", "health"] as const) {
+    for (const pane of ["profiles", "contacts", "history", "mailbox"] as const) {
       expect(
         steeringPointsInFrame(renderFrame({ ...state, pane }, VIEWPORT)),
         `the ${pane} pane painted a display-steering point`,

@@ -48,7 +48,7 @@ function baseState(overrides: Partial<OperatorState> = {}): OperatorState {
       deviceId: "733d80b0-e7e2-5e6c-ba84-0bcd96a373ea",
       contactCount: 1,
       published: true,
-      contactCardPath: "/tmp/echolet-demo/bob-card.json",
+      contactCandidates: [{ path: "/tmp/echolet-demo/bob-card.json", readable: true }],
     }],
     activeProfile: 0,
     contacts: [{
@@ -72,8 +72,8 @@ function baseState(overrides: Partial<OperatorState> = {}): OperatorState {
 
 const key = (name: string, overrides: Partial<KeyEvent> = {}): KeyEvent => ({ name, ctrl: false, sequence: name, ...overrides });
 
-/** Every key that builds a `run` intent on the state above. */
-const COMMAND_KEYS = ["p", "d", "r", "h", "i"] as const;
+/** Every global key that builds a `run` intent on the state above (`i` is contacts-pane scoped). */
+const COMMAND_KEYS = ["p", "d", "r", "h"] as const;
 
 /**
  * Any of the natural phrasings for "your keystroke started nothing because a command is running".
@@ -93,6 +93,7 @@ describe("D-1: a command key pressed while a command is in flight starts no seco
       // is a `run`: that is the intent that spawns a second child against the same store.
       expect(mapKey(key(name), busy)?.kind).not.toBe("run");
     }
+    expect(mapKey(key("i"), baseState({ pane: "contacts", contactsCursor: 1, busy: true }))?.kind).not.toBe("run");
 
     // An operator must always be able to leave, change pane, and answer the trust modal — a console
     // that goes deaf while a child runs is indistinguishable from a hung one.
@@ -108,6 +109,7 @@ describe("D-1: a command key pressed while a command is in flight starts no seco
     for (const name of COMMAND_KEYS) {
       expect(mapKey(key(name), baseState())?.kind).toBe("run");
     }
+    expect(mapKey(key("i"), baseState({ pane: "contacts", contactsCursor: 1 }))?.kind).toBe("run");
   });
 
   it("emits no run-cli effect for a run intent that arrives while busy", () => {

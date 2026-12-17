@@ -30,7 +30,7 @@ function richState(): OperatorState {
     deviceId: "733d80b0-e7e2-5e6c-ba84-0bcd96a373ea",
     contactCount: 1,
     published: true,
-    contactCardPath: "/tmp/echolet-demo/bob-card.json",
+    contactCandidates: [{ path: "/tmp/echolet-demo/bob-card.json", readable: true }],
   };
   return {
     profiles: [profile, { ...profile, label: "bob", profileDir: "/tmp/echolet-demo/bob" }],

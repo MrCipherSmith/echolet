@@ -80,7 +80,7 @@ function profile(overrides: Partial<ProfileView> = {}): ProfileView {
     state: "ready",
     storeKeyPresent: true,
     setup: ["ok", "ok", "ok", "ok", "ok", "ok"],
-    contactCardPath: "/tmp/echolet-wayout/bob-card.json",
+    contactCandidates: [{ path: "/tmp/echolet-wayout/bob-card.json", name: "Bob", readable: true }],
     ...overrides,
   };
 }
@@ -155,8 +155,8 @@ const STATES: readonly { readonly name: string; readonly keyboardOwner: "panes" 
   { name: "conversation pane, continuation rows", keyboardOwner: "panes", state: baseState({ pane: "history" }) },
   { name: "conversation pane, entries withheld by the filter", keyboardOwner: "panes", state: baseState({ pane: "history", history: [...history(2, CONTACT.identityId), ...history(3, "someone-else")] }) },
   { name: "conversation pane, no contact selected", keyboardOwner: "panes", state: baseState({ pane: "history", selectedContactId: null }) },
-  { name: "rejections pane", keyboardOwner: "panes", state: baseState({ pane: "rejections" }) },
-  { name: "health pane", keyboardOwner: "panes", state: baseState({ pane: "health" }) },
+  { name: "contacts pane, pinned and candidate", keyboardOwner: "panes", state: baseState({ pane: "contacts", pinnedContacts: [CONTACT] }) },
+  { name: "contacts pane, empty", keyboardOwner: "panes", state: baseState({ pane: "contacts", profiles: [profile({ contactCandidates: [] })], contacts: [], pinnedContacts: [] }) },
   { name: "key list open", keyboardOwner: "panes", state: baseState({ help: true }) },
   { name: "command in flight", keyboardOwner: "panes", state: baseState({ busy: true }) },
   { name: "command in flight, key list open", keyboardOwner: "panes", state: baseState({ busy: true, help: true }) },

@@ -22,7 +22,7 @@ export interface Viewport {
 export type Frame = readonly string[];
 
 /** The pluggable inspector panes, mirroring the reference TUI's pane model. */
-export const PANE_IDS = ["profiles", "mailbox", "history", "rejections", "health"] as const;
+export const PANE_IDS = ["profiles", "contacts", "history", "mailbox"] as const;
 export type PaneId = (typeof PANE_IDS)[number];
 
 /** A raw-mode key, reduced to the three fields the input model reads. */
@@ -91,14 +91,26 @@ export interface ProfileView {
   /** One `StepOutcome` per registration step. Absent means "this profile has no checklist". */
   readonly setup?: readonly StepOutcome[];
   /**
-   * The contact card this session may import, if the operator named one at startup.
+   * Contact cards the operator named at launch (`--card` / `--name`), if any.
    *
-   * A filesystem path, never a secret: contact cards hold the four PUBLIC identifiers the
-   * specification requires a human to check, which is why the TUI can read one without any key.
-   * It lives here so that `mapKey` stays a pure function of the state — the import key has to
-   * know which card it would import.
+   * Read-only public card metadata (never private keys or store key material); no trust exists
+   * until `contact import` runs and the operator confirms the trust modal.
    */
-  readonly contactCardPath?: string;
+  readonly contactCandidates?: readonly ContactCandidate[];
+}
+
+/**
+ * A contact card candidate passed at launch via `--card` / `--name`.
+ *
+ * Holds only public card identifiers and timestamps (never private keys or store keys).
+ */
+export interface ContactCandidate {
+  readonly path: string;
+  readonly name?: string;
+  readonly identifiers?: TrustIdentifiers;
+  readonly createdAtMs?: number;
+  readonly expiresAtMs?: number;
+  readonly readable: boolean;
 }
 
 /**
@@ -317,6 +329,10 @@ export interface OperatorState {
   readonly profiles: readonly ProfileView[];
   readonly activeProfile: number;
   readonly contacts: readonly ContactView[];
+  /** `doctor`'s own `contacts` array, folded through `paintable()`. Authoritative. */
+  readonly pinnedContacts?: readonly ContactView[];
+  /** Cursor over the `contacts` pane's merged list. Clamped on move and at render. */
+  readonly contactsCursor?: number;
   readonly selectedContactId: string | null;
   readonly mailbox: MailboxView;
   readonly rejections: readonly RejectionView[];
@@ -372,6 +388,8 @@ export function createInitialState(input: { readonly profiles: readonly ProfileV
     profiles,
     activeProfile: 0,
     contacts: [],
+    pinnedContacts: [],
+    contactsCursor: 0,
     selectedContactId: null,
     mailbox: { outboxPending: null, inboxReceived: null, more: false, lastPolledAtMs: null },
     rejections: [],

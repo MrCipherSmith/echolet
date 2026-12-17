@@ -478,6 +478,7 @@ describe("the eighth route: argv reaches a painted frame without passing a bound
     await operator.awaitFrame(UNAUDITED_NOTICE);
     await operator.awaitFrame(STARTUP_OUTCOME);
 
+    operator.press("2");
     operator.press("i");
     await operator.awaitFrame("Trust these contact identifiers?");
     const withModal = operator.painted();
@@ -684,9 +685,10 @@ describe("the ninth route: a walk over everything the console paints", () => {
     operator.press("p");
     await operator.awaitFrame("poll → ok (exit 0)");
 
-    // The conversation: select the contact the modal produced, open the pane, fetch the history.
-    operator.press("c");
-    operator.press("3");
+    // The conversation: select the contact the modal produced on the contacts pane (ordinal 2),
+    // which opens the history pane (ordinal 3), then fetch the history.
+    operator.press("2");
+    operator.press(ENTER);
     operator.press("h");
     await operator.awaitFrame("history → ok (exit 0)");
 
@@ -706,11 +708,11 @@ describe("the ninth route: a walk over everything the console paints", () => {
     const beforeCancel = operator.mark();
     operator.press(ESC);
     // The global footer is back, which is how a closed compose row is visible (shell-chrome.ts:126).
-    await operator.awaitFrame("[1-5] pane", beforeCancel);
+    await operator.awaitFrame("[1-4] pane", beforeCancel);
 
     // Every remaining pane, then the key list. Each is awaited on a line only that pane paints,
     // because the header's own tabs are clipped at 72 columns (004-T25-verify F-007).
-    for (const [key, needle] of [["2", "outbox"], ["4", "rejected by the last poll"], ["5", "status  "], ["1", "store-key-env"]] as const) {
+    for (const [key, needle] of [["4", "outbox"], ["2", "contacts"], ["1", "store-key-env"]] as const) {
       const before = operator.mark();
       operator.press(key);
       await operator.awaitFrame(needle, before);

@@ -75,7 +75,7 @@ interface ProfileOverrides {
   readonly setup?: readonly StepOutcome[];
   readonly relayUrl?: string;
   readonly published?: boolean;
-  readonly contactCardPath?: string;
+  readonly contactCandidates?: readonly { readonly path: string; readonly readable: boolean }[];
   readonly identityId?: string;
   readonly deviceId?: string;
   readonly contactCount?: number;

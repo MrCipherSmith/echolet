@@ -132,7 +132,7 @@ const NAMED_KEY_SEQUENCES: Readonly<Record<string, string>> = {
 /**
  * The keystroke a printed token stands for, or `undefined` when the token names no single key.
  *
- * `[1-5]` and `[y/N]` name no one key and are not tokens: they must not absorb a nearby "quit" and
+ * `[1-4]` and `[y/N]` name no one key and are not tokens: they must not absorb a nearby "quit" and
  * turn an unattributed advertisement into an attributed one.
  */
 function keySequence(token: string): string | undefined {
@@ -224,7 +224,19 @@ function profile(overrides: Partial<ProfileView> = {}): ProfileView {
     state: "ready",
     storeKeyPresent: true,
     setup: ["ok", "ok", "ok", "ok", "ok", "ok"],
-    contactCardPath: "/tmp/echolet-named-way-out/bob-card.json",
+    contactCandidates: [{
+      path: "/tmp/echolet-named-way-out/bob-card.json",
+      name: "Bob",
+      readable: true,
+      createdAtMs: OBSERVED_AT_MS - 60_000,
+      expiresAtMs: OBSERVED_AT_MS + 86_400_000,
+      identifiers: {
+        identity_id: CONTACT.identityId,
+        device_id: CONTACT.deviceId,
+        device_pubkey: CONTACT.devicePubkey,
+        signal_identity_key: CONTACT.signalIdentityKey,
+      },
+    }],
     ...overrides,
   };
 }
@@ -287,8 +299,10 @@ const STATES: readonly { readonly name: string; readonly state: OperatorState }[
   { name: "profiles pane, registered", state: baseState({ pane: "profiles" }) },
   { name: "mailbox pane", state: baseState({ pane: "mailbox" }) },
   { name: "conversation pane, continuation rows", state: baseState({ pane: "history" }) },
-  { name: "rejections pane", state: baseState({ pane: "rejections" }) },
-  { name: "health pane", state: baseState({ pane: "health" }) },
+  { name: "contacts pane, pinned selected", state: baseState({ pane: "contacts", pinnedContacts: [CONTACT], contactsCursor: 0 }) },
+  { name: "contacts pane, candidate selected", state: baseState({ pane: "contacts", pinnedContacts: [CONTACT], contactsCursor: 1 }) },
+  { name: "contacts pane, empty", state: baseState({ pane: "contacts", profiles: [profile({ contactCandidates: [] })], contacts: [], pinnedContacts: [] }) },
+  { name: "compose row open, contact-name", state: baseState({ pane: "contacts", pinnedContacts: [CONTACT], input: { field: "contact-name", buffer: "Bob Local", renderedAt: OBSERVED_AT_MS, maxBytes: 128 } }) },
   { name: "key list open", state: baseState({ help: true }) },
   { name: "command in flight", state: baseState({ busy: true }) },
   { name: "command in flight, key list open", state: baseState({ busy: true, help: true }) },
@@ -379,7 +393,7 @@ describe("AC8, second clause: the console names a way out, and the one it names 
       advertisedWaysOut([line]).map((advertisement) => advertisement.sequence);
 
     // The footer, in both of the forms `footerLine` builds.
-    expect(read("[1-5] pane  [p] poll  [?] help  [q] quit")).toEqual(["q"]);
+    expect(read("[1-4] pane  [p] poll  [?] help  [q] quit")).toEqual(["q"]);
     expect(read("[enter] send  [esc] cancel  [ctrl-c] quit")).toEqual([CTRL_C]);
     // The key list, whose one line names two keys and must be read as naming both.
     expect(read("  q          quit (ctrl-c also quits)")).toEqual(["q", CTRL_C]);
@@ -549,7 +563,7 @@ function intentMatchesAdvertisement(
     return intent.kind === "quit";
   }
 
-  if (key === "1-5") {
+  if (key === "1-4" || key === "1-5") {
     const expectedPane = PANE_IDS[Number(sequence) - 1];
     return expectedPane !== undefined && intent.kind === "select-pane" && intent.pane === expectedPane;
   }
@@ -574,21 +588,27 @@ function intentMatchesAdvertisement(
       return intent.kind === "run" && intent.request.command === "contact import";
     case "w":
       return intent.kind === "input-open" && intent.field === "message";
-    case "c":
-      return intent.kind === "select-contact";
+    case "j":
+    case "k":
+      return intent.kind === "move-contacts-cursor";
     case "t":
       return intent.kind === "select-profile";
     case "y":
       return intent.kind === "trust-confirm";
     case "n":
-      return intent.kind === "trust-cancel";
+      return state.modal !== undefined
+        ? intent.kind === "trust-cancel"
+        : intent.kind === "input-open" && intent.field === "contact-name";
     case "esc":
     case "escape":
       return state.modal !== undefined ? intent.kind === "trust-cancel" : intent.kind === "input-cancel";
     case "enter":
     case "return":
-      if (ad.source === "bracket" && (ad.line.includes("[enter] send") || ad.line.includes("[enter] run"))) {
+      if (ad.source === "bracket" && (ad.line.includes("[enter] send") || ad.line.includes("[enter] run") || ad.line.includes("[enter] save"))) {
         return intent.kind === "input-submit";
+      }
+      if (state.pane === "contacts") {
+        return intent.kind === "select-contact";
       }
       return intent.kind === "run" || intent.kind === "input-open";
     default:
@@ -597,7 +617,7 @@ function intentMatchesAdvertisement(
 }
 
 const BUSY_BANNER = "running… (busy — a command key starts nothing)";
-const COMMAND_KEYS = new Set(["p", "d", "r", "h", "i", "w", "enter", "return"]);
+const COMMAND_KEYS = new Set(["p", "d", "r", "h", "i", "w", "n", "enter", "return"]);
 
 function isDocumentedPreconditionRefusal(ad: AdvertisedKey, frameText: string, state: OperatorState): boolean {
   // Surface ownership mismatch (`modal` or `input` hijacking pane/help bindings) is NEVER a documented precondition.
@@ -633,18 +653,22 @@ describe("Widened advertised-key honesty (T33 RED): every painted key matches it
     const read = (lines: readonly string[]): readonly { readonly token: string; readonly sequences: readonly string[]; readonly source: AdvertisementSource }[] =>
       advertisedKeys(lines).map(({ token, sequences, source }) => ({ token, sequences, source }));
 
-    // Footer & modal bracketed bindings, including multi-key range [1-5].
-    expect(read(["[1-5] pane  [p] poll  [d] doctor  [r] publish  [h] history  [i] import  [c] contact  [t] profile  [?] help  [q] quit"])).toEqual([
-      { token: "1-5", sequences: ["1", "2", "3", "4", "5"], source: "bracket" },
+    // Footer & modal bracketed bindings, including multi-key range [1-4] and contacts action row.
+    expect(read(["[1-4] pane  [p] poll  [d] doctor  [r] publish  [h] history  [t] profile  [?] help  [q] quit"])).toEqual([
+      { token: "1-4", sequences: ["1", "2", "3", "4"], source: "bracket" },
       { token: "p", sequences: ["p"], source: "bracket" },
       { token: "d", sequences: ["d"], source: "bracket" },
       { token: "r", sequences: ["r"], source: "bracket" },
       { token: "h", sequences: ["h"], source: "bracket" },
-      { token: "i", sequences: ["i"], source: "bracket" },
-      { token: "c", sequences: ["c"], source: "bracket" },
       { token: "t", sequences: ["t"], source: "bracket" },
       { token: "?", sequences: ["?"], source: "bracket" },
       { token: "q", sequences: ["q"], source: "bracket" },
+    ]);
+    expect(read(["[j] next  [k] prev  [i] import  [n] name"])).toEqual([
+      { token: "j", sequences: ["j"], source: "bracket" },
+      { token: "k", sequences: ["k"], source: "bracket" },
+      { token: "i", sequences: ["i"], source: "bracket" },
+      { token: "n", sequences: ["n"], source: "bracket" },
     ]);
     expect(read(["[y] trust  [n] reject  [esc] cancel  [ctrl-c] quit"])).toEqual([
       { token: "y", sequences: ["y"], source: "bracket" },
@@ -661,24 +685,24 @@ describe("Widened advertised-key honesty (T33 RED): every painted key matches it
     // Help-list left-column rows, including prose ctrl-c and modal-occluded prefixes.
     expect(read([
       "key bindings",
-      "  1-5        select pane",
+      "  1-4        select pane",
       "  enter      start the next registration step (profiles pane, while one is left)",
       "  w          write a message (history pane, with a contact selected)",
       "  ?          close this list",
       "  q          quit (ctrl-c also quits)",
       "  ctrl-c     quit",
-      "  1-5   │  profile: alice",
-      "  1-5   ╭─────────────────────────────────────────╮",
+      "  1-4   │  profile: alice",
+      "  1-4   ╭─────────────────────────────────────────╮",
     ])).toEqual([
-      { token: "1-5", sequences: ["1", "2", "3", "4", "5"], source: "help-row" },
+      { token: "1-4", sequences: ["1", "2", "3", "4"], source: "help-row" },
       { token: "enter", sequences: ["\r"], source: "help-row" },
       { token: "w", sequences: ["w"], source: "help-row" },
       { token: "?", sequences: ["?"], source: "help-row" },
       { token: "q", sequences: ["q"], source: "help-row" },
       { token: "ctrl-c", sequences: [CTRL_C], source: "prose" },
       { token: "ctrl-c", sequences: [CTRL_C], source: "help-row" },
-      { token: "1-5", sequences: ["1", "2", "3", "4", "5"], source: "help-row" },
-      { token: "1-5", sequences: ["1", "2", "3", "4", "5"], source: "help-row" },
+      { token: "1-4", sequences: ["1", "2", "3", "4"], source: "help-row" },
+      { token: "1-4", sequences: ["1", "2", "3", "4"], source: "help-row" },
     ]);
 
     // Degraded-frame instructions.
@@ -690,7 +714,7 @@ describe("Widened advertised-key honesty (T33 RED): every painted key matches it
     // Non-advertisements must NOT be matched: header tabs, activity exit codes, history metadata/body,
     // contact IDs, timestamps, rejection codes, and CLI [y/N] prompts.
     expect(read([
-      "echolet operator · alice ·[1 profiles] 2 mailbox  3 history  4 rejections  5 health",
+      "echolet operator · alice ·[1 profiles] 2 contacts  3 history  4 mailbox",
       "poll → ok (exit 0)",
       "running… (busy — a command key starts nothing) poll → ok (exit 0)",
       "  1  outbound  2f7c1b00-5428-4ae6-87da-bcdd8fb42ec5",

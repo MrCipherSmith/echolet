@@ -374,8 +374,8 @@ it("drives the shipped console over the shipped CLI against a real relay: regist
     await peer(["contact", "import", "--from", aliceCard, "--yes"]);
 
     // ── AC2/AC10 outbound: composed and sent from the console, body on the child's stdin ─────────
-    operator.press("3");                       // the conversation pane, where [w] is bound
-    operator.press("c");                       // select the contact the trust modal produced
+    operator.press("2");                       // the contacts pane (ordinal 2), where Bob is pinned
+    operator.press(ENTER);                     // select Bob and switch to history pane (ordinal 3)
     operator.press("w");
     await operator.awaitFrame("message ▸");
     operator.press(fromConsole);

@@ -383,8 +383,8 @@ describe("T23-AC2-D: driven from the keystroke, the frame claims nothing the CLI
     shell.settle(ok({ messageId: "b6f0f1e2-0000-4000-8000-000000000002", envelopeId: "e2", status: "delivered" }));
     await drain();
 
-    // On the mailbox pane, which is where the operator reads the counts.
-    shell.press("2");
+    // On the mailbox pane (ordinal 4 in Branch A), which is where the operator reads the counts.
+    shell.press("4");
     await drain();
 
     expectsNoFigure(frameRow(shell.lastFrame(), "outbox"), "the console painted an outbox figure no command reported");

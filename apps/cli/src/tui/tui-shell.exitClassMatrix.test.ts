@@ -90,7 +90,7 @@ const PLAIN_PROFILE: ProfileView = {
   deviceId: "733d80b0-e7e2-5e6c-ba84-0bcd96a373ea",
   contactCount: 1,
   published: true,
-  contactCardPath: CARD_PATH,
+  contactCandidates: [{ path: CARD_PATH, readable: true }],
 };
 
 /** The same profile with a checklist, so `Enter` on the profiles pane starts a registration step. */
@@ -186,7 +186,7 @@ const STARTERS: Readonly<Record<CliCommand, { readonly state: () => OperatorStat
   doctor: { state: () => stateWith(PLAIN_PROFILE, "profiles"), keys: ["d"] },
   "relay publish": { state: () => stateWith(PLAIN_PROFILE, "profiles"), keys: ["r"] },
   history: { state: () => stateWith(PLAIN_PROFILE, "history"), keys: ["h"] },
-  "contact import": { state: () => stateWith(PLAIN_PROFILE, "profiles"), keys: ["i"] },
+  "contact import": { state: () => stateWith(PLAIN_PROFILE, "contacts"), keys: ["j", "i"] },
   // `w` opens the compose row on the conversation pane; the body then travels on the request
   // object and never in an argv (cli-bridge.ts:93-104).
   send: { state: () => stateWith(PLAIN_PROFILE, "history"), keys: ["w", "hello", CR] },
