@@ -145,13 +145,14 @@ function readContactCandidate(cardPath: string, name?: string): ContactCandidate
     const createdAtMs = bundle.created_at_ms;
     const expiresAtMs = bundle.expires_at_ms;
 
+    const MAX_DATE_MS = 8_640_000_000_000_000;
     if (
       typeof identityId !== "string" || identityId.length === 0 ||
       typeof deviceId !== "string" || deviceId.length === 0 ||
       typeof devicePubkey !== "string" || devicePubkey.length === 0 ||
       typeof signalIdentityKey !== "string" || signalIdentityKey.length === 0 ||
-      typeof createdAtMs !== "number" || !Number.isFinite(createdAtMs) ||
-      typeof expiresAtMs !== "number" || !Number.isFinite(expiresAtMs)
+      typeof createdAtMs !== "number" || !Number.isFinite(createdAtMs) || Math.abs(createdAtMs) > MAX_DATE_MS ||
+      typeof expiresAtMs !== "number" || !Number.isFinite(expiresAtMs) || Math.abs(expiresAtMs) > MAX_DATE_MS
     ) {
       return { ...base, readable: false };
     }

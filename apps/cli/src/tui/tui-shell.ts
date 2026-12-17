@@ -341,8 +341,9 @@ export function reduce(state: OperatorState, intent: Intent): Step {
         effects: [],
       };
     case "move-contacts-cursor": {
-      const count = contactsSnapshotFor(state).rows.length;
-      const current = state.contactsCursor ?? 0;
+      const snapshot = contactsSnapshotFor(state);
+      const count = snapshot.rows.length;
+      const current = snapshot.selectedIndex;
       const next = count === 0 ? 0 : Math.max(0, Math.min(current + intent.delta, count - 1));
       return { state: { ...state, contactsCursor: next }, effects: [] };
     }
