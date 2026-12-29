@@ -2,7 +2,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { handleRepeaterCommand } from "./repeater";
+import { findRelaySource, handleRepeaterCommand } from "./repeater";
 import { buildDockerRunArgs } from "./repeaterConfig";
 
 // A stand-in `docker` on PATH that records every argv it receives, one call per
@@ -11,7 +11,7 @@ import { buildDockerRunArgs } from "./repeaterConfig";
 const FAKE_DOCKER = `#!/bin/sh
 { for arg in "$@"; do printf '%s\\0' "$arg"; done; printf '\\n'; } >> "$FAKE_DOCKER_LOG"
 case "$1" in
-  images) echo "sha256-fake-image" ;;
+  images) [ -n "$FAKE_DOCKER_NO_IMAGE" ] || echo "sha256-fake-image" ;;
   run) echo "0123456789abcdef-container" ;;
 esac
 `;
@@ -86,5 +86,21 @@ describe("echolet repeater start --docker", () => {
 
     expect(dockerCalls().some((call) => call[0] === "run")).toBe(false);
     expect(process.exitCode).toBe(1);
+  });
+});
+
+describe("relay source lookup", () => {
+  it("builds a missing image from the relay directory of the checkout", async () => {
+    process.env.FAKE_DOCKER_NO_IMAGE = "1";
+
+    await handleRepeaterCommand(["start", "--docker"]);
+
+    const source = findRelaySource();
+    expect(source).toMatch(/apps[\\/]relay$/);
+    expect(dockerCalls().find((call) => call[0] === "build")).toEqual(["build", "-t", "echolet-relay:latest", source]);
+  });
+
+  it("finds nothing outside a checkout, as in an installed npm package", () => {
+    expect(findRelaySource(join(workDir, "lib", "node_modules", "@goodea", "echolet", "dist"))).toBeNull();
   });
 });

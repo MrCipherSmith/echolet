@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { ModalDialog } from "./ModalDialog";
 import { MAX_CONTACT_CARD_BYTES, type ContactCardPreview, isDuplicateContact, parseContactCard, parseExportCardResponse } from "./contactCard";
 import { effectiveRelayState, isRecord, parseStationStatus, type ConnectionState, type ProfileState, type ReachabilityState } from "./stationStatus";
+import { stationEventsUrl, stationFetch } from "./stationSession";
 import {
   McIntoshVUPair,
   KT88PowerTube,
@@ -232,9 +233,13 @@ export function App() {
     if (!nextSelected) setHistory([]);
   };
 
+  const [accessDenied, setAccessDenied] = useState(false);
+
   const loadStatus = async () => {
     try {
-      const res = await fetch("/api/status");
+      const res = await stationFetch("/api/status");
+      setAccessDenied(res.status === 401);
+      if (res.status === 401) return;
       applyStatus(await res.json());
     } catch (e) {
       console.error("Failed to load status", e);
@@ -244,7 +249,7 @@ export function App() {
   const loadHistory = async (contactId: string) => {
     const requestId = ++historyRequestRef.current;
     try {
-      const res = await fetch(`/api/history?with=${encodeURIComponent(contactId)}`);
+      const res = await stationFetch(`/api/history?with=${encodeURIComponent(contactId)}`);
       const data = await res.json();
       if (data.ok && data.data?.entries && selectedContactRef.current?.identity_id === contactId && requestId === historyRequestRef.current) {
         setHistory(data.data.entries);
@@ -363,7 +368,7 @@ export function App() {
 
   // 4. Server-Sent Events (SSE)
   useEffect(() => {
-    const sse = new EventSource("/api/events");
+    const sse = new EventSource(stationEventsUrl());
     sse.addEventListener("open", () => setLocalStationState("connected"));
     sse.addEventListener("error", () => setLocalStationState("disconnected"));
     sse.addEventListener("status", (e) => {
@@ -413,7 +418,7 @@ export function App() {
     setInputMsg("");
 
     try {
-      const res = await fetch("/api/send", {
+      const res = await stationFetch("/api/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ to: selectedContact.identity_id, text }),
@@ -422,9 +427,11 @@ export function App() {
       if (data.ok) {
         await loadHistory(selectedContact.identity_id);
       } else {
+        setInputMsg(text);
         alert(`Ошибка отправки: ${data.code || "UNKNOWN"}`);
       }
     } catch (err: unknown) {
+      setInputMsg(text);
       alert(`Ошибка: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setSending(false);
@@ -439,7 +446,7 @@ export function App() {
     setExportJsonText("");
     setCopyStatus("");
     try {
-      const res = await fetch("/api/contacts/export");
+      const res = await stationFetch("/api/contacts/export");
       const text = await res.text();
       const exported = parseExportCardResponse(res.status, text);
       if (!exported.ok) {
@@ -503,7 +510,7 @@ export function App() {
     }
     setValidatingImport(true);
     try {
-      const res = await fetch("/api/contacts/validate", {
+      const res = await stationFetch("/api/contacts/validate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ cardJson: parsed.card }),
@@ -533,7 +540,7 @@ export function App() {
     setImporting(true);
     setImportError("");
     try {
-      const res = await fetch("/api/contacts/import", {
+      const res = await stationFetch("/api/contacts/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ cardJson: validatedCard, confirmed: true }),
@@ -598,6 +605,11 @@ export function App() {
           </span>
           <span className="station-status-label">Оператор: {label}</span>
         </section>
+        {accessDenied && (
+          <p className="dialog-error" role="alert">
+            Нет доступа к станции. Откройте её командой: echolet station open
+          </p>
+        )}
 
         {/* LEFT / RIGHT CHROME MOUNTING GRAB HANDLES (FOR MILITARY R-250) */}
         {skin === "military-r250" && (
@@ -1074,7 +1086,7 @@ export function App() {
                             <div className="hardware-msg-meta">
                               <span className="msg-timestamp">{time}</span>
                               <span className={`msg-status-indicator ${isOut ? "sent" : "rcvd"}`}>
-                                {isOut ? "● [ДОСТАВЛЕНО]" : "● [ПРИНЯТО]"}
+                                {isOut ? "● [НА РЕЛЕ]" : "● [ПРИНЯТО]"}
                               </span>
                             </div>
                           </div>

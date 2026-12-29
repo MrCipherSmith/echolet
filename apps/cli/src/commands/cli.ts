@@ -488,7 +488,7 @@ async function main(): Promise<number> {
   // --- LAYERED DISPATCHER (High-level operator commands) ---
   const first = rawArgs[0];
   if (first === "--version" || first === "-v" || first === "version") {
-    console.log(typeof __CLI_VERSION__ !== "undefined" ? __CLI_VERSION__ : "0.1.1");
+    console.log(typeof __CLI_VERSION__ !== "undefined" ? __CLI_VERSION__ : "0.1.2");
     return 0;
   }
 
@@ -555,7 +555,8 @@ async function main(): Promise<number> {
   }
 }
 
-void main().then((code) => { process.exitCode = code; }, () => {
+// An operator command reports its own failure through process.exitCode; success must not erase it.
+void main().then((code) => { process.exitCode = process.exitCode || code; }, () => {
   writeResult({ ok: false, error: { code: "PERSISTENCE_FAILURE" } });
   process.exitCode = 5;
 });

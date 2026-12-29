@@ -83,7 +83,7 @@ export async function handleProfileCommand(args: string[]): Promise<void> {
       process.exit(1);
     }
     const dir = getProfileDir(target);
-    if (!existsSync(dir)) {
+    if (!listProfiles().includes(target)) {
       console.error(`Профиль "${target}" не существует.`);
       process.exit(1);
     }

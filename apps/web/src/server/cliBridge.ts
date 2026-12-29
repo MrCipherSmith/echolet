@@ -41,10 +41,23 @@ export interface CliBridgeOptions {
   commandTimeoutMs?: number;
 }
 
+// Minting and offering twenty bundles takes far longer than any other command on a slow host.
+const PUBLISH_TIMEOUT_MS = 120_000;
+
 export class CliBridge {
+  private tail: Promise<unknown> = Promise.resolve();
+
   constructor(private options: CliBridgeOptions) {}
 
-  private async execute(argv: string[], stdinInput?: string): Promise<CliOutcome> {
+  // The profile store admits one process at a time and refuses a second one immediately,
+  // so commands run strictly one after another. A command's timeout starts when it does.
+  private execute(argv: string[], stdinInput?: string, timeoutMs?: number): Promise<CliOutcome> {
+    const run = this.tail.then(() => this.spawnCli(argv, stdinInput, timeoutMs));
+    this.tail = run;
+    return run;
+  }
+
+  private async spawnCli(argv: string[], stdinInput?: string, timeoutMs = 15_000): Promise<CliOutcome> {
     return new Promise((res) => {
       const child = spawn(process.execPath, [this.options.cliPath, ...argv], {
         env: this.options.environment ?? process.env,
@@ -68,7 +81,7 @@ export class CliBridge {
           exitCode: 1,
           data: { error: "CLI command timed out" },
         });
-      }, this.options.commandTimeoutMs ?? 15_000);
+      }, this.options.commandTimeoutMs ?? timeoutMs);
 
       child.stdout.on("data", (chunk: Buffer) => {
         stdout += chunk.toString("utf8");
@@ -150,7 +163,7 @@ export class CliBridge {
   }
 
   async publish(): Promise<CliOutcome> {
-    return this.execute(["relay", "publish", "--profile", this.options.profileDir, "--json"]);
+    return this.execute(["relay", "publish", "--profile", this.options.profileDir, "--json"], undefined, PUBLISH_TIMEOUT_MS);
   }
 
   async exportContact(outPath: string): Promise<CliOutcome> {

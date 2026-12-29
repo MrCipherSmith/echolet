@@ -11,7 +11,7 @@ source .env.demo
 export ECHOLET_STORE_KEY="$ALICE_KEY"
 
 echo "📡 Запуск Echolet Web для Алисы (Alice)..."
-echo "🌐 URL в браузере: http://localhost:3001"
+echo "🌐 Ссылка для входа появится ниже (Local URL)"
 
 node ./apps/web/dist/server.js \
   --port 3001 \

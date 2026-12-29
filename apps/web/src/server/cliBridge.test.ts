@@ -52,4 +52,21 @@ describe("CliBridge process boundary", () => {
       exitCode: 1,
     });
   });
+
+  it("never runs two commands against the profile store at once", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "echolet-web-bridge-queue-"));
+    temporaryPaths.push(dir);
+    const cliPath = join(dir, "fake-cli.mjs");
+    await writeFile(cliPath, `
+      import { mkdirSync, rmdirSync } from "node:fs";
+      const lock = ${JSON.stringify(join(dir, "lock"))};
+      try { mkdirSync(lock); } catch { process.stdout.write('{"ok":false,"error":{"code":"PERSISTENCE_FAILURE"}}'); process.exit(5); }
+      setTimeout(() => { rmdirSync(lock); process.stdout.write('{"ok":true,"data":{}}'); }, 50);
+    `);
+    const bridge = new CliBridge({ cliPath, profileDir: dir, storeKeyEnv: "SYNTHETIC_STORE_KEY", relayUrl: "http://127.0.0.1:1" });
+
+    const outcomes = await Promise.all([bridge.poll(), bridge.send("someone", "hello"), bridge.doctor(), bridge.history("someone")]);
+
+    expect(outcomes.map((outcome) => outcome.code)).toEqual(["ok", "ok", "ok", "ok"]);
+  });
 });

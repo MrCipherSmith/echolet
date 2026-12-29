@@ -1,7 +1,22 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getGlobalConfig, listProfiles, getProfileDir, getStoreKeyPath } from "../runtime/globalPaths.js";
-import { openProfile } from "../runtime/profile.js";
+import { safetyNumber } from "@echolet/session-node";
+import { openProfile, type ContactIdentifiers, type Profile } from "../runtime/profile.js";
+import { closeReadline, confirm } from "./prompts.js";
+
+async function ownIdentifiers(profile: Profile): Promise<ContactIdentifiers> {
+  const { device_record, signal_identity_key } = (await profile.exportContact()).signal_bundle;
+  const { identity_id, device_id, device_pubkey } = device_record;
+  return { identity_id, device_id, device_pubkey, signal_identity_key };
+}
+
+function printSafetyNumber(own: ContactIdentifiers, contact: ContactIdentifiers): void {
+  const groups = safetyNumber(own, contact).match(/\d{5}/g) ?? [];
+  console.log(`\n🔐 КОД БЕЗОПАСНОСТИ для ${contact.identity_id}:`);
+  for (let row = 0; row < groups.length; row += 4) console.log(`     ${groups.slice(row, row + 4).join(" ")}`);
+  console.log(`\nСверьте его с собеседником голосом или при встрече: у обоих должны быть одинаковые 60 цифр.`);
+}
 
 export async function handleContactCommand(args: string[]): Promise<void> {
   const sub = args[0] || "list";
@@ -30,17 +45,13 @@ export async function handleContactCommand(args: string[]): Promise<void> {
     try {
       const profile = await openProfile({ profileDir, environment: process.env });
       try {
-        const summary = await profile.summary();
-        const correspondents =
-          (summary as { correspondents?: Array<string | { identity_id?: string }> }).correspondents || [];
-        if (correspondents.length === 0) {
+        const contacts = await profile.listContacts();
+        if (contacts.length === 0) {
           console.log(`  (список контактов пуст. Добавьте контакт: echolet contact add <файл_карточки.json>)\n`);
           return;
         }
-        for (const c of correspondents) {
-          console.log(`  👤 ID: ${typeof c === "string" ? c : c.identity_id || c} (Доверен)`);
-        }
-        console.log(`\nВсего доверенных операторов: ${correspondents.length}\n`);
+        for (const contact of contacts) console.log(`  👤 ID: ${contact.identity_id}`);
+        console.log(`\nВсего контактов: ${contacts.length}. Сверить код безопасности: echolet contact verify <ID>\n`);
       } finally {
         await profile.close();
       }
@@ -57,7 +68,7 @@ export async function handleContactCommand(args: string[]): Promise<void> {
       process.exit(1);
     }
 
-    let cardData: { identity_key?: { identity_id?: string } } | unknown;
+    let cardData: unknown;
     try {
       if (existsSync(cardArg)) {
         cardData = JSON.parse(readFileSync(cardArg, "utf8"));
@@ -72,16 +83,22 @@ export async function handleContactCommand(args: string[]): Promise<void> {
     try {
       const profile = await openProfile({ profileDir, environment: process.env });
       try {
-        const imported = await profile.importContact(cardData, { confirm: async () => true });
+        const own = await ownIdentifiers(profile);
+        const imported = await profile.importContact(cardData, {
+          confirm: async (contact) => {
+            printSafetyNumber(own, contact);
+            return confirm("\nДобавить этот контакт?", false);
+          },
+        });
         if (imported) {
           await profile.requestMailboxRewalk();
-          const cardObj = cardData as { identity_key?: { identity_id?: string } } | null;
-          console.log(`\n✅ Контакт успешно добавлен и верифицирован в станции "${profileName}".`);
-          console.log(`   Отпечаток ключа (Identity ID): ${cardObj?.identity_key?.identity_id || "OK"}\n`);
+          console.log(`\n✅ Контакт добавлен в станцию "${profileName}".`);
+          console.log(`   Если код ещё не сверен, сделайте это до важной переписки: echolet contact verify <ID>\n`);
         } else {
           console.log("\n❌ Добавление контакта отклонено.");
         }
       } finally {
+        closeReadline();
         await profile.close();
       }
     } catch (err: unknown) {
@@ -92,17 +109,23 @@ export async function handleContactCommand(args: string[]): Promise<void> {
   }
 
   if (sub === "verify") {
-    const contactId = args[1];
-    if (!contactId) {
-      console.error("Ошибка: укажите Identity ID контакта для сверки. Пример: echolet contact verify <ID>");
-      process.exit(1);
+    const query = args[1];
+    const profile = await openProfile({ profileDir, environment: process.env });
+    try {
+      const matches = (await profile.listContacts()).filter((contact) => !query || contact.identity_id.startsWith(query));
+      const contact = matches[0];
+      if (!contact || matches.length > 1) {
+        console.error(contact
+          ? "Ошибка: подходит несколько контактов. Укажите полный ID из: echolet contact list"
+          : "Ошибка: такого контакта нет. Список: echolet contact list");
+        process.exitCode = 1;
+        return;
+      }
+      printSafetyNumber(await ownIdentifiers(profile), contact);
+      console.log("Если цифры отличаются, не доверяйте этому контакту.\n");
+    } finally {
+      await profile.close();
     }
-    console.log(`\n🔐 СВЕРКА ОТПЕЧАТКОВ БЕЗОПАСНОСТИ (SAFETY NUMBERS):`);
-    console.log(`Станция: ${profileName}`);
-    console.log(`Собеседник: ${contactId}`);
-    console.log(`\nОтпечаток для голосовой сверки:`);
-    console.log(`  >>> [ ${contactId.slice(0, 8)} - ${contactId.slice(8, 16)} - ${contactId.slice(16, 24)} ] <<<`);
-    console.log(`\nУбедитесь по защищённому каналу связи (голосом), что цифры совпадают.\n`);
     return;
   }
 

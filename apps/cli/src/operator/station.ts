@@ -9,8 +9,9 @@ import {
   saveGlobalConfig,
   getProfileDir,
   getStoreKeyPath,
-  getClientDbPath,
   getCardPath,
+  getStationToken,
+  isValidStationName,
   listProfiles,
   ensureKeyPermissions,
 } from "../runtime/globalPaths.js";
@@ -45,9 +46,46 @@ function openBrowser(url: string): void {
     process.platform === "darwin"
       ? `open "${url}"`
       : process.platform === "win32"
-      ? `start "${url}"`
+      ? `start "" "${url}"`
       : `xdg-open "${url}"`;
   exec(cmd, () => {});
+}
+
+/**
+ * Waits for the station to answer, then opens the browser on a single-use link. The browser's argv
+ * is visible to other accounts, so the station token itself is never put into it.
+ */
+async function openStation(port: number, token: string): Promise<boolean> {
+  const origin = `http://127.0.0.1:${port}`;
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    try {
+      const response = await fetch(`${origin}/api/session/ticket`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Echolet-Token": token },
+        body: "{}",
+      });
+      const body = await response.json() as { ticket?: unknown };
+      if (!response.ok || typeof body.ticket !== "string") return false;
+      openBrowser(`${origin}/#ticket=${body.ticket}`);
+      return true;
+    } catch {
+      await new Promise((resume) => setTimeout(resume, 250));
+    }
+  }
+  return false;
+}
+
+async function openStationOrExplain(port: number, token: string): Promise<void> {
+  if (await openStation(port, token)) return;
+  console.error(`Не удалось открыть станцию на порту ${port}. Проверьте: echolet station status`);
+  process.exitCode = 1;
+}
+
+async function askStationName(): Promise<string | null> {
+  const callsign = await ask("Введите позывной станции (Callsign)", "Echo-Operator");
+  if (isValidStationName(callsign)) return callsign;
+  console.error("❌ Недопустимый позывной: 1–32 символа, буквы, цифры, пробел, \"-\" и \"_\", начиная с буквы или цифры.");
+  return null;
 }
 
 export async function handleStationCommand(args: string[]): Promise<void> {
@@ -56,35 +94,27 @@ export async function handleStationCommand(args: string[]): Promise<void> {
 
   if (sub === "setup" || (!sub.startsWith("-") && sub === "station")) {
     console.log(`\n=== 📻 МАСТЕР НАСТРОЙКИ СТАНЦИИ ECHOLET ===\n`);
-    const callsign = await ask("Введите позывной станции (Callsign)", "Echo-Operator");
+    const callsign = await askStationName();
+    if (callsign === null) {
+      closeReadline();
+      process.exitCode = 1;
+      return;
+    }
     const dir = getProfileDir(callsign);
 
     if (existsSync(dir)) {
-      if (existsSync(getClientDbPath(callsign))) {
-        const overwrite = await confirm(`Станция "${callsign}" уже существует. Перезаписать ключи? (ВНИМАНИЕ: данные будут удалены)`, false);
-        if (!overwrite) {
-          console.log("Настройка отменена.");
-          closeReadline();
-          return;
-        }
+      const overwrite = await confirm(`Станция "${callsign}" уже существует. Перезаписать ключи? (ВНИМАНИЕ: данные будут удалены)`, false);
+      if (!overwrite) {
+        console.log("Настройка отменена.");
+        closeReadline();
+        return;
       }
-      rmSync(dir, { recursive: true, force: true });
     }
 
-    let relayUrl = (await ask("URL ретранслятора/релея", "https://depr.tail5a88fb.ts.net:8443")).trim();
+    let relayUrl = (await ask("URL ретранслятора/релея (например, https://relay.example:8443)", getGlobalConfig().defaultRelayUrl)).trim();
     try {
-      const u = new URL(relayUrl);
-      relayUrl = u.origin;
+      relayUrl = new URL(relayUrl).origin;
     } catch {}
-    mkdirSync(dir, { recursive: true, mode: 0o700 });
-
-    const key = randomBytes(32);
-    const storeKeyBase64 = key.toString("base64url");
-    const keyPath = getStoreKeyPath(callsign);
-    writeFileSync(keyPath, storeKeyBase64, { mode: 0o600 });
-    ensureKeyPermissions(keyPath);
-
-    console.log(`\n⏳ Генерация криптографических связок Double Ratchet & PreKeys...`);
     const profileConfig = {
       profile_version: 1,
       profile_id: randomUUID(),
@@ -94,7 +124,25 @@ export async function handleStationCommand(args: string[]): Promise<void> {
       request_timeout_ms: 10000,
       poll_batch_size: 20,
     };
+    // Nothing is deleted until every answer is known to be usable.
+    try {
+      parseClientConfig(profileConfig);
+    } catch {
+      console.error("❌ Недопустимый URL релея: нужен адрес https:// (или http:// для этого компьютера).");
+      closeReadline();
+      process.exitCode = 1;
+      return;
+    }
+    rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
 
+    const key = randomBytes(32);
+    const storeKeyBase64 = key.toString("base64url");
+    const keyPath = getStoreKeyPath(callsign);
+    writeFileSync(keyPath, storeKeyBase64, { mode: 0o600 });
+    ensureKeyPermissions(keyPath);
+
+    console.log(`\n⏳ Генерация криптографических связок Double Ratchet & PreKeys...`);
     process.env.ECHOLET_STORE_KEY = storeKeyBase64;
     const profile = await openProfile({
       profileDir: dir,
@@ -124,11 +172,12 @@ export async function handleStationCommand(args: string[]): Promise<void> {
       console.log(`✅ Связки успешно опубликованы на ретрансляторе!`);
     } catch (err: unknown) {
       console.warn(`⚠️ Не удалось опубликовать ключи на релее прямо сейчас: ${err instanceof Error ? err.message : String(err)}`);
-      console.warn(`(Станция опубликует их автоматически при первом подключении к сети)`);
+      console.warn(`(Веб-станция повторит публикацию автоматически после запуска)`);
     }
 
     const globalCfg = getGlobalConfig();
     globalCfg.activeProfile = callsign;
+    globalCfg.defaultRelayUrl = relayUrl;
     saveGlobalConfig(globalCfg);
 
     console.log(`\n🎉 Станция "${callsign}" успешно создана и выбрана активной!`);
@@ -190,35 +239,37 @@ export async function handleStationCommand(args: string[]): Promise<void> {
       profileConfig.store_key_env,
     ];
 
+    const token = getStationToken();
+    const link = `http://127.0.0.1:${port}/#token=${token}`;
     const env = {
       ...process.env,
       [profileConfig.store_key_env]: storeKey,
       ECHOLET_CLI_PATH: process.argv[1] || resolve(HERE, "../dist/cli.js"),
+      ECHOLET_STATION_TOKEN: token,
     };
 
     if (isDaemon) {
       const status = getDaemonStatus("station");
       if (status.running) {
-        console.log(`⚠️ Станция уже запущена (PID: ${status.pid}). Порт: http://127.0.0.1:${port}`);
-        if (shouldOpen) openBrowser(`http://127.0.0.1:${port}`);
+        console.log(`⚠️ Станция уже запущена (PID: ${status.pid}). Открыть: echolet station open`);
+        if (shouldOpen) await openStationOrExplain(port, token);
         return;
       }
       const daemon = startDaemon("station", process.execPath, serverArgs, env);
       console.log(`\n🚀 Станция "${targetProfile}" запущена в фоновом режиме (PID: ${daemon.pid})`);
-      console.log(`   Адрес интерфейса: http://127.0.0.1:${port}`);
+      console.log(`   Ссылка для входа (не передавайте её другим): ${link}`);
       console.log(`   Файл журнала:     ${daemon.logPath}\n`);
-      if (shouldOpen) openBrowser(`http://127.0.0.1:${port}`);
+      if (shouldOpen) await openStationOrExplain(port, token);
       return;
     }
 
-    console.log(`\n🚀 Запуск станции "${targetProfile}" на http://127.0.0.1:${port}... (Ctrl+C для остановки)\n`);
-    if (shouldOpen) {
-      setTimeout(() => openBrowser(`http://127.0.0.1:${port}`), 800);
-    }
+    console.log(`\n🚀 Запуск станции "${targetProfile}"... (Ctrl+C для остановки)`);
+    console.log(`   Ссылка для входа (не передавайте её другим): ${link}\n`);
     const child = spawn(process.execPath, serverArgs, { env, stdio: "inherit" });
     child.on("exit", (code: number | null) => {
       process.exit(code ?? 0);
     });
+    if (shouldOpen) await openStationOrExplain(port, token);
     return;
   }
 
@@ -254,8 +305,7 @@ export async function handleStationCommand(args: string[]): Promise<void> {
     if (portArg) {
       port = parseInt(portArg, 10) || 3001;
     }
-    openBrowser(`http://127.0.0.1:${port}`);
-    console.log(`Открываем интерфейс станции: http://127.0.0.1:${port}`);
+    await openStationOrExplain(port, getStationToken());
     return;
   }
 

@@ -11,7 +11,7 @@ source .env.demo
 export ECHOLET_STORE_KEY="$BOB_KEY"
 
 echo "📡 Запуск Echolet Web для Боба (Bob)..."
-echo "🌐 URL в браузере: http://localhost:3002"
+echo "🌐 Ссылка для входа появится ниже (Local URL)"
 
 node ./apps/web/dist/server.js \
   --port 3002 \
