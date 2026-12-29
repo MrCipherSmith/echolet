@@ -2,7 +2,7 @@ export function printBanner(): void {
   console.log(`
   ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
   ┃   📻  E C H O L E T  —  S E C U R E   R A D I O         ┃
-  ┃   Zero-Knowledge End-to-End Encrypted Mesh Messenger   ┃
+  ┃   Self-Hosted End-to-End Encrypted Messenger           ┃
   ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 `);
 }
@@ -37,7 +37,7 @@ export function printHelp(): void {
   🤝 КОНТАКТЫ И СВЯЗЬ:
     echolet contact list               Список доверенных радиостанций
     echolet contact add <card.json>    Добавить абонента по его радио-карточке
-    echolet contact verify <callsign>  Сверка Safety Numbers для защиты от MITM
+    echolet contact verify <ID>        Код безопасности для сверки с собеседником
 
   🎛️ ТЕРМИНАЛЬНАЯ РАДИОСТАНЦИЯ:
     echolet radio                      Запустить TUI-мессенджер прямо в терминале (без браузера)

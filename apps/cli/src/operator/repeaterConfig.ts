@@ -68,13 +68,21 @@ export function resolveStartConfig(cfg: Record<string, string>): RepeaterStartCo
 
 // The argv for `docker run`, one value per element: nothing here is ever parsed
 // by a shell, so no character in a value can end an argument or start a command.
-export function buildDockerRunArgs(config: RepeaterStartConfig, dataDir: string): string[] {
+//
+// The data directory is private to the operator (0700), so on Linux the container has to run
+// as the operator to use it. Docker Desktop maps ownership itself, and root keeps the image's
+// unprivileged user.
+export function containerUser(platform = process.platform, uid = process.getuid?.(), gid = process.getgid?.()): string {
+  return platform === "linux" && uid ? `${uid}:${gid ?? uid}` : "10001:10001";
+}
+
+export function buildDockerRunArgs(config: RepeaterStartConfig, dataDir: string, user = containerUser()): string[] {
   return [
     "run",
     "-d",
     "--name", REPEATER_CONTAINER_NAME,
     "--restart", "unless-stopped",
-    "--user", "10001:10001",
+    "--user", user,
     "-p", `127.0.0.1:${config.port}:8443`,
     "-e", "ECHOLET_HTTP_ADDR=0.0.0.0:8443",
     "-e", "ECHOLET_DATA_DIR=/var/lib/echolet",

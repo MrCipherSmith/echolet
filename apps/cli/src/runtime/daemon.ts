@@ -255,26 +255,3 @@ export function getDaemonStatus(name: string): {
     return { running: false, logPath, meta: null };
   }
 }
-
-/**
- * Backward compatibility wrapper for existing CLI operators (e.g. repeater).
- */
-export function startDaemonProcess(options: {
-  name: string;
-  execPath: string;
-  args: string[];
-  env?: NodeJS.ProcessEnv;
-  cwd?: string;
-  port?: number;
-  profile?: string;
-}): DaemonMeta {
-  const result = startDaemon(options.name, options.execPath, options.args, options.env);
-  return {
-    pid: result.pid,
-    name: options.name,
-    command: `${options.execPath} ${options.args.join(" ")}`,
-    port: options.port,
-    profile: options.profile,
-    startedAt: new Date().toISOString(),
-  };
-}

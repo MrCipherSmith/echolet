@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildDockerRunArgs,
+  containerUser,
   formatEnvFile,
   parseEnvFile,
   RepeaterConfigError,
@@ -78,5 +79,13 @@ describe("repeater docker run argv", () => {
   it("keeps a data directory with spaces in a single argument", () => {
     const args = buildDockerRunArgs({ callsign: "R", port: 8081 }, "/Users/Jane Doe/.echolet/repeater/data");
     expect(args).toContain("/Users/Jane Doe/.echolet/repeater/data:/var/lib/echolet");
+  });
+});
+
+describe("container user", () => {
+  it("runs as the operator on Linux and as the image user elsewhere", () => {
+    expect(containerUser("linux", 1000, 1000)).toBe("1000:1000");
+    expect(containerUser("linux", 0, 0)).toBe("10001:10001");
+    expect(containerUser("darwin", 501, 20)).toBe("10001:10001");
   });
 });

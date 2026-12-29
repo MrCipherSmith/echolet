@@ -1,8 +1,9 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { execFileSync, spawn } from "node:child_process";
 import { ensureGlobalDirs } from "../runtime/globalPaths";
-import { startDaemonProcess, stopDaemon, getDaemonStatus, getLogPath } from "../runtime/daemon";
+import { startDaemon, stopDaemon, getDaemonStatus, getLogPath } from "../runtime/daemon";
 import { ask, askChoice } from "./prompts";
 import {
   buildDockerRunArgs,
@@ -17,6 +18,26 @@ import {
   validateEnvValue,
   validatePort,
 } from "./repeaterConfig";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+
+// The relay is a Go program that the npm package does not carry, so building it needs a checkout.
+// The bundle runs from apps/cli/dist and the sources from apps/cli/src/operator.
+export function findRelaySource(from: string = HERE): string | null {
+  for (const up of ["../../relay", "../../../relay"]) {
+    const candidate = resolve(from, up);
+    if (existsSync(join(candidate, "go.mod")) && existsSync(join(candidate, "Dockerfile"))) return candidate;
+  }
+  return null;
+}
+
+function explainMissingSource(): void {
+  console.error("❌ Исходного кода релея здесь нет: npm-пакет его не содержит.");
+  console.error("Соберите образ один раз из репозитория, затем повторите команду:");
+  console.error("  git clone https://github.com/MrCipherSmith/echolet");
+  console.error(`  docker build -t ${REPEATER_IMAGE} echolet/apps/relay`);
+  process.exitCode = 1;
+}
 
 // Every docker call goes through execFileSync with an argv array, never a shell.
 function docker(args: string[], options: Parameters<typeof execFileSync>[2] = {}) {
@@ -120,12 +141,13 @@ export async function handleRepeaterCommand(args: string[]): Promise<void> {
       } catch {}
 
       if (!imageExists) {
+        const source = findRelaySource();
+        if (!source) {
+          explainMissingSource();
+          return;
+        }
         console.log(`🔨 Образ ${REPEATER_IMAGE} не найден. Запускаю сборку...`);
-        const root = join(__dirname, "../../..");
-        docker(["build", "-t", REPEATER_IMAGE, "-f", "apps/relay/Dockerfile", "apps/relay"], {
-          cwd: root,
-          stdio: "inherit",
-        });
+        docker(["build", "-t", REPEATER_IMAGE, source], { stdio: "inherit" });
       }
 
       try { docker(["rm", "-f", REPEATER_CONTAINER_NAME], { stdio: "ignore" }); } catch {}
@@ -141,38 +163,57 @@ export async function handleRepeaterCommand(args: string[]): Promise<void> {
     }
 
     // Native Go mode
-    console.log(`🚀 Запуск нативного Go-репитера на порту ${port}...`);
     const status = getDaemonStatus("repeater");
     if (status.running) {
-      console.log(`⚠️ Репитер уже запущен (PID: ${status.meta?.pid})`);
+      console.log(`⚠️ Репитер уже запущен (PID: ${status.pid})`);
+      return;
+    }
+    const source = findRelaySource();
+    if (!source) {
+      explainMissingSource();
       return;
     }
 
+    // Built first and then run directly: a build error is reported here instead of in the log of a
+    // process already announced as started, and `stop` signals the relay itself, not `go run`.
+    const binary = join(repeater, process.platform === "win32" ? "relay.exe" : "relay");
+    console.log(`🔨 Сборка релея...`);
+    try {
+      execFileSync("go", ["-C", source, "build", "-o", binary, "./cmd/relay"], { stdio: "inherit" });
+    } catch {
+      console.error("❌ Не удалось собрать релей. Нужен установленный Go.");
+      process.exitCode = 1;
+      return;
+    }
+
+    const tls = Boolean(cfg.ECHOLET_TLS_CERT_FILE || cfg.ECHOLET_TLS_KEY_FILE);
     const env: NodeJS.ProcessEnv = {
       ...process.env,
-      ECHOLET_HTTP_ADDR: `:${port}`,
+      // Clients refuse plain HTTP from another machine, so without TLS only loopback is useful.
+      ECHOLET_HTTP_ADDR: `${tls ? "" : "127.0.0.1"}:${port}`,
       ECHOLET_DATA_DIR: join(repeater, "data"),
       ECHOLET_NODE_CALLSIGN: callsign,
+      ECHOLET_TLS_CERT_FILE: cfg.ECHOLET_TLS_CERT_FILE ?? "",
+      ECHOLET_TLS_KEY_FILE: cfg.ECHOLET_TLS_KEY_FILE ?? "",
     };
 
     if (isDaemon) {
-      const meta = startDaemonProcess({
-        name: "repeater",
-        execPath: "go",
-        args: ["run", "./apps/relay/cmd/relay"],
-        env,
-        port,
-      });
-      console.log(`✅ Фоновый репитер запущен (PID: ${meta.pid}) на порту ${port}.`);
+      const { pid, logPath } = startDaemon("repeater", binary, [], env);
+      // The relay exits at once on a bad certificate or a busy port.
+      await new Promise((done) => setTimeout(done, 1_500));
+      if (!getDaemonStatus("repeater").running) {
+        console.error(`❌ Репитер завершился сразу после запуска. Журнал: ${logPath}`);
+        process.exitCode = 1;
+        return;
+      }
+      console.log(`✅ Фоновый репитер запущен (PID: ${pid}) на порту ${port}.`);
       console.log(`Логи: echolet repeater logs`);
     } else {
-      const child = spawn("go", ["run", "./apps/relay/cmd/relay"], {
-        stdio: "inherit",
-        env,
-      });
-      child.on("exit", (code) => {
-        console.log(`Репитер остановлен с кодом: ${code}`);
-      });
+      console.log(`🚀 Запуск репитера на порту ${port}...`);
+      const child = spawn(binary, [], { stdio: "inherit", env });
+      const code = await new Promise<number>((done) => child.on("exit", (exit) => done(exit ?? 0)));
+      console.log(`Репитер остановлен с кодом: ${code}`);
+      process.exitCode = code;
     }
     return;
   }
@@ -201,20 +242,24 @@ export async function handleRepeaterCommand(args: string[]): Promise<void> {
     } catch {}
 
     const daemonStatus = getDaemonStatus("repeater");
-    if (daemonStatus.running && daemonStatus.meta) {
-      console.log(`  🚀 Нативный процесс: РАБОТАЕТ (PID: ${daemonStatus.meta.pid}, Порт: ${daemonStatus.meta.port})`);
+    if (daemonStatus.running) {
+      console.log(`  🚀 Нативный процесс: РАБОТАЕТ (PID: ${daemonStatus.pid})`);
     } else if (!runningDocker) {
       console.log(`  ⚪ Репитер не запущен.`);
     }
 
-    try {
-      const http = await import("node:http");
-      http.get("http://127.0.0.1:8081/health", (res) => {
-        res.on("data", (chunk) => {
-          console.log(`  🩺 Ответ /health: ${chunk.toString().trim()}`);
-        });
-      }).on("error", () => {});
-    } catch {}
+    const cfg = existsSync(envFile) ? parseEnvFile(readFileSync(envFile, "utf8")) : {};
+    if (!runningDocker && cfg.ECHOLET_TLS_CERT_FILE) {
+      console.log(`  🔐 TLS включён: проверьте https://<имя хоста>:${cfg.ECHOLET_PORT}/health`);
+    } else if (runningDocker || daemonStatus.running) {
+      const health = `http://127.0.0.1:${cfg.ECHOLET_PORT || DEFAULT_REPEATER_PORT}/health`;
+      try {
+        const response = await fetch(health, { signal: AbortSignal.timeout(3_000) });
+        console.log(`  🩺 Ответ /health: ${(await response.text()).trim()}`);
+      } catch {
+        console.log(`  🩺 Нет ответа от ${health}`);
+      }
+    }
     console.log("");
     return;
   }

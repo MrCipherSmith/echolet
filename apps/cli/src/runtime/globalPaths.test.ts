@@ -8,6 +8,8 @@ import {
   ensureGlobalDirs,
   getProfilesDir,
   getProfileDir,
+  getStationToken,
+  isValidStationName,
   getStoreKeyPath,
   getClientDbPath,
   getCardPath,
@@ -159,7 +161,7 @@ describe("globalPaths", () => {
   it("getGlobalConfig and saveGlobalConfig work with defaults", () => {
     const config = getGlobalConfig();
     expect(config.defaultPort).toBe(3001);
-    expect(config.defaultRelayUrl).toContain("depr.tail5a88fb.ts.net");
+    expect(config.defaultRelayUrl).toBe("");
 
     config.defaultPort = 4000;
     saveGlobalConfig(config);
@@ -181,5 +183,24 @@ describe("globalPaths", () => {
     if (process.platform !== "win32") {
       expect(fs.statSync(keyPath).mode & 0o777).toBe(0o600);
     }
+  });
+
+  it("never resolves a station name to anything but its own directory", () => {
+    for (const name of ["", ".", "..", "../..", "a/b", "../profiles", "a/"]) {
+      expect(() => getProfileDir(name)).toThrow();
+    }
+    expect(getProfileDir("Радист 1")).toBe(path.join(tempDir, "profiles", "Радист 1"));
+  });
+
+  it("accepts readable names for new stations and refuses path syntax", () => {
+    for (const name of ["Echo-Operator", "R2_D2", "Радист 1"]) expect(isValidStationName(name)).toBe(true);
+    for (const name of ["", ".", "..", "a/b", "a\\b", " a", "-rf", "a\nb", "x".repeat(33)]) expect(isValidStationName(name)).toBe(false);
+  });
+
+  it("creates one private station token and keeps it", () => {
+    const token = getStationToken();
+    expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(getStationToken()).toBe(token);
+    expect(fs.statSync(path.join(tempDir, "run", "station.token")).mode & 0o777).toBe(0o600);
   });
 });

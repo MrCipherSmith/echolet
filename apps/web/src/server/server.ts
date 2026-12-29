@@ -1,11 +1,13 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
 import { resolve, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CliBridge, DEFAULT_CLI_PATH } from "./cliBridge";
 import { exportContactCard, importContactCardJson, validateContactCardJson } from "./contactCards";
 import { checkApiRequest, checkHost, STATION_BIND_HOST } from "./requestGuard";
+import { PrekeyMaintenance } from "./prekeyMaintenance";
+import { resolveStaticFile } from "./staticFiles";
+import { StationAuth } from "./stationAuth";
 import { createStatusPayload, validationFailureHttpStatus } from "./stationApi";
 import { StationStatus } from "./stationStatus";
 
@@ -26,7 +28,7 @@ function parseArgv(): ServerConfig {
   let port = 3000;
   let profileDir = resolve(process.cwd(), ".tmp/demo-data/alice");
   let label = "Operator";
-  let relayUrl = "https://depr.tail5a88fb.ts.net:8443";
+  let relayUrl = "";
   let storeKeyEnv = "ECHOLET_STORE_KEY";
   let cliPath = DEFAULT_CLI_PATH;
 
@@ -54,10 +56,16 @@ function parseArgv(): ServerConfig {
     }
   }
 
+  if (!relayUrl) {
+    console.error("Missing --relay-url: the station has no default relay");
+    process.exit(2);
+  }
+
   return { port, profileDir, label, relayUrl, storeKeyEnv, cliPath };
 }
 
 const config = parseArgv();
+const { auth, generated: tokenGenerated } = StationAuth.fromEnvironment(process.env);
 const bridge = new CliBridge({
   cliPath: config.cliPath,
   profileDir: config.profileDir,
@@ -143,6 +151,20 @@ async function pollLoop() {
   }
 }
 
+const prekeys = new PrekeyMaintenance({
+  publish: () => bridge.publish(),
+  report: (outcome) => {
+    if (!outcome.ok) {
+      logTelemetry("error", `Publish failed: ${outcome.code}`);
+      return;
+    }
+    const pool = outcome.data?.pool;
+    const claimable = numericField(pool, "claimable");
+    const target = numericField(pool, "target");
+    logTelemetry("success", `PreKey pool published: ${claimable ?? "?"} of ${target ?? "?"} claimable`);
+  },
+});
+
 // Start intervals
 setInterval(pollLoop, 2500);
 setInterval(async () => {
@@ -177,6 +199,7 @@ setInterval(async () => {
     logTelemetry("crypto", `Identity verified: ${identityId.substring(0, 16)}...`);
     logTelemetry("info", `Pinned contacts count: ${numericField(profile, "contact_count") ?? 0}`);
   }
+  await prekeys.run();
 })();
 
 // MIME helper
@@ -262,9 +285,29 @@ const server = http.createServer(async (req, res) => {
       writeJson(res, apiRejection.status, { ok: false, code: apiRejection.code, error: apiRejection.error });
       return;
     }
+    // The one unauthenticated route: it trades a single-use ticket for the token.
+    if (pathname === "/api/session" && req.method === "POST") {
+      try {
+        const token = auth.redeemTicket((await readBody(req)).ticket);
+        if (token) writeJson(res, 200, { ok: true, token });
+        else writeJson(res, 401, { ok: false, code: "TICKET_INVALID", error: "Station link is expired or already used" });
+      } catch (error: unknown) {
+        writeRequestError(res, error);
+      }
+      return;
+    }
+    if (!auth.authorize(req.headers, url)) {
+      writeJson(res, 401, { ok: false, code: "STATION_TOKEN_REQUIRED", error: "Open the station with: echolet station open" });
+      return;
+    }
   }
 
   // --- API Routes ---
+  if (pathname === "/api/session/ticket" && req.method === "POST") {
+    writeJson(res, 200, { ok: true, ticket: auth.issueTicket() });
+    return;
+  }
+
   if (pathname === "/api/events") {
     res.writeHead(200, {
       "Content-Type": "text/event-stream",
@@ -316,7 +359,7 @@ const server = http.createServer(async (req, res) => {
       logTelemetry("crypto", `Encrypting message via Double Ratchet for recipient ${to.substring(0, 12)}...`);
       const outcome = await bridge.send(to, text);
       if (outcome.ok) {
-        logTelemetry("success", `[Outbound] Envelope delivered to relay (status: ${outcome.data?.status})`);
+        logTelemetry("success", `[Outbound] Envelope accepted by relay`);
         broadcastSSE("outbound_sent", outcome.data);
       } else {
         logTelemetry("error", `Send failure: ${outcome.code}`);
@@ -332,12 +375,7 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === "/api/publish" && req.method === "POST") {
     logTelemetry("crypto", `Minting and publishing Signal PreKey Bundles...`);
-    const outcome = await bridge.publish();
-    if (outcome.ok) {
-      logTelemetry("success", `PreKey pool updated: target 20, claimable 20`);
-    } else {
-      logTelemetry("error", `Publish failed: ${outcome.code}`);
-    }
+    const outcome = await prekeys.run();
     res.writeHead(outcome.ok ? 200 : 500, { "Content-Type": "application/json" });
     res.end(JSON.stringify(outcome));
     return;
@@ -408,38 +446,24 @@ const server = http.createServer(async (req, res) => {
   }
 
   // --- Static Files Serving ---
-  const filePath = pathname === "/" ? "index.html" : pathname.replace(/^\//, "");
-  let target = resolve(CLIENT_DIST, filePath);
-
-  if (!existsSync(target)) {
-    // SPA fallback: return index.html for navigation routes
-    target = resolve(CLIENT_DIST, "index.html");
+  const target = resolveStaticFile(CLIENT_DIST, pathname);
+  try {
+    const content = await readFile(target);
+    res.writeHead(200, { "Content-Type": MIME_TYPES[extname(target).toLowerCase()] || "application/octet-stream" });
+    res.end(content);
+  } catch {
+    res.writeHead(500);
+    res.end("Error loading file");
   }
-
-  if (existsSync(target)) {
-    const ext = extname(target).toLowerCase();
-    const contentType = MIME_TYPES[ext] || "application/octet-stream";
-    try {
-      const content = await readFile(target);
-      res.writeHead(200, { "Content-Type": contentType });
-      res.end(content);
-      return;
-    } catch {
-      res.writeHead(500);
-      res.end("Error loading file");
-      return;
-    }
-  }
-
-  res.writeHead(404);
-  res.end("Not Found");
 });
 
 server.listen(config.port, STATION_BIND_HOST, () => {
   console.log(`\n=====================================================`);
   console.log(`  ECHOLET WEB CLIENT — ${config.label}`);
   console.log(`=====================================================`);
-  console.log(`  Local URL:   http://localhost:${config.port}`);
+  // A launcher that supplied the token shows its own link; the token is not repeated into its log.
+  const fragment = tokenGenerated ? `/#token=${auth.token}` : "";
+  console.log(`  Local URL:   http://127.0.0.1:${config.port}${fragment}`);
   console.log(`  Profile:     ${config.profileDir}`);
   console.log(`  Relay URL:   ${config.relayUrl}`);
   console.log(`=====================================================\n`);

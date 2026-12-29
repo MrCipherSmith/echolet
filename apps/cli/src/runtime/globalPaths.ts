@@ -9,7 +9,8 @@ export interface GlobalConfig {
   defaultPort: number;
 }
 
-export const DEFAULT_RELAY_URL = "https://depr.tail5a88fb.ts.net:8443";
+// There is no public relay: the operator names one, and setup remembers it as the next default.
+export const DEFAULT_RELAY_URL = "";
 export const DEFAULT_PORT = 3001;
 
 /**
@@ -30,7 +31,35 @@ export function getProfilesDir(): string {
  * Returns path to ~/.echolet/profiles/<callsign>
  */
 export function getProfileDir(callsign: string): string {
-  return path.join(getProfilesDir(), callsign);
+  const profilesDir = getProfilesDir();
+  const dir = path.join(profilesDir, callsign);
+  // Callers write into and recursively delete this directory, so a name that is not exactly
+  // one path segment ("", ".", "..", "a/b") must never resolve to something else.
+  if (path.dirname(dir) !== path.normalize(profilesDir) || path.basename(dir) !== callsign) {
+    throw new Error(`Недопустимое имя станции: ${JSON.stringify(callsign)}`);
+  }
+  return dir;
+}
+
+const STATION_NAME = /^[\p{L}\p{N}][\p{L}\p{N} _-]{0,31}$/u;
+
+/** The rule for naming a NEW station; stations created before it keep working. */
+export function isValidStationName(name: string): boolean {
+  return STATION_NAME.test(name);
+}
+
+/** The secret the station's web page needs; created once and readable only by the operator. */
+export function getStationToken(): string {
+  ensureEcholetDirs();
+  const tokenPath = path.join(getRunDir(), "station.token");
+  if (fs.existsSync(tokenPath)) {
+    const existing = fs.readFileSync(tokenPath, "utf8").trim();
+    if (/^[A-Za-z0-9_-]{43}$/.test(existing)) return existing;
+  }
+  const token = randomBytes(32).toString("base64url");
+  fs.writeFileSync(tokenPath, token, { mode: 0o600 });
+  ensureKeyPermissions(tokenPath);
+  return token;
 }
 
 /**

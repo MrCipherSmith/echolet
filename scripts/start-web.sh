@@ -26,6 +26,10 @@ fi
 
 source .env.demo
 
+# Без токена веб-станция не отвечает на запросы к API.
+ECHOLET_STATION_TOKEN=$(node -e 'process.stdout.write(require("crypto").randomBytes(32).toString("base64url"))')
+export ECHOLET_STATION_TOKEN
+
 # Очистка при завершении (Ctrl+C)
 cleanup() {
   echo ""
@@ -60,15 +64,15 @@ sleep 1
 echo ""
 echo "=========================================================="
 echo "✅ Echolet Web успешно запущен!"
-echo "   📻 Alice (станция 1): http://localhost:3001"
-echo "   📻 Bob   (станция 2): http://localhost:3002"
+echo "   📻 Alice (станция 1): http://127.0.0.1:3001/#token=$ECHOLET_STATION_TOKEN"
+echo "   📻 Bob   (станция 2): http://127.0.0.1:3002/#token=$ECHOLET_STATION_TOKEN"
 echo "=========================================================="
 echo "Открываю браузер..."
 
 if command -v open >/dev/null 2>&1; then
-  open "http://localhost:3001"
+  open "http://127.0.0.1:3001/#token=$ECHOLET_STATION_TOKEN"
 elif command -v xdg-open >/dev/null 2>&1; then
-  xdg-open "http://localhost:3001"
+  xdg-open "http://127.0.0.1:3001/#token=$ECHOLET_STATION_TOKEN"
 fi
 
 echo "Нажмите Ctrl+C для остановки серверов."
