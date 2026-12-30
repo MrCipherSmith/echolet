@@ -13,13 +13,16 @@
 # months from now resolves to the same bytes; a floating `golang:1.26-alpine`
 # would not, and a runbook whose first step is unreproducible is not a runbook.
 #
-# Runtime base is Alpine rather than distroless-static for one deliberate
-# reason: the container HEALTHCHECK needs an HTTPS client, and distroless has no
-# binaries at all. The cost is ~8 MB and a shell; the benefit is that
-# `docker ps` reports whether the relay is actually answering, which is the
-# first question an operator asks. Swap the final stage for
-# `gcr.io/distroless/static-debian12:nonroot` and drop the HEALTHCHECK if you
-# would rather have the smaller surface.
+# Runtime base is Alpine rather than distroless-static. It used to be Alpine for
+# a reason that no longer holds — the HEALTHCHECK needed an HTTPS client and
+# distroless carries no binaries at all — and that reason is exactly what caused
+# the PID leak recorded in docs/issues/ISSUE-echolet-relay-pid-leak.md, because
+# BusyBox's HTTPS client forks. The probe is now the relay binary itself, so the
+# image no longer needs wget, a shell, or anything else in userland, and
+# `gcr.io/distroless/static-debian12:nonroot` would now work WITH the healthcheck
+# rather than instead of it. That swap is a separate, deliberate change with its
+# own digest pin and its own verification; it is recorded here as available, not
+# taken in passing.
 
 # Both base images are named by tag AND digest, and both are overridable with a
 # --build-arg. The digest is the pin; the registry prefix is not. Docker Hub
@@ -92,16 +95,30 @@ WORKDIR /var/lib/echolet
 EXPOSE 8443
 VOLUME ["/var/lib/echolet"]
 
-# Liveness, not certificate validation: --no-check-certificate is correct here
-# because the certificate is issued for the host's MagicDNS name and this probe
-# dials the loopback address from inside the container. That the TLS handshake
-# completes and /health answers 200 is what this checks. The certificate chain
-# is verified from another tailnet machine instead — see the deployment runbook,
-# §"Verify from a second machine", which is the check that actually matters.
+# THE PROBE MUST NOT FORK. This line was `wget --no-check-certificate https://…
+# || wget http://… || exit 1`, and that cost `host-a` its entire PID budget in
+# three days: BusyBox speaks TLS by exec'ing a separate `ssl_client`, the relay
+# is PID 1 here, docker-init is not attached, and a Go runtime does not reap
+# another process's orphan. One unreapable zombie every thirty seconds, 9243 of
+# them by the time anyone looked, and then a container that could no longer fork
+# the probe at all — while /health answered 200 throughout. The full diagnosis
+# is docs/issues/ISSUE-echolet-relay-pid-leak.md.
+#
+# `relay -healthcheck` is the same binary asking its own listener. It forks
+# nothing, so there is no orphan to reap. Exec form, not shell form, so not even
+# a `/bin/sh -c` is spawned to run it. The probe derives scheme and port from the
+# service's own environment (internal/healthcheck), which also removes the
+# `|| wget http://…` fallback: it was dead on every deployed relay, since the
+# relay serves one scheme and refuses to start with the certificate pair half
+# configured.
+#
+# Liveness, not certificate validation — the probe skips verification for the
+# reason the old --no-check-certificate did: the certificate is issued for the
+# host's MagicDNS name and this probe dials loopback from inside the container.
+# The chain is verified from another tailnet machine instead — see the deployment
+# runbook, §"Verify from a second machine", which is the check that matters.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-  CMD wget -q --no-check-certificate -O /dev/null "https://127.0.0.1:8443/health" \
-   || wget -q -O /dev/null "http://127.0.0.1:8443/health" \
-   || exit 1
+  CMD ["/usr/local/bin/relay", "-healthcheck"]
 
 ENTRYPOINT ["/usr/local/bin/relay"]
 

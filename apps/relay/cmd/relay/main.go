@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"errors"
+	"flag"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -12,6 +14,7 @@ import (
 
 	"echolet/apps/relay/internal/api/router"
 	"echolet/apps/relay/internal/config"
+	"echolet/apps/relay/internal/healthcheck"
 	"echolet/apps/relay/internal/logging"
 	"echolet/apps/relay/internal/server"
 	"echolet/apps/relay/internal/storage"
@@ -32,16 +35,34 @@ import (
 const drainTimeout = 5 * time.Second
 
 func main() {
-	os.Exit(run())
+	os.Exit(run(os.Args[1:]))
 }
 
 // run is main's body with a return value instead of os.Exit, so the shutdown
 // ordering below is expressed once and every path reports its own status.
-func run() int {
+func run(args []string) int {
+	probeOnly, err := parseArgs(args)
+	if err != nil {
+		// flag has already written what was wrong to stderr. 2 is the usage
+		// status, kept distinct from 1 so a supervisor can tell a malformed
+		// invocation from a relay that started and then failed.
+		return 2
+	}
+
 	cfg, err := config.Load()
 	if err != nil {
 		slog.Error("Failed to load config", "error", err)
 		return 1
+	}
+
+	// -healthcheck is the container HEALTHCHECK, not a second mode of the relay.
+	// It reads the same configuration the server would have served with, asks the
+	// listener that configuration describes, and exits - no storage is opened, no
+	// signal handler is installed and nothing is logged through the relay's own
+	// logger, because a probe that ran every thirty seconds through the service's
+	// log would drown the log it is meant to make readable.
+	if probeOnly {
+		return probeHealth(cfg)
 	}
 
 	logger := logging.NewLogger(cfg.LogLevel)
@@ -162,6 +183,52 @@ func run() int {
 	}
 
 	return stopBackgroundWorkAndCloseStorage(r, st, 0)
+}
+
+// parseArgs reads the one argument the relay accepts.
+//
+// Everything else about this process is configured by environment variables and
+// stays that way: the deployment passes an env file, and a flag that could
+// disagree with it would be a second source of truth. -healthcheck is not
+// configuration - it selects which of the two things this binary does, and it has
+// to be an argument precisely because the container HEALTHCHECK runs the binary
+// with the service's own environment already in place.
+//
+// Anything else is refused rather than ignored. An unrecognised argument means
+// the caller believed it was asking for something; starting a full relay anyway
+// would be the surprise.
+func parseArgs(args []string) (probeOnly bool, err error) {
+	fs := flag.NewFlagSet("relay", flag.ContinueOnError)
+	probe := fs.Bool("healthcheck", false,
+		"probe this relay's own /health endpoint and exit: 0 when it answered 200, 1 otherwise. "+
+			"This is the container HEALTHCHECK; it forks no child process.")
+
+	if err := fs.Parse(args); err != nil {
+		return false, err
+	}
+	if fs.NArg() > 0 {
+		fmt.Fprintf(os.Stderr, "relay: unexpected argument %q\n", fs.Arg(0))
+		fs.Usage()
+		return false, errors.New("unexpected argument")
+	}
+	return *probe, nil
+}
+
+// probeHealth runs one health probe and turns it into the process exit status
+// Docker reads.
+//
+// The failure goes to stderr, not to a logger: Docker keeps the last few probe
+// outputs in State.Health.Log, and that record is all an operator has when they
+// come to a container that has been unhealthy for a day.
+func probeHealth(cfg config.Config) int {
+	ctx, cancel := context.WithTimeout(context.Background(), healthcheck.Timeout)
+	defer cancel()
+
+	if err := healthcheck.Probe(ctx, cfg); err != nil {
+		fmt.Fprintln(os.Stderr, "relay: healthcheck failed:", err)
+		return 1
+	}
+	return 0
 }
 
 // stopBackgroundWorkAndCloseStorage ends everything the router runs on its own

@@ -242,8 +242,21 @@ git status --porcelain -- apps/relay        # empty => the build context is clea
 git diff --stat HEAD -- apps packages       # empty => nothing the image copies changed
 ```
 
-The two relays running today are tagged `echolet-relay:20260907-c302485-dirty`
-and both checks above were empty at `c302485`.
+Both relays now run `echolet-relay:20260920-dcd239d-dirty`, redeployed on
+2026-09-20 to close the PID leak in
+[`ISSUE-echolet-relay-pid-leak.md`](../../issues/ISSUE-echolet-relay-pid-leak.md);
+both checks above were empty at `dcd239d`, so the `-dirty` is the documentation
+caveat again and not an unreproducible build. Before that they ran
+`echolet-relay:20260907-c302485-dirty`, and `host-a` had drifted to
+`20260907-a2f07bb`.
+
+Both hosts were leaking when this was written, not only the one the issue names:
+`host-a` held 235 unreapable `ssl_client` zombies against a task budget of 9255,
+and `host-b` 8798 against a budget of 33085 — the same two-per-minute rate, and
+the only difference was how much headroom each had left. After the redeploy both
+sit at zero zombies and about ten tasks. **If you deploy a relay to a third host,
+it inherits the fix with the image; if you leave one on an image older than
+`20260920`, it is still leaking whatever `docker ps` says about its health.**
 
 If Docker Hub is rate-limiting (`toomanyrequests`, or a `load metadata` step
 that never finishes), use a mirror that serves the *same digests*:
@@ -709,10 +722,14 @@ curl -sS http://127.0.0.1:8443/health
 
 `scheme=http tls_cert_file="" tls_key_file=""` is the line that matters here, in
 the same way `scheme=https` is the line that matters in §7. The relay states its
-own scheme; you never have to infer it. Note that the image's `HEALTHCHECK`
-tries HTTPS first and falls back to HTTP, so a green healthcheck on this path
-succeeded on the fallback arm — it is proving something weaker than a green
-healthcheck on the TLS path.
+own scheme; you never have to infer it. The image's `HEALTHCHECK` reads the same
+configuration the relay serves with, so on this path it probes plain HTTP and on
+the TLS path it probes HTTPS — a green healthcheck now means the scheme the
+relay announced is the scheme that answered, on either path. (Until 2026-09-20
+the probe tried HTTPS and fell back to HTTP, which made a green healthcheck here
+prove something weaker; that fallback arm was also dead on the TLS path and it
+is what leaked the PIDs — see
+[`ISSUE-echolet-relay-pid-leak.md`](../../issues/ISSUE-echolet-relay-pid-leak.md).)
 
 **Confirm the confinement from a second machine**, which is the check that
 actually establishes it:

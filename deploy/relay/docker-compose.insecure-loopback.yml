@@ -111,7 +111,10 @@ services:
       - "data:/var/lib/echolet"
 
     # Every hardening docker-compose.yml applies, unchanged. Turning TLS off is
-    # not a licence to turn anything else off.
+    # not a licence to turn anything else off — including the task ceiling, whose
+    # reasoning is written out in that file.
+    pids_limit: ${ECHOLET_PIDS_LIMIT:-128}
+
     read_only: true
     tmpfs:
       - /tmp:size=16m,mode=1777
