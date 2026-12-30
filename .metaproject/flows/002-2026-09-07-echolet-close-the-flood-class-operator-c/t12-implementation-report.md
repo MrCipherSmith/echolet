@@ -262,7 +262,7 @@ Per host, in order. Nothing below has been run.
 7. Confirm `scheme=https` in `docker logs` and `(healthy)` in `docker ps`.
 8. Install and enable the renewal timer, setting `ECHOLET_TLS_HOSTNAME` in a
    drop-in.
-9. **From a second tailnet machine**, `curl -sS https://<host>.tail5a88fb.ts.net:8443/health`
+9. **From a second tailnet machine**, `curl -sS https://<host>.your-tailnet.ts.net:8443/health`
    with no `-k`, then the full acceptance scenario with a CLI profile
    `init`ed at that URL. This is the half of AC4 and AC7 that only T11 can close.
 

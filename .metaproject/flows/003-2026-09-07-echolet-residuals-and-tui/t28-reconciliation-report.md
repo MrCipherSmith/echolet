@@ -168,7 +168,7 @@ built from the repository's own committed `deploy/relay/systemd/*` units,
 unmodified, enabled and active on `depr`, its service run three times end to
 end with `status=0/SUCCESS` each time and zero Let's Encrypt requests (serial
 unchanged). Independently re-confirmed here with a single read-only
-`GET /health` to `https://depr.tail5a88fb.ts.net:8443` (`200`,
+`GET /health` to `https://depr.your-tailnet.ts.net:8443` (`200`,
 `ssl_verify_result=0`) — nothing else was sent to either host.
 
 `docs/requirements/echolet-cli-prototype/deployment-runbook.md` had **already**
@@ -188,7 +188,7 @@ establishes that `geekom` switched to HTTPS on its tailnet address on
 2026-09-07 (same day, after `depr`), with its own `systemctl --user` renewal
 timer (root is unavailable to that host's operator). Independently
 re-confirmed here with a read-only `GET /health` to
-`https://geekom.tail5a88fb.ts.net:8443` (`200`, `ssl_verify_result=0`) — the
+`https://geekom.your-tailnet.ts.net:8443` (`200`, `ssl_verify_result=0`) — the
 same single-request check as `depr`, nothing else sent. Both documents were
 corrected together: the renewal-timer clause, the `geekom`-loopback clause, the
 AC7 framing, the "what remains open" list, and the near-term gates item that

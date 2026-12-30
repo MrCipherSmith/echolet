@@ -64,7 +64,7 @@
     {
       "criterion": "No deployment, no server touched, tailscale cert not run",
       "status": "met",
-      "evidence": "No SSH, no remote command and no tailscale invocation was made. The operator procedure for geekom.tail5a88fb.ts.net and depr.tail5a88fb.ts.net is written down in report section 6 and in the runbook, explicitly marked as not executed and as T11's work, gated behind T10."
+      "evidence": "No SSH, no remote command and no tailscale invocation was made. The operator procedure for geekom.your-tailnet.ts.net and depr.your-tailnet.ts.net is written down in report section 6 and in the runbook, explicitly marked as not executed and as T11's work, gated behind T10."
     },
     {
       "criterion": "Forbidden paths untouched: apps/cli/src/tui/, apps/cli/vitest.config.ts, apps/cli/test/globalSetup.ts, flow.json, acceptance-criteria.md",

@@ -15,7 +15,7 @@ its own store key, talking to the same relay. Messages have gone both ways.
 | Device id | `29b822ad-030f-5ed0-a00a-93e36e2243b0` |
 | Lives in | Docker volume `echolet-peer-profile` on `depr`, mounted at `/data` |
 | Store key | `/home/ubuntu/.echolet-peer/key.env`, mode 600, in a directory mode 700 |
-| Relay | `https://depr.tail5a88fb.ts.net:8443` |
+| Relay | `https://depr.your-tailnet.ts.net:8443` |
 | Runs as | image `echolet-client:0.1.0`, one throwaway container per command |
 
 The owner of this Mac is `N164884qQpTeQBT3RJMcv5B4BqFlymvO4cOG4l5LW04`, unchanged.
@@ -102,7 +102,7 @@ binary very much is, so "install it in the container" remains the right call and
 
 ## Reaching the relay: the tailnet name, over host networking
 
-**Decision: the tailnet name `https://depr.tail5a88fb.ts.net:8443`, with `--network host`.**
+**Decision: the tailnet name `https://depr.your-tailnet.ts.net:8443`, with `--network host`.**
 
 Loopback was not available, and this is a fact about the deployment rather than a preference:
 
@@ -117,8 +117,8 @@ republishing the relay's port — forbidden here, and the wrong trade for a demo
 A bridge-network container could not reach the tailnet address either, even with the name pinned:
 
 ```
-docker run --rm --add-host "depr.tail5a88fb.ts.net:$(tailscale ip -4)" … \
-  node -e 'fetch("https://depr.tail5a88fb.ts.net:8443/")'
+docker run --rm --add-host "depr.your-tailnet.ts.net:$(tailscale ip -4)" … \
+  node -e 'fetch("https://depr.your-tailnet.ts.net:8443/")'
 → FAILED TypeError fetch failed UND_ERR_CONNECT_TIMEOUT
 ```
 
@@ -137,7 +137,7 @@ leaving anything listening.
 
 ```
 # on depr, inside the container
-init --relay-url https://depr.tail5a88fb.ts.net:8443 --store-key-env ECHOLET_STORE_KEY
+init --relay-url https://depr.your-tailnet.ts.net:8443 --store-key-env ECHOLET_STORE_KEY
   → identity_id mL_Hg-NSPVUAvL8FnbFgw84kzb6KPNPQ-jYXJWU6XBI
 relay publish
   → {"stored":true,"claimable":true,"pool":{"target":20,"claimable":20,"minted":20}}

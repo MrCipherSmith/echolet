@@ -8,7 +8,7 @@ Scope: **write**. Two containers, one named volume and one image were created on
 
 ## 0. What was actually decided, and why the prepared artifacts were not used verbatim
 
-The tailnet's **HTTPS Certificates** toggle is off (`CertDomains: null` on both hosts — see [t11-host-recon.md](t11-host-recon.md) §G0), the admin console is unreachable from this network, and the relay does not degrade to plain HTTP: with `ECHOLET_TLS_CERT_FILE`/`ECHOLET_TLS_KEY_FILE` set and no certificate on disk it exits non-zero at startup. The user chose port **8443** and **deployment without TLS on each host's loopback** rather than wait for the toggle.
+The tailnet's **HTTPS Certificates** toggle is off (`CertDomains: null` on both hosts), the admin console is unreachable from this network, and the relay does not degrade to plain HTTP: with `ECHOLET_TLS_CERT_FILE`/`ECHOLET_TLS_KEY_FILE` set and no certificate on disk it exits non-zero at startup. The user chose port **8443** and **deployment without TLS on each host's loopback** rather than wait for the toggle.
 
 That choice makes both prepared start paths unusable **as written**, and neither may be edited under this task's constraints:
 
@@ -202,8 +202,8 @@ Docker's own healthcheck agrees on both: `Up N minutes (healthy)`. The `HEALTHCH
 From this Mac, over the tailnet, to each host's tailnet IPv4:
 
 ```
-100.116.255.111:8443 -> http_code 000, curl exit 7 (connection refused)
-100.100.188.64:8443  -> http_code 000, curl exit 7 (connection refused)
+GEEKOM_TAILNET_IP:8443 -> http_code 000, curl exit 7 (connection refused)
+DEPR_TAILNET_IP:8443  -> http_code 000, curl exit 7 (connection refused)
 ```
 
 Refused, not filtered — nothing is listening on the tailnet address. `ss -ltn` on each host shows a single `127.0.0.1:8443` socket. Docker's published-port DNAT is evaluated before ufw's INPUT chain, so this binding — not a firewall rule — is what confines the relay, exactly as `run-relay.sh` and `docker-compose.yml` both warn.
@@ -255,7 +255,7 @@ time=2026-09-07T17:41:56.711Z level=INFO msg="Starting relay server" addr=0.0.0.
 The CLI **refuses a non-loopback relay URL that is not HTTPS**. That refusal is the product working, and it was not bypassed. It was confirmed live at the end of the scenario:
 
 ```sh
-node dist/cli.js init --relay-url "http://100.116.255.111:8443" --store-key-env ECHOLET_E2E_KEY --profile <p> --json
+node dist/cli.js init --relay-url "http://GEEKOM_TAILNET_IP:8443" --store-key-env ECHOLET_E2E_KEY --profile <p> --json
 ```
 ```json
 {"ok":false,"error":{"code":"INVALID_CONFIGURATION"}}
@@ -508,7 +508,7 @@ The log counts are worth reading twice. **`geekom`'s entire log for the whole sc
 - the relay serves **plain HTTP** — it says so itself: `scheme=http tls_cert_file="" tls_key_file=""`;
 - the confidentiality of the traffic between this Mac and `geekom` is **SSH's**, provided by the `ssh -L` tunnel. It is not the relay's TLS, and an SSH tunnel is not a substitute for it. The relay's own TLS path — certificate loading, the both-or-neither startup check, hot reload on renewal, chain validation by a client dialling the MagicDNS name — was exercised **not at all**.
 
-AC4 remains blocked on exactly one thing, unchanged from the reconnaissance: **HTTPS Certificates are disabled for tailnet `tail5a88fb.ts.net`** (`CertDomains: null` on both hosts). That is a toggle in the Tailscale admin console (DNS → HTTPS Certificates → Enable), owned by the tailnet owner, and it cannot be set over SSH. Until it is set, `tailscale cert` fails, there is no certificate pair, and the relay — correctly — refuses to start rather than serving envelopes in the clear.
+AC4 remains blocked on exactly one thing, unchanged from the reconnaissance: **HTTPS Certificates are disabled for tailnet `your-tailnet.ts.net`** (`CertDomains: null` on both hosts). That is a toggle in the Tailscale admin console (DNS → HTTPS Certificates → Enable), owned by the tailnet owner, and it cannot be set over SSH. Until it is set, `tailscale cert` fails, there is no certificate pair, and the relay — correctly — refuses to start rather than serving envelopes in the clear.
 
 ### Partially established — AC7
 

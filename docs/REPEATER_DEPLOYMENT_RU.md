@@ -63,7 +63,7 @@ sudo tailscale up
 2. Узнайте полное доменное имя вашего узла:
    ```bash
    tailscale status
-   # Например: my-server.tail5a88fb.ts.net
+   # Например: my-server.your-tailnet.ts.net
    ```
 3. Выпустите официальный SSL-сертификат:
    ```bash
@@ -71,7 +71,7 @@ sudo tailscale up
    sudo tailscale cert \
      --cert-file /etc/echolet/tls/cert.pem \
      --key-file /etc/echolet/tls/key.pem \
-     my-server.tail5a88fb.ts.net
+     my-server.your-tailnet.ts.net
    ```
 
 ### Шаг 3: Запуск Go-репитера с поддержкой TLS
@@ -116,5 +116,5 @@ docker compose --env-file repeater.env -f deploy/relay/docker-compose.yml up -d
 2. Найдите машину с репитером, нажмите меню `...` ➔ **Share...**.
 3. Скопируйте ссылку и отправьте её собеседнику (или введите его Tailscale-аккаунт).
 4. У собеседника в Echolet URL репитера будет:
-   `https://my-server.tail5a88fb.ts.net:8443`
+   `https://my-server.your-tailnet.ts.net:8443`
 5. **Все остальные порты и ваши домашние файлы для него полностью закрыты.**

@@ -8,11 +8,12 @@ echo "=== Инициализация демо-среды Echolet ==="
 
 # 1. Проверяем / создаем .env.demo
 if [ ! -f .env.demo ]; then
+  : "${URL:?Укажите адрес релея, например: URL=https://relay.example:8443 $0}"
   echo "Генерация случайных ключей шифрования базы..."
   ALICE_KEY=$(node -e 'process.stdout.write(require("crypto").randomBytes(32).toString("base64url"))')
   BOB_KEY=$(node -e 'process.stdout.write(require("crypto").randomBytes(32).toString("base64url"))')
   cat <<EOF > .env.demo
-export URL="https://depr.tail5a88fb.ts.net:8443"
+export URL="$URL"
 export ALICE_KEY="$ALICE_KEY"
 export BOB_KEY="$BOB_KEY"
 EOF

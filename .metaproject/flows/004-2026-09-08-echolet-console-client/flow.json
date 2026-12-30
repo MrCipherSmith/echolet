@@ -54,7 +54,7 @@
     },
     "AC10": {
       "at": "2026-12-17T07:27:55.275Z",
-      "note": "T29 recorded a real tailnet run of shipped dist/tui.js + dist/cli.js against https://depr.tail5a88fb.ts.net:8443 (real Let's Encrypt TLS, full registration, outbound send, inbound 52-char reply painted, store verified). Limitations explicitly recorded per AC10: peer was a second local profile driven over pipes rather than a second human on depr, and Step 0 storeKeyEnv needed setup outside the console (named as AC1 miss)."
+      "note": "T29 recorded a real tailnet run of shipped dist/tui.js + dist/cli.js against https://depr.your-tailnet.ts.net:8443 (real Let's Encrypt TLS, full registration, outbound send, inbound 52-char reply painted, store verified). Limitations explicitly recorded per AC10: peer was a second local profile driven over pipes rather than a second human on depr, and Step 0 storeKeyEnv needed setup outside the console (named as AC1 miss)."
     }
   },
   "pr": {
@@ -1548,7 +1548,7 @@
     {
       "at": "2026-12-17T07:27:55.275Z",
       "event": "ac-confirmed",
-      "detail": "AC10: T29 recorded a real tailnet run of shipped dist/tui.js + dist/cli.js against https://depr.tail5a88fb.ts.net:8443 (real Let's Encrypt TLS, full registration, outbound send, inbound 52-char reply painted, store verified). Limitations explicitly recorded per AC10: peer was a second local profile driven over pipes rather than a second human on depr, and Step 0 storeKeyEnv needed setup outside the console (named as AC1 miss). (signed: 200531777+MrCipherSmith@users.noreply.github.com [derived])"
+      "detail": "AC10: T29 recorded a real tailnet run of shipped dist/tui.js + dist/cli.js against https://depr.your-tailnet.ts.net:8443 (real Let's Encrypt TLS, full registration, outbound send, inbound 52-char reply painted, store verified). Limitations explicitly recorded per AC10: peer was a second local profile driven over pipes rather than a second human on depr, and Step 0 storeKeyEnv needed setup outside the console (named as AC1 miss). (signed: 200531777+MrCipherSmith@users.noreply.github.com [derived])"
     },
     {
       "at": "2026-12-17T09:29:20.977Z",

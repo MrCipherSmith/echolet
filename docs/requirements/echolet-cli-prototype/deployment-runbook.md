@@ -11,14 +11,14 @@ certificates renew themselves — but the two hosts renew by different mechanism
 and §4.1 says plainly why.**
 
 - **`depr` is on the TLS path.** Since 2026-09-07 19:36 UTC it publishes HTTPS on
-  its tailnet address `100.100.188.64:8443`, with a real Let's Encrypt
-  certificate for `depr.tail5a88fb.ts.net` terminated by the relay process
+  its tailnet address `DEPR_TAILNET_IP:8443`, with a real Let's Encrypt
+  certificate for `depr.your-tailnet.ts.net` terminated by the relay process
   itself. Recorded in
   [`t11-tls-report.md`](../../../.metaproject/flows/002-2026-09-07-echolet-close-the-flood-class-operator-c/t11-tls-report.md).
   **Renewal is installed**: the committed `systemd/` units, verbatim, as a
   root-scope timer — §4.1.
 - **`geekom` is on the TLS path too.** Since 2026-09-07 20:41 UTC it publishes
-  HTTPS on `100.116.255.111:8443` for `geekom.tail5a88fb.ts.net`. It differs from
+  HTTPS on `GEEKOM_TAILNET_IP:8443` for `geekom.your-tailnet.ts.net`. It differs from
   `depr` in two ways that matter operationally: its certificate pair lives in a
   **named Docker volume** (`echolet-relay-tls`) rather than in `/etc/echolet/tls`,
   and its renewal is a **`systemctl --user` timer**, because that host's operator
@@ -51,9 +51,8 @@ save` tarball as §3 describes.
   deliberate second path, not a fallback, and it never establishes AC4 (§7.5).
 
 Both target hosts were surveyed, read-only, before any of this: every fact in §1
-and in §1.1 was observed on the hosts on 2026-09-07 by the reconnaissance
-recorded in
-[`t11-host-recon.md`](../../../.metaproject/flows/002-2026-09-07-echolet-close-the-flood-class-operator-c/t11-host-recon.md).
+and in §1.1 was observed on the hosts on 2026-09-07 by a
+reconnaissance whose report is not kept in this public repository.
 
 ## Before anything else — read §0, then check §3.1
 
@@ -118,11 +117,10 @@ client stores. Nothing in a profile directory has to change.
 ## 1. Target hosts
 
 Every value in this table was observed on the hosts on 2026-09-07 by the
-read-only survey in
-[`t11-host-recon.md`](../../../.metaproject/flows/002-2026-09-07-echolet-close-the-flood-class-operator-c/t11-host-recon.md).
+read-only survey, whose report is not kept in this public repository.
 It is a record, not an expectation: you do not need to re-discover any of it.
 
-| | `geekom.tail5a88fb.ts.net` | `depr.tail5a88fb.ts.net` |
+| | `geekom.your-tailnet.ts.net` | `depr.your-tailnet.ts.net` |
 |---|---|---|
 | OS / arch | Ubuntu 24.04.4 LTS, x86_64 → `linux/amd64` | Ubuntu 24.04.4 LTS, x86_64 → `linux/amd64` |
 | Resources | 16 cores, 27 GiB, 580 G free on `/` | 4 cores, 7.6 GiB, 49 G free on `/` |
@@ -131,7 +129,7 @@ It is a record, not an expectation: you do not need to re-discover any of it.
 | Docker | 29.3.0, usable **without** sudo | 29.1.3, usable **without** sudo |
 | `docker compose` v2 | **present**, v5.1.0 | **present**, 2.40.3 (from `docker.io`) |
 | Tailscale | 1.102.2, `Running`, MagicDNS | 1.102.3, `Running`, MagicDNS |
-| Tailnet IPv4 → `ECHOLET_BIND_ADDR` | **`100.116.255.111`** | **`100.100.188.64`** |
+| Tailnet IPv4 → `ECHOLET_BIND_ADDR` | **`GEEKOM_TAILNET_IP`** | **`DEPR_TAILNET_IP`** |
 | Ports 443 / 8443 | **both free** | **both free** |
 | Firewall | ufw active; ruleset not readable without sudo | ufw active, `Anywhere on tailscale0 ALLOW IN` |
 | Clock | NTP-synced, UTC, stratum 1 | NTP-synced, UTC, stratum 2 |
@@ -168,7 +166,7 @@ correct defaults for everything else:
 | Variable | `geekom` | `depr` |
 |---|---|---|
 | `ECHOLET_IMAGE` | `echolet-relay:<tag from §2>` | the **same** tag |
-| `ECHOLET_BIND_ADDR` | `100.116.255.111` | `100.100.188.64` |
+| `ECHOLET_BIND_ADDR` | `GEEKOM_TAILNET_IP` | `DEPR_TAILNET_IP` |
 
 **Operator ergonomics differ, capability does not.** `geekom`'s `altsay` has
 password-gated `sudo`, so every privileged step there (§4, §5, the timer) needs
@@ -271,7 +269,7 @@ There is no registry. `docker save | ssh … docker load` is the whole transport
 and it needs no sudo because both users are in the `docker` group.
 
 ```sh
-HOST=geekom.tail5a88fb.ts.net; USER_AT=altsay      # depr: ubuntu@depr.tail5a88fb.ts.net
+HOST=geekom.your-tailnet.ts.net; USER_AT=altsay      # depr: ubuntu@depr.your-tailnet.ts.net
 docker save echolet-relay:<tag> | gzip | ssh "$USER_AT@$HOST" 'gunzip | docker load'
 ssh "$USER_AT@$HOST" 'docker images echolet-relay'
 ```
@@ -303,7 +301,7 @@ Tailscale client's own status:
 
 ```sh
 tailscale status --json | jq .CertDomains
-# want: [ "geekom.tail5a88fb.ts.net" ]   (or "depr.tail5a88fb.ts.net" on depr)
+# want: [ "geekom.your-tailnet.ts.net" ]   (or "depr.your-tailnet.ts.net" on depr)
 # blocked: null
 ```
 
@@ -312,7 +310,7 @@ permitted to issue certificates for. `null` means HTTPS Certificates are not
 enabled for this tailnet. It was `null` on both `geekom` and `depr` when they
 were first surveyed on 2026-09-07 — one tailnet, one setting, both hosts blocked
 at once. **After the tailnet owner enabled the toggle later that day, `depr`
-reports `CertDomains: ["depr.tail5a88fb.ts.net"]`** and issuance succeeded.
+reports `CertDomains: ["depr.your-tailnet.ts.net"]`** and issuance succeeded.
 `geekom` was not re-checked, because the setting is tailnet-wide and `geekom` was
 deliberately not touched; run the command there before §4 rather than assuming.
 
@@ -325,7 +323,7 @@ carried over.
 
 **The fix, and who can perform it.** Tailscale **admin console** → **DNS** →
 **HTTPS Certificates** → *Enable*. It is a toggle, performed by the tailnet
-owner (the tailnet owner for `tail5a88fb.ts.net`), and it **cannot be
+owner (the tailnet owner for `your-tailnet.ts.net`), and it **cannot be
 done over SSH** — no command on either host can enable it. This is the step that
 was performed on 2026-09-07 and that unblocked the TLS path. Re-run the
 `tailscale status --json` check above afterwards and require the host's MagicDNS
@@ -355,7 +353,7 @@ sudo mkdir -p /etc/echolet/tls
 sudo tailscale cert \
   --cert-file /etc/echolet/tls/cert.pem \
   --key-file  /etc/echolet/tls/key.pem \
-  "$(hostname).tail5a88fb.ts.net"
+  "$(hostname).your-tailnet.ts.net"
 
 # The relay runs as uid 10001 inside the container and reads these two files
 # through a read-only bind mount. Give it read access to the key by ownership,
@@ -422,7 +420,7 @@ sudo install -m 0644 -o root -g root systemd/echolet-cert-renew.timer   /etc/sys
 
 # the per-host value; `sudo systemctl edit echolet-cert-renew.service` writes the same file
 sudo mkdir -p /etc/systemd/system/echolet-cert-renew.service.d
-printf '[Service]\nEnvironment=ECHOLET_TLS_HOSTNAME=%s\n' "$(hostname).tail5a88fb.ts.net" \
+printf '[Service]\nEnvironment=ECHOLET_TLS_HOSTNAME=%s\n' "$(hostname).your-tailnet.ts.net" \
   | sudo tee /etc/systemd/system/echolet-cert-renew.service.d/10-hostname.conf
 
 sudo systemctl daemon-reload
@@ -518,8 +516,8 @@ $EDITOR env/geekom.env
 #   ECHOLET_BIND_ADDR=100.x.y.z                 <- the host's tailnet address, NEVER 0.0.0.0
 ```
 
-Both addresses are already known (§1.1): `100.116.255.111` on `geekom`,
-`100.100.188.64` on `depr`. `tailscale ip -4` is the way to confirm one, not to
+Both addresses are already known (§1.1): `GEEKOM_TAILNET_IP` on `geekom`,
+`DEPR_TAILNET_IP` on `depr`. `tailscale ip -4` is the way to confirm one, not to
 discover it. `run-relay.sh` hard-fails on a leftover `REPLACE_WITH_*`
 placeholder and on `0.0.0.0`; `docker-compose.yml` catches an *unset* variable
 but not a wrong bind address, so read that line twice or start through
@@ -653,12 +651,12 @@ same container, with the same hardening §6 applies — read-only root filesyste
 Point it at the host's tailnet address and it stops, before creating anything:
 
 ```sh
-$ ./run-relay.sh env/insecure-loopback.env      # with ECHOLET_BIND_ADDR=100.100.188.64
+$ ./run-relay.sh env/insecure-loopback.env      # with ECHOLET_BIND_ADDR=DEPR_TAILNET_IP
 REFUSING TO START.
 ECHOLET_INSECURE_LOOPBACK_ONLY serves PLAIN HTTP, so it is confined to loopback.
-ECHOLET_BIND_ADDR=100.100.188.64 is not a loopback address.
+ECHOLET_BIND_ADDR=DEPR_TAILNET_IP is not a loopback address.
 Allowed in this mode: 127.0.0.1 or [::1] — nothing else, not a tailnet address.
-To publish on 100.100.188.64, unset ECHOLET_INSECURE_LOOPBACK_ONLY and deploy with TLS.
+To publish on DEPR_TAILNET_IP, unset ECHOLET_INSECURE_LOOPBACK_ONLY and deploy with TLS.
 $ echo $?
 2
 ```
@@ -735,7 +733,7 @@ is what leaked the PIDs — see
 actually establishes it:
 
 ```sh
-curl -sS --max-time 5 -o /dev/null -w '%{http_code}\n' http://100.116.255.111:8443/health
+curl -sS --max-time 5 -o /dev/null -w '%{http_code}\n' http://GEEKOM_TAILNET_IP:8443/health
 # 000, curl exit 7 — connection refused
 ```
 
@@ -775,7 +773,7 @@ curl -sS http://127.0.0.1:18443/health
 
 Then point a CLI profile at `http://127.0.0.1:18443` and run the full §9
 scenario. The CLI accepts it because it *is* loopback; it would refuse
-`http://100.116.255.111:8443` with exit 2 `INVALID_CONFIGURATION`, and that
+`http://GEEKOM_TAILNET_IP:8443` with exit 2 `INVALID_CONFIGURATION`, and that
 refusal is the product working — do not route around it.
 
 Close the forwards when you are done:
@@ -810,9 +808,9 @@ all**. AC4 needs §3.1, §4, §6, §7 and §8, in that order.
 **AC4 is now established, by the TLS path on `depr`, not by this one.** On
 2026-09-07 `depr` completed §3.1 → §4 → §6 → §7 → §8 and the full acceptance
 scenario ran from a second machine against
-`https://depr.tail5a88fb.ts.net:8443` with no tunnel, forward, proxy or shim:
+`https://depr.your-tailnet.ts.net:8443` with no tunnel, forward, proxy or shim:
 `/health` answered 200 with `ssl_verify_result=0` against the system trust store
-and `remote_ip=100.100.188.64`; plain HTTP to that port answered
+and `remote_ip=DEPR_TAILNET_IP`; plain HTTP to that port answered
 `HTTP/1.0 400 Bad Request`. Evidence:
 [`t11-tls-report.md`](../../../.metaproject/flows/002-2026-09-07-echolet-close-the-flood-class-operator-c/t11-tls-report.md).
 That changes nothing about this section: the §6.5 path is still not evidence for
@@ -825,8 +823,8 @@ the operator's laptop, or the other relay host.
 
 ```sh
 tailscale status | grep -E 'geekom|depr'         # both must be reachable
-curl -sS https://geekom.tail5a88fb.ts.net:8443/health
-curl -sS https://depr.tail5a88fb.ts.net:8443/health
+curl -sS https://geekom.your-tailnet.ts.net:8443/health
+curl -sS https://depr.your-tailnet.ts.net:8443/health
 ```
 
 ```json
@@ -842,12 +840,12 @@ Two checks worth the extra seconds:
 
 ```sh
 # The chain, and the name it was issued for.
-echo | openssl s_client -connect geekom.tail5a88fb.ts.net:8443 \
-  -servername geekom.tail5a88fb.ts.net 2>/dev/null \
+echo | openssl s_client -connect geekom.your-tailnet.ts.net:8443 \
+  -servername geekom.your-tailnet.ts.net 2>/dev/null \
   | openssl x509 -noout -subject -issuer -dates
 
 # Plain HTTP to the same port is answered by the TLS listener, never by the API.
-curl -sS http://geekom.tail5a88fb.ts.net:8443/health
+curl -sS http://geekom.your-tailnet.ts.net:8443/health
 # Client sent an HTTP request to an HTTPS server.
 ```
 
@@ -868,7 +866,7 @@ a path, wrote the profile, and every later relay command on it exited 5
 ```sh
 D=$(mktemp -d /tmp/echolet-remote-XXXXXX)
 CLI="<repo>/apps/cli/dist/cli.js"
-URL="https://geekom.tail5a88fb.ts.net:8443"
+URL="https://geekom.your-tailnet.ts.net:8443"
 export AKEY=$(node -e 'process.stdout.write(require("crypto").randomBytes(32).toString("base64url"))')
 
 a() { ECHOLET_E2E_KEY="$AKEY" node "$CLI" "$@" --profile "$D/alice" --json; }
@@ -884,7 +882,7 @@ deduplication, both histories.
 **On the §6.5 loopback path** the URL is instead the local end of the SSH
 forward — `http://127.0.0.1:18443` — and everything else in this section is
 unchanged. The CLI accepts it because it is loopback. It will refuse
-`http://100.116.255.111:8443` with exit 2 `INVALID_CONFIGURATION`, and that
+`http://GEEKOM_TAILNET_IP:8443` with exit 2 `INVALID_CONFIGURATION`, and that
 refusal is a passing check, not an obstacle: do not route around it.
 
 **`--relay-url` exists only on `init`.** There is no command that repoints an
@@ -910,7 +908,7 @@ docker compose --env-file env/geekom.env -f docker-compose.yml up -d
 # or: ./run-relay.sh env/geekom.env
 
 docker ps --filter name=echolet-relay --format '{{.Status}}'
-curl -sS https://geekom.tail5a88fb.ts.net:8443/health     # from another machine
+curl -sS https://geekom.your-tailnet.ts.net:8443/health     # from another machine
 ```
 
 On the §6.5 path the two host commands are instead:

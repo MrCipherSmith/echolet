@@ -232,10 +232,10 @@ Recorded here and in `docs/requirements/echolet-cli-prototype/runbook.md`
 1. Issue the pair on the host, from the tailnet's own CA path — no public DNS
    record and no inbound port:
    ```sh
-   sudo tailscale cert --cert-file /etc/echolet/cert.pem --key-file /etc/echolet/key.pem <host>.tail5a88fb.ts.net
+   sudo tailscale cert --cert-file /etc/echolet/cert.pem --key-file /etc/echolet/key.pem <host>.your-tailnet.ts.net
    sudo chmod 600 /etc/echolet/key.pem
    ```
-   for `geekom.tail5a88fb.ts.net` and `depr.tail5a88fb.ts.net`.
+   for `geekom.your-tailnet.ts.net` and `depr.your-tailnet.ts.net`.
 2. Run the relay with the pair and a listen address:
    ```sh
    ECHOLET_HTTP_ADDR="0.0.0.0:8443" \
@@ -246,7 +246,7 @@ Recorded here and in `docs/requirements/echolet-cli-prototype/runbook.md`
    Binding to the tailnet interface address rather than `0.0.0.0` is tighter and
    is a T11 decision.
 3. Point clients at the **name the certificate was issued for**:
-   `--relay-url https://<host>.tail5a88fb.ts.net:8443`. An IP address in the URL
+   `--relay-url https://<host>.your-tailnet.ts.net:8443`. An IP address in the URL
    will not match a MagicDNS certificate.
 4. Renewal: re-run `tailscale cert` (or let a timer do it) over the same two
    paths. **No restart is required** — within `ECHOLET_TLS_RELOAD_INTERVAL_SECONDS`

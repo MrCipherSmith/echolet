@@ -15,7 +15,7 @@ echo "Порт:     $PORT"
 if [ -f .env.demo ]; then
   source .env.demo
 fi
-URL="${URL:-https://depr.tail5a88fb.ts.net:8443}"
+: "${URL:?Укажите адрес релея, например: URL=https://relay.example:8443 $0}"
 
 # 2. Проверяем сборку
 if [ ! -f "apps/web/dist/server.js" ]; then

@@ -33,7 +33,7 @@ read, run or touched.
 ```
 uid=1000(ubuntu) gid=1000(ubuntu) groups=1000(ubuntu),112(docker),988(ollama)
 sudo -n true  ->  sudo_n_exit=0                      # passwordless, confirmed
-CertDomains = ['depr.tail5a88fb.ts.net']
+CertDomains = ['depr.your-tailnet.ts.net']
 tailscaled.service: active, enabled
 systemd 255 (255.4-1ubuntu8.17);  Docker 29.1.3;  Compose 2.40.3
 ```
@@ -53,7 +53,7 @@ ECHOLET_TLS_RELOAD_INTERVAL_SECONDS=60
 
 | | value |
 |---|---|
-| Certificate | Let's Encrypt `CN=depr.tail5a88fb.ts.net`, issuer `CN=YE2`, `Sep 7 18:35:38 2026 GMT` → `Dec 6 18:35:37 2026 GMT`, serial `0583D38AB74143B5369C686A76F9F923A7D2` |
+| Certificate | Let's Encrypt `CN=depr.your-tailnet.ts.net`, issuer `CN=YE2`, `Sep 7 18:35:38 2026 GMT` → `Dec 6 18:35:37 2026 GMT`, serial `0583D38AB74143B5369C686A76F9F923A7D2` |
 | Host pair | `/etc/echolet/tls/cert.pem` `0644` `10001:10001`, `key.pem` `0600` `10001:10001` |
 | Renewal units | **none.** `systemctl list-timers --all` has no `echolet` entry; `/etc/systemd/system` has no `echolet` unit file |
 | crontab | `no crontab for ubuntu` |
@@ -148,7 +148,7 @@ echolet-cert-renew.service` writes, done non-interactively:
 
 ```ini
 [Service]
-Environment=ECHOLET_TLS_HOSTNAME=depr.tail5a88fb.ts.net
+Environment=ECHOLET_TLS_HOSTNAME=depr.your-tailnet.ts.net
 ```
 
 `daemon-reload` succeeded, and both units lint clean:
@@ -167,7 +167,7 @@ them for `sh`:
 ```
 ExecStart: { path=/usr/bin/env ; argv[]=/usr/bin/env sh -c  test -n "$ECHOLET_TLS_HOSTNAME" || { … };
              /usr/bin/tailscale cert --cert-file "$ECHOLET_TLS_DIR/cert.pem" … }
-Environment: ECHOLET_TLS_DIR=/etc/echolet/tls ECHOLET_UID=10001 ECHOLET_TLS_HOSTNAME=depr.tail5a88fb.ts.net
+Environment: ECHOLET_TLS_DIR=/etc/echolet/tls ECHOLET_UID=10001 ECHOLET_TLS_HOSTNAME=depr.your-tailnet.ts.net
 DropInPaths: /etc/systemd/system/echolet-cert-renew.service.d/10-hostname.conf
 ```
 
@@ -363,7 +363,7 @@ Unchanged from `t11-geekom-tls-report.md` §8 in every respect.
 
 | | `depr` | `geekom` |
 |---|---|---|
-| Serving | `https://depr.tail5a88fb.ts.net:8443`, `200`, `ssl_verify_result=0` | `https://geekom.tail5a88fb.ts.net:8443`, `200`, `ssl_verify_result=0` |
+| Serving | `https://depr.your-tailnet.ts.net:8443`, `200`, `ssl_verify_result=0` | `https://geekom.your-tailnet.ts.net:8443`, `200`, `ssl_verify_result=0` |
 | Certificate | `CN=depr…`, issuer `YE2`, serial `0583D38A…`, → **6 Dec 2026** | `CN=geekom…`, issuer `YE1`, serial `05A82BF9…`, → **6 Dec 2026** |
 | Certificate lives in | `/etc/echolet/tls` (host dir, bind-mounted `:ro`) | named volume `echolet-relay-tls` |
 | **Renewal** | **AUTOMATED** — root `systemd` timer | **AUTOMATED** — `systemctl --user` timer, lingering |

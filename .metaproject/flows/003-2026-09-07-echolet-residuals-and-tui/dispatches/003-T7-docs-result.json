@@ -152,7 +152,7 @@
       "problem": "geekom's CertDomains was never re-checked after the tailnet owner enabled HTTPS Certificates. The setting is tailnet-wide, so it is very likely non-null there too, but nobody has run the command on that host since.",
       "impact": "A document that said 'CertDomains is non-null on both hosts' would be an unverified claim standing in for a verified one - exactly the failure mode this task exists to remove.",
       "suggested_fix": "Section 3.1 now states what was observed on depr, says geekom was not re-checked and why, and instructs the operator to run the command there before section 4 rather than assume. Resolving it needs host access this task does not have.",
-      "evidence": "t11-tls-report.md is explicit that geekom was not touched in any way - not written, not read, not probed - and its only CertDomains observation is depr's [\"depr.tail5a88fb.ts.net\"]. This task may not contact either host.",
+      "evidence": "t11-tls-report.md is explicit that geekom was not touched in any way - not written, not read, not probed - and its only CertDomains observation is depr's [\"depr.your-tailnet.ts.net\"]. This task may not contact either host.",
       "confidence": "high"
     }
   ],

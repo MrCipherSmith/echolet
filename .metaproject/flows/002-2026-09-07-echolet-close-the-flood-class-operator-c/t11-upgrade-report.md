@@ -243,8 +243,8 @@ And the confinement still holds, checked from this Mac over the tailnet **after*
 the upgrade:
 
 ```
-100.116.255.111:8443 -> http_code 000, curl exit 7 (connection refused)
-100.100.188.64:8443  -> http_code 000, curl exit 7 (connection refused)
+GEEKOM_TAILNET_IP:8443 -> http_code 000, curl exit 7 (connection refused)
+DEPR_TAILNET_IP:8443  -> http_code 000, curl exit 7 (connection refused)
 ```
 
 ### The compose path was validated but deliberately not exercised
