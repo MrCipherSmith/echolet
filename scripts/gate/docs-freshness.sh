@@ -151,7 +151,7 @@ for sha in $behaviour_commits; do
     echo "   … and $((count - shown)) more" >&2
     break
   fi
-  git -C "$REPO_ROOT" log -1 --format='   %h  %s' "$sha" >&2
+  git --no-pager -C "$REPO_ROOT" log -1 --format='   %h  %s' "$sha" >&2
   shown=$((shown + 1))
 done
 echo "-----------------------------------------------------------------------------" >&2
