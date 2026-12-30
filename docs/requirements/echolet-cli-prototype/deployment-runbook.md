@@ -51,9 +51,8 @@ save` tarball as §3 describes.
   deliberate second path, not a fallback, and it never establishes AC4 (§7.5).
 
 Both target hosts were surveyed, read-only, before any of this: every fact in §1
-and in §1.1 was observed on the hosts on 2026-09-07 by the reconnaissance
-recorded in
-[`t11-host-recon.md`](../../../.metaproject/flows/002-2026-09-07-echolet-close-the-flood-class-operator-c/t11-host-recon.md).
+and in §1.1 was observed on the hosts on 2026-09-07 by a
+reconnaissance whose report is not kept in this public repository.
 
 ## Before anything else — read §0, then check §3.1
 
@@ -118,8 +117,7 @@ client stores. Nothing in a profile directory has to change.
 ## 1. Target hosts
 
 Every value in this table was observed on the hosts on 2026-09-07 by the
-read-only survey in
-[`t11-host-recon.md`](../../../.metaproject/flows/002-2026-09-07-echolet-close-the-flood-class-operator-c/t11-host-recon.md).
+read-only survey, whose report is not kept in this public repository.
 It is a record, not an expectation: you do not need to re-discover any of it.
 
 | | `geekom.your-tailnet.ts.net` | `depr.your-tailnet.ts.net` |

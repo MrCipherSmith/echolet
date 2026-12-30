@@ -8,7 +8,7 @@ Scope: **write**. Two containers, one named volume and one image were created on
 
 ## 0. What was actually decided, and why the prepared artifacts were not used verbatim
 
-The tailnet's **HTTPS Certificates** toggle is off (`CertDomains: null` on both hosts — see [t11-host-recon.md](t11-host-recon.md) §G0), the admin console is unreachable from this network, and the relay does not degrade to plain HTTP: with `ECHOLET_TLS_CERT_FILE`/`ECHOLET_TLS_KEY_FILE` set and no certificate on disk it exits non-zero at startup. The user chose port **8443** and **deployment without TLS on each host's loopback** rather than wait for the toggle.
+The tailnet's **HTTPS Certificates** toggle is off (`CertDomains: null` on both hosts), the admin console is unreachable from this network, and the relay does not degrade to plain HTTP: with `ECHOLET_TLS_CERT_FILE`/`ECHOLET_TLS_KEY_FILE` set and no certificate on disk it exits non-zero at startup. The user chose port **8443** and **deployment without TLS on each host's loopback** rather than wait for the toggle.
 
 That choice makes both prepared start paths unusable **as written**, and neither may be edited under this task's constraints:
 
