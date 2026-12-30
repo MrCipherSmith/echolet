@@ -142,7 +142,14 @@ UID_GID="${ECHOLET_UID:-10001}:${ECHOLET_GID:-10001}"
 
 # Hardening, identical in both modes. Read-only root filesystem, a small tmpfs
 # for /tmp, no new privileges, every capability dropped, an unprivileged uid, a
-# restart policy and capped json-file logs.
+# task ceiling, a restart policy and capped json-file logs.
+#
+# --pids-limit is the same backstop docker-compose.yml sets as pids_limit, and it
+# has to be set in BOTH places or it protects only the host that happens to use
+# compose. host-a is deployed by this script, and host-a is where the leak in
+# docs/issues/ISSUE-echolet-relay-pid-leak.md consumed 9243 of 9255 available
+# tasks. The relay is one Go process sitting at about ten tasks; 128 is headroom,
+# not a budget to grow into.
 CMD=(docker run -d
   --name "$CONTAINER"
   --restart unless-stopped
@@ -151,6 +158,7 @@ CMD=(docker run -d
   --tmpfs /tmp:size=16m,mode=1777
   --security-opt no-new-privileges:true
   --cap-drop ALL
+  --pids-limit "${ECHOLET_PIDS_LIMIT:-128}"
   --log-driver json-file
   --log-opt "max-size=${ECHOLET_LOG_MAX_SIZE:-20m}"
   --log-opt "max-file=${ECHOLET_LOG_MAX_FILE:-5}")

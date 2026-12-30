@@ -77,6 +77,22 @@ services:
       - "${ECHOLET_TLS_DIR:?set ECHOLET_TLS_DIR, e.g. /etc/echolet/tls}:/etc/echolet/tls:ro"
       - "${ECHOLET_HOST_DATA_DIR:?set ECHOLET_HOST_DATA_DIR, e.g. /var/lib/echolet}:/var/lib/echolet"
 
+    # A ceiling on the cgroup's task budget, so a process leak inside the
+    # container stays inside it.
+    #
+    # This is a backstop, not the fix. The leak that prompted it — a forking
+    # HEALTHCHECK whose orphans the relay could not reap — is closed in the image
+    # (docs/issues/ISSUE-echolet-relay-pid-leak.md), and this limit would not have
+    # prevented it, only bounded how much of the host's process table it consumed
+    # before the container broke. It is here so the next leak of that shape is a
+    # container that fails loudly rather than a host with 9000 zombies on it.
+    #
+    # The relay is one Go process; its steady state is around ten tasks, threads
+    # included. 128 is an order of magnitude of headroom over that and still two
+    # orders below what the leak reached. Raise it in the env file if a future
+    # workload genuinely needs more; do not raise it to make a leak fit.
+    pids_limit: ${ECHOLET_PIDS_LIMIT:-128}
+
     # Hardening that costs nothing here. The relay writes only to its data
     # directory, so the rest of the filesystem can be read-only; and it never
     # needs to gain a privilege.
