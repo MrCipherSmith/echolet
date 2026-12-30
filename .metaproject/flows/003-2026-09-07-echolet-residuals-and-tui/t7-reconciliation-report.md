@@ -167,11 +167,11 @@ Mined from `t11-tls-report.md` (§0, §2, §3, §5, §6, §8, §11, §13) and re
 in `STATUS_CURRENT.md`, the requirements `README.md` and the deployment runbook
 (status header, §3.1, §4, §6, §6.5, §7.5, §12, §14):
 
-- `depr` publishes HTTPS on `100.100.188.64:8443`; the relay process terminates
+- `depr` publishes HTTPS on `DEPR_TAILNET_IP:8443`; the relay process terminates
   TLS (`scheme=https tls_cert_file=/etc/echolet/tls/cert.pem …`).
-- `https://depr.tail5a88fb.ts.net:8443/health` → 200, `ssl_verify_result=0`
-  against the system trust store, `remote_ip=100.100.188.64`, no `-k` anywhere.
-- Certificate `CN=depr.tail5a88fb.ts.net`, issuer Let's Encrypt `YE2`, valid
+- `https://depr.your-tailnet.ts.net:8443/health` → 200, `ssl_verify_result=0`
+  against the system trust store, `remote_ip=DEPR_TAILNET_IP`, no `-k` anywhere.
+- Certificate `CN=depr.your-tailnet.ts.net`, issuer Let's Encrypt `YE2`, valid
   `Sep 7 2026 18:35:38 GMT` → `Dec 6 2026 18:35:37 GMT`.
 - Plain HTTP to the same port → `HTTP/1.0 400 Bad Request`, from the TLS
   listener.

@@ -35,8 +35,8 @@ that worktree, reverted immediately, and the file's own digest re-checked; all s
 mtime was used anywhere.
 
 `geekom` and `depr` were not modified. `depr` was read once over HTTPS, read-only:
-`GET https://depr.tail5a88fb.ts.net:8443/health` → **200**, `ssl_verify_result=0`,
-`remote_ip=100.100.188.64`. No store key, private key, plaintext or HTTP request body appears
+`GET https://depr.your-tailnet.ts.net:8443/health` → **200**, `ssl_verify_result=0`,
+`remote_ip=DEPR_TAILNET_IP`. No store key, private key, plaintext or HTTP request body appears
 anywhere in this report.
 
 **One side effect I caused and am declaring.** `pnpm install` in the worktree runs the root `prepare`

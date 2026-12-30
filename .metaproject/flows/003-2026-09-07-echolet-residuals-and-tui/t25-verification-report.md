@@ -31,8 +31,8 @@ Every mutation in §4 was applied to a `git archive HEAD` export under
 `/private/tmp/…/scratchpad/mut`, never to the repository. No mtime was used anywhere.
 
 `geekom` and `depr` were not modified. `depr` was read once over HTTPS, read-only:
-`GET https://depr.tail5a88fb.ts.net:8443/health` → **200**, `ssl_verify_result=0`,
-`remote_ip=100.100.188.64`; certificate `CN=depr.tail5a88fb.ts.net`, issuer Let's Encrypt `YE2`,
+`GET https://depr.your-tailnet.ts.net:8443/health` → **200**, `ssl_verify_result=0`,
+`remote_ip=DEPR_TAILNET_IP`; certificate `CN=depr.your-tailnet.ts.net`, issuer Let's Encrypt `YE2`,
 `notBefore=Sep 7 18:35:38 2026 GMT`, `notAfter=Dec 6 18:35:37 2026 GMT`. No store key, private key,
 plaintext, ciphertext or HTTP request body appears anywhere in this report.
 

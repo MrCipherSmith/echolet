@@ -16,11 +16,11 @@ not touched.
 
 | | before | after |
 |---|---|---|
-| Published on | `127.0.0.1:8443` | **`100.116.255.111:8443`** (`geekom`'s tailnet IPv4) |
+| Published on | `127.0.0.1:8443` | **`GEEKOM_TAILNET_IP:8443`** (`geekom`'s tailnet IPv4) |
 | Scheme, as the relay states it | `scheme=http tls_cert_file="" tls_key_file=""` | **`scheme=https tls_cert_file=/etc/echolet/tls/cert.pem tls_key_file=/etc/echolet/tls/key.pem`** |
 | `echolet.tls` label | `disabled-insecure-loopback-only` | **`enabled`** |
-| Reachable from this Mac | no — connection refused | **yes — `https://geekom.tail5a88fb.ts.net:8443/health` = 200, `ssl_verify_result=0`, no `-k`** |
-| Certificate | none | **Let's Encrypt, `CN=geekom.tail5a88fb.ts.net`, issuer `C=US, O=Let's Encrypt, CN=YE1`, valid `Sep 7 19:39:58 2026 GMT` → `Dec 6 19:39:57 2026 GMT`** |
+| Reachable from this Mac | no — connection refused | **yes — `https://geekom.your-tailnet.ts.net:8443/health` = 200, `ssl_verify_result=0`, no `-k`** |
+| Certificate | none | **Let's Encrypt, `CN=geekom.your-tailnet.ts.net`, issuer `C=US, O=Let's Encrypt, CN=YE1`, valid `Sep 7 19:39:58 2026 GMT` → `Dec 6 19:39:57 2026 GMT`** |
 | `tailscale cert` needed sudo? | — | **no. Ran as `altsay`, exit 0, first attempt** |
 | Certificate reaches uid 10001 | — | **named volume `echolet-relay-tls`, `cert 0644`, **`key 0600`**, both owned `10001:10001`. Never world-readable, no host root** |
 | Data | volume `echolet-relay-data` | **the same volume, same mountpoint, `created=2026-09-07T17:41:42Z`, not recreated** |
@@ -28,7 +28,7 @@ not touched.
 | **Certificate renewal** | none anywhere in this fleet | **automated — an enabled, active, lingering `systemctl --user` timer, run once end to end, exit 0 (§8)** |
 
 `tailscale debug prefs` on `geekom` reports `OperatorUser: altsay`;
-`tailscale status --json` reports `CertDomains: ["geekom.tail5a88fb.ts.net"]`.
+`tailscale status --json` reports `CertDomains: ["geekom.your-tailnet.ts.net"]`.
 Deployment-runbook §3.1 is satisfied on this host too.
 
 **This is the first host in the fleet whose certificate renews itself.** `depr`
@@ -70,9 +70,9 @@ time=2026-09-07T18:36:19.499Z level=INFO msg="Starting relay server" addr=0.0.0.
 | `/var/lib/echolet` | absent |
 | `~/echolet-deploy` | present, from the upgrade task |
 | `sudo -n true` | **`sudo: a password is required`, exit 1** — password-gated, as documented |
-| `tailscale ip -4` | `100.116.255.111` |
+| `tailscale ip -4` | `GEEKOM_TAILNET_IP` |
 | Docker / compose | `29.3.0` / `v5.1.0` |
-| **`CertDomains`** | **`["geekom.tail5a88fb.ts.net"]`** |
+| **`CertDomains`** | **`["geekom.your-tailnet.ts.net"]`** |
 | **`OperatorUser`** | **`altsay`** |
 | `loginctl show-user altsay` | **`Linger=yes`** — already set, before this task |
 | `systemctl --user is-system-running` | **`running`** |
@@ -104,7 +104,7 @@ mkdir -p ~/echolet-tls && chmod 0700 ~/echolet-tls
 tailscale cert \
   --cert-file ~/echolet-tls/cert.pem \
   --key-file  ~/echolet-tls/key.pem \
-  geekom.tail5a88fb.ts.net
+  geekom.your-tailnet.ts.net
 ```
 
 ```
@@ -125,12 +125,12 @@ duplicate-issuance budget by accident. It was issued **once**.
 ### Public metadata (the key itself is never read, printed, copied or committed)
 
 ```
-subject=CN = geekom.tail5a88fb.ts.net
+subject=CN = geekom.your-tailnet.ts.net
 issuer=C = US, O = Let's Encrypt, CN = YE1
 notBefore=Sep  7 19:39:58 2026 GMT
 notAfter=Dec  6 19:39:57 2026 GMT
 serial=05A82BF9667A1EFEE1709DAAD9EF83F0F15B
-X509v3 Subject Alternative Name: DNS:geekom.tail5a88fb.ts.net
+X509v3 Subject Alternative Name: DNS:geekom.your-tailnet.ts.net
 chain length: 4 certificates
 key type line: -----BEGIN EC PRIVATE KEY-----   (227 bytes, mode 600)
 ```
@@ -227,7 +227,7 @@ the committed `env/geekom.env.example` with four lines changed:
 27c27
 < ECHOLET_BIND_ADDR=REPLACE_WITH_TAILSCALE_IPV4
 ---
-> ECHOLET_BIND_ADDR=100.116.255.111
+> ECHOLET_BIND_ADDR=GEEKOM_TAILNET_IP
 39c39
 < ECHOLET_TLS_DIR=/etc/echolet/tls
 ---
@@ -252,7 +252,7 @@ docker run -d --name echolet-relay --restart unless-stopped --user 10001:10001 \
   --read-only --tmpfs /tmp:size=16m,mode=1777 --security-opt no-new-privileges:true \
   --cap-drop ALL --log-driver json-file --log-opt max-size=20m --log-opt max-file=5 \
   --label echolet.tls=enabled \
-  -p 100.116.255.111:8443:8443 \
+  -p GEEKOM_TAILNET_IP:8443:8443 \
   -v echolet-relay-tls:/etc/echolet/tls:ro \
   -v echolet-relay-data:/var/lib/echolet \
   -e ECHOLET_HTTP_ADDR=0.0.0.0:8443 \
@@ -278,7 +278,7 @@ cd ~/echolet-deploy && ./run-relay.sh env/geekom.env
 ```
 ==> replacing existing container echolet-relay
 2207fce6eb29cc2dbcde814ab20a7587e8d97d100226018fba012851972ce250
-==> started echolet-relay from echolet-relay:20260907-a2f07bb on 100.116.255.111:8443
+==> started echolet-relay from echolet-relay:20260907-a2f07bb on GEEKOM_TAILNET_IP:8443
 ==> scheme: https. Confirm the relay agrees:
     docker logs echolet-relay | grep 'Starting relay server'
     expect:  scheme=https tls_cert_file=/etc/echolet/tls/cert.pem
@@ -323,7 +323,7 @@ mounts=[{"Destination":"/var/lib/echolet","Name":"echolet-relay-data",
          "Source":"/var/lib/docker/volumes/echolet-relay-data/_data","Type":"volume","RW":true},
         {"Destination":"/etc/echolet/tls","Name":"echolet-relay-tls","Mode":"ro","RW":false,
          "Source":"/var/lib/docker/volumes/echolet-relay-tls/_data","Type":"volume"}]
-ports={"8443/tcp":[{"HostIp":"100.116.255.111","HostPort":"8443"}]}
+ports={"8443/tcp":[{"HostIp":"GEEKOM_TAILNET_IP","HostPort":"8443"}]}
 ```
 
 The relay states its own scheme — the line runbook §7 says is the one that
@@ -338,8 +338,8 @@ time=2026-09-07T20:41:12.753Z level=INFO msg="Starting relay server" addr=0.0.0.
 One socket, on the tailnet address and nowhere else:
 
 ```
-echolet-relay  echolet-relay:20260907-a2f07bb  Up About a minute (healthy)  100.116.255.111:8443->8443/tcp
-LISTEN 0 4096 100.116.255.111:8443 0.0.0.0:*
+echolet-relay  echolet-relay:20260907-a2f07bb  Up About a minute (healthy)  GEEKOM_TAILNET_IP:8443->8443/tcp
+LISTEN 0 4096 GEEKOM_TAILNET_IP:8443 0.0.0.0:*
 ```
 
 Volume identity, unchanged across the switch:
@@ -372,7 +372,7 @@ image used `--entrypoint /bin/sh` with `--rm`.
 ## 5. HTTPS from this Mac — no `-k`, anywhere, at any point
 
 ```sh
-curl -sS --max-time 10 https://geekom.tail5a88fb.ts.net:8443/health
+curl -sS --max-time 10 https://geekom.your-tailnet.ts.net:8443/health
 ```
 
 ```json
@@ -380,11 +380,11 @@ curl -sS --max-time 10 https://geekom.tail5a88fb.ts.net:8443/health
 ```
 
 ```
-http_code=200 ssl_verify_result=0 scheme=HTTPS remote_ip=100.116.255.111 remote_port=8443
+http_code=200 ssl_verify_result=0 scheme=HTTPS remote_ip=GEEKOM_TAILNET_IP remote_port=8443
 ```
 
 `ssl_verify_result=0` is curl's own statement that the chain validated against
-the system trust store. `remote_ip=100.116.255.111` is the tailnet address, not
+the system trust store. `remote_ip=GEEKOM_TAILNET_IP` is the tailnet address, not
 a tunnel endpoint. The very first HTTPS poll after the switch answered
 `uptime_ms: 161`.
 
@@ -392,17 +392,17 @@ a tunnel endpoint. The very first HTTPS poll after the switch answered
 
 ```
 Certificate chain
- 0 s:CN=geekom.tail5a88fb.ts.net
+ 0 s:CN=geekom.your-tailnet.ts.net
    i:C=US, O=Let's Encrypt, CN=YE1
    a:PKEY: EC, (prime256v1); sigalg: ecdsa-with-SHA384
    v:NotBefore: Sep  7 19:39:58 2026 GMT; NotAfter: Dec  6 19:39:57 2026 GMT
 
-subject=CN=geekom.tail5a88fb.ts.net
+subject=CN=geekom.your-tailnet.ts.net
 issuer=C=US, O=Let's Encrypt, CN=YE1
 notBefore=Sep  7 19:39:58 2026 GMT
 notAfter=Dec  6 19:39:57 2026 GMT
 serial=05A82BF9667A1EFEE1709DAAD9EF83F0F15B
-X509v3 Subject Alternative Name: DNS:geekom.tail5a88fb.ts.net
+X509v3 Subject Alternative Name: DNS:geekom.your-tailnet.ts.net
 
 Protocol  : TLSv1.3
 Cipher    : TLS_AES_128_GCM_SHA256
@@ -412,10 +412,10 @@ Verify return code: 0 (ok)
 ### The certificate is bound to the name, not the address
 
 ```sh
-curl -sS --max-time 10 https://100.116.255.111:8443/health
+curl -sS --max-time 10 https://GEEKOM_TAILNET_IP:8443/health
 ```
 ```
-curl: (60) SSL: no alternative certificate subject name matches target ipv4 address '100.116.255.111'
+curl: (60) SSL: no alternative certificate subject name matches target ipv4 address 'GEEKOM_TAILNET_IP'
 curl_exit=60
 ```
 
@@ -429,13 +429,13 @@ name. Recorded because it is the failure a first-time operator will hit.
 Three independent checks, and the loopback the relay used to occupy is now empty.
 
 ```sh
-$ curl -sS --max-time 10 http://geekom.tail5a88fb.ts.net:8443/health
+$ curl -sS --max-time 10 http://geekom.your-tailnet.ts.net:8443/health
 Client sent an HTTP request to an HTTPS server.
 ```
 
 ```sh
-$ printf 'GET /health HTTP/1.1\r\nHost: geekom.tail5a88fb.ts.net\r\nConnection: close\r\n\r\n' \
-    | nc -w 5 geekom.tail5a88fb.ts.net 8443 | head -5
+$ printf 'GET /health HTTP/1.1\r\nHost: geekom.your-tailnet.ts.net\r\nConnection: close\r\n\r\n' \
+    | nc -w 5 geekom.your-tailnet.ts.net 8443 | head -5
 HTTP/1.0 400 Bad Request
 
 Client sent an HTTP request to an HTTPS server.
@@ -452,12 +452,12 @@ curl: (7) Failed to connect to 127.0.0.1 port 8443 after 0 ms: Couldn't connect 
 curl_exit=7
 ```
 
-`ss -ltn` agrees: the only socket is `100.116.255.111:8443`. The relay logged both
+`ss -ltn` agrees: the only socket is `GEEKOM_TAILNET_IP:8443`. The relay logged both
 of my downgrade probes and nothing else:
 
 ```
-time=2026-09-07T20:42:48.085Z level=INFO msg="http: TLS handshake error from 100.64.189.22:64439: client sent an HTTP request to an HTTPS server"
-time=2026-09-07T20:42:48.176Z level=INFO msg="http: TLS handshake error from 100.64.189.22:64444: client sent an HTTP request to an HTTPS server"
+time=2026-09-07T20:42:48.085Z level=INFO msg="http: TLS handshake error from CLIENT_TAILNET_IP:64439: client sent an HTTP request to an HTTPS server"
+time=2026-09-07T20:42:48.176Z level=INFO msg="http: TLS handshake error from CLIENT_TAILNET_IP:64444: client sent an HTTP request to an HTTPS server"
 ```
 
 **No `-k`, no `--insecure`, no `--cacert`, no `NODE_TLS_REJECT_UNAUTHORIZED`, at
@@ -482,7 +482,7 @@ carries `http://127.0.0.1:18443` — the SSH forward that was the only way to re
 
 The profile's URL was kept literally true by a 22-line local shim (`net` + `tls`,
 in the session scratchpad) that accepts the loopback connection on this Mac and
-carries the bytes to `geekom.tail5a88fb.ts.net:8443` over a **real TLS connection
+carries the bytes to `geekom.your-tailnet.ts.net:8443` over a **real TLS connection
 with `rejectUnauthorized` at its default `true`** and the MagicDNS name as SNI.
 It rejects an unauthorized peer explicitly (`if (!up.authorized) destroy`). It is
 not a verification bypass — a bad chain makes it fail exactly as curl without
@@ -509,8 +509,8 @@ XMID=8d6cc94c-5f06-4bb9-820b-47685bf40573
 
 ===== THE SWITCH =====
 ### G7 SSH forward 18443 → geekom:127.0.0.1:8443 closed
-### G8 ./run-relay.sh env/geekom.env  →  started on 100.116.255.111:8443, scheme=https
-### G9 https://geekom.tail5a88fb.ts.net:8443/health from this Mac, first attempt:
+### G8 ./run-relay.sh env/geekom.env  →  started on GEEKOM_TAILNET_IP:8443, scheme=https
+### G9 https://geekom.your-tailnet.ts.net:8443/health from this Mac, first attempt:
         {"ok":true,"data":{"status":"healthy","uptime_ms":161}}
 
 ===== AFTER THE SWITCH =====
@@ -523,7 +523,7 @@ XMID=8d6cc94c-5f06-4bb9-820b-47685bf40573
 
 **`envelopeId` `201a419d-144d-44a3-9150-ab49b2edf328` was issued by a relay
 serving plain HTTP on `127.0.0.1` and returned, unchanged, by a relay serving
-HTTPS on `100.116.255.111`.** Different container, different listener, different
+HTTPS on `GEEKOM_TAILNET_IP`.** Different container, different listener, different
 scheme; the only thing they share is `echolet-relay-data`. Replaying that id can
 come only from ciphertext stored on that volume before the switch, and
 `received: 0` only from the dedup record stored beside it.
@@ -532,12 +532,12 @@ come only from ciphertext stored on that volume before the switch, and
 
 `xa` published bundle `276db0ad-a4a2-4ddf-a5a6-1edc62a89e86` **before** the
 switch and nobody ever claimed it. After the switch, a fresh profile that has
-only ever spoken to `https://geekom.tail5a88fb.ts.net:8443` — no shim, no
+only ever spoken to `https://geekom.your-tailnet.ts.net:8443` — no shim, no
 forward, no tunnel — imported `xa`'s card and sent to it. A first-contact send
 must claim the recipient's published bundle from the relay:
 
 ```
-### C1 mac3 init --relay-url https://geekom.tail5a88fb.ts.net:8443
+### C1 mac3 init --relay-url https://geekom.your-tailnet.ts.net:8443
 {"ok":true,"data":{"profile_id":"00c350f8-…","identity_id":"6MGc0xjUMhGr5_J5yFkj41rYhIYY-pVxriEE0YhET24","device_id":"a172d73f-1f6b-58bd-8804-3bbd0b850070","contact_count":0}}  exit=0
 ### C2 mac3 relay publish   {"ok":true,"data":{"stored":true,"bundleId":"8f2b4b48-674b-41c9-80e2-ef233a2bd94d","claimable":true}}  exit=0
 ### C3 mac3 contact import <- xa's card
@@ -865,14 +865,14 @@ task did not touch `depr`.
 |---|---|---|
 | Container | `echolet-relay`, `2207fce6eb29…`, `Up (healthy)`, `RestartCount=0` | unchanged, untouched |
 | Image | `echolet-relay:20260907-a2f07bb` (`sha256:83497194…`) | same |
-| Published on | **`100.116.255.111:8443`** — tailnet address, not loopback | `100.100.188.64:8443` |
+| Published on | **`GEEKOM_TAILNET_IP:8443`** — tailnet address, not loopback | `DEPR_TAILNET_IP:8443` |
 | Scheme | **`https`**, pair read from `/etc/echolet/tls`, mounted read-only | `https` |
 | Certificate source | **named volume `echolet-relay-tls`** (no host root needed) | host bind `/etc/echolet/tls` (root) |
-| Certificate | Let's Encrypt `CN=geekom.tail5a88fb.ts.net`, issuer `CN=YE1`, **`Sep 7 2026 → Dec 6 2026`** | `CN=YE2`, `Sep 7 2026 → Dec 6 2026` |
+| Certificate | Let's Encrypt `CN=geekom.your-tailnet.ts.net`, issuer `CN=YE1`, **`Sep 7 2026 → Dec 6 2026`** | `CN=YE2`, `Sep 7 2026 → Dec 6 2026` |
 | Label | `echolet.tls=enabled` | `echolet.tls=enabled` |
 | Data volume | `echolet-relay-data`, created `17:41:42Z`, carried across three container generations | its own, carried |
 | Callsign | `RPT-GEEKOM-01` | `RPT-DEPR-01` |
-| `/health` from this Mac | `200`, `ssl_verify_result=0`, `remote_ip=100.116.255.111` | `200`, `ssl_verify_result=0`, `remote_ip=100.100.188.64` |
+| `/health` from this Mac | `200`, `ssl_verify_result=0`, `remote_ip=GEEKOM_TAILNET_IP` | `200`, `ssl_verify_result=0`, `remote_ip=DEPR_TAILNET_IP` |
 | Plain HTTP on that port | `400 Bad Request` — "Client sent an HTTP request to an HTTPS server." | same |
 | Plain HTTP on loopback | **gone — `curl exit 7`, no socket** | gone |
 | **Renewal** | **AUTOMATED — `systemctl --user` timer, enabled + active, lingering, next `2026-09-08 03:58 UTC`, run once with exit 0** | **NONE — still expires 6 Dec 2026 with nothing to renew it** |
@@ -881,7 +881,7 @@ task did not touch `depr`.
 
 Both relays in the fleet now serve HTTPS on their tailnet addresses. `depr` was
 read exactly once, over HTTPS (`http_code=200 ssl_verify_result=0
-remote_ip=100.100.188.64`), and was otherwise not contacted, not logged into and
+remote_ip=DEPR_TAILNET_IP`), and was otherwise not contacted, not logged into and
 not modified.
 
 ---

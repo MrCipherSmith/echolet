@@ -338,7 +338,7 @@ directory. At the end it reported, additionally:
 None of that is mine — my only writes were this file and its sibling JSON. A concurrent
 session recorded `ac-confirmed: AC4` in flow 002's `flow.json` at **19:48:42.045Z**, with a
 note describing a verified HTTPS run from this Mac against
-`https://depr.tail5a88fb.ts.net:8443/health` over the tailnet, the full acceptance scenario
+`https://depr.your-tailnet.ts.net:8443/health` over the tailnet, the full acceptance scenario
 with no tunnel, and state surviving on the original `echolet-relay-data` volume.
 
 **I am recording that this happened, not endorsing it.** This task may not connect to

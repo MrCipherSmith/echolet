@@ -7,7 +7,7 @@ Scope: **read-only**. Nothing was installed, started, stopped, enabled, configur
 
 ## Summary
 
-Both hosts are reachable, both are Ubuntu 24.04.4 x86_64, both run Docker with the user in the `docker` group, both run Tailscale in `Running` state on tailnet `tail5a88fb.ts.net` with MagicDNS enabled tailnet-wide, and **nothing listens on 443 or 8443 on either host**. Time is synchronised on both. `/etc/echolet` and `/var/lib/echolet` do not exist on either host, and there is no echolet container, image, process or systemd unit anywhere.
+Both hosts are reachable, both are Ubuntu 24.04.4 x86_64, both run Docker with the user in the `docker` group, both run Tailscale in `Running` state on tailnet `your-tailnet.ts.net` with MagicDNS enabled tailnet-wide, and **nothing listens on 443 or 8443 on either host**. Time is synchronised on both. `/etc/echolet` and `/var/lib/echolet` do not exist on either host, and there is no echolet container, image, process or systemd unit anywhere.
 
 The deployment-runbook's §1 table is accurate in every respect it asserts, and its two host env templates need only `ECHOLET_IMAGE` and `ECHOLET_BIND_ADDR` filled in — both `ECHOLET_BIND_ADDR` values are now known and recorded below.
 
@@ -23,7 +23,7 @@ The second-order difference between the hosts is operator ergonomics, not capabi
 
 ## Host: `geekom`
 
-SSH alias `geekom` → `100.116.255.111`, user `altsay`, key `~/.ssh/id_ed25519` (from `~/.ssh/config`).
+SSH alias `geekom` → `GEEKOM_TAILNET_IP`, user `altsay`, key `~/.ssh/id_ed25519` (from `~/.ssh/config`).
 
 ### 1. Access and privilege
 
@@ -78,11 +78,11 @@ Note: this is a busy machine (32 containers, 48 images, 4.5 GiB of swap in use).
 | Installed | `/usr/bin/tailscale`, version **1.102.2** |
 | `tailscaled` | `active`, `enabled` |
 | `BackendState` | **Running**; `WantRunning=True`, `LoggedOut=False`, `ShieldsUp=False` |
-| Tailnet | the tailnet owner, suffix **`tail5a88fb.ts.net`** |
+| Tailnet | the tailnet owner, suffix **`your-tailnet.ts.net`** |
 | MagicDNS | **enabled tailnet-wide** (`tailscale dns status` confirms) |
-| **MagicDNS FQDN** | **`geekom.tail5a88fb.ts.net`** |
-| **Tailnet IPv4** | **`100.116.255.111`** ← this is `ECHOLET_BIND_ADDR` |
-| Tailnet IPv6 | `fd7a:115c:a1e0::7638:ff6f` |
+| **MagicDNS FQDN** | **`geekom.your-tailnet.ts.net`** |
+| **Tailnet IPv4** | **`GEEKOM_TAILNET_IP`** ← this is `ECHOLET_BIND_ADDR` |
+| Tailnet IPv6 | `GEEKOM_TAILNET_IP6` |
 | Health | `[]` (no warnings) |
 | Peers online | `depr`, `alekss-macbook-pro`, `iphone172` (3 of 6 online) |
 | **`CertDomains`** | **`null` — HTTPS certificates NOT enabled for the tailnet** |
@@ -109,14 +109,14 @@ What *is* listening (`ss -ltn`, unprivileged so most process names are hidden):
 0.0.0.0:22        sshd
 0.0.0.0:8000      (unidentified)
 0.0.0.0:9443      (unidentified)          <- note: 9443, NOT 8443. No conflict.
-100.116.255.111:5432   docker publish on the tailnet IP (deprecated-postgres-tailscale / socat)
-100.116.255.111:38949  tailscaled
+GEEKOM_TAILNET_IP:5432   docker publish on the tailnet IP (deprecated-postgres-tailscale / socat)
+GEEKOM_TAILNET_IP:38949  tailscaled
 127.0.0.1:{3011,3458,3847,5432,5433,6379,8080,20241,32923,38117,40157}
 127.0.0.53:53, 127.0.0.54:53, 192.168.122.1:53
 [::]:22, [::]:8000, [::]:9443, *:11434 (ollama)
 ```
 
-The `100.116.255.111:5432` publish is a useful precedent: this host already publishes a container port bound to its tailnet address, exactly the pattern `docker-compose.yml` uses, and it works.
+The `GEEKOM_TAILNET_IP:5432` publish is a useful precedent: this host already publishes a container port bound to its tailnet address, exactly the pattern `docker-compose.yml` uses, and it works.
 
 ### 7. systemd
 
@@ -144,7 +144,7 @@ For situational awareness, `geekom` currently runs a lot: `deprecated-scheduler`
 
 ## Host: `depr`
 
-SSH alias `depr` → `100.100.188.64` (with `HostKeyAlias 40.160.88.166`), user `ubuntu`, key `~/.ssh/id_ed25519`.
+SSH alias `depr` → `DEPR_TAILNET_IP` (with `HostKeyAlias DEPR_PUBLIC_IP`), user `ubuntu`, key `~/.ssh/id_ed25519`.
 
 ### 1. Access and privilege
 
@@ -163,7 +163,7 @@ SSH alias `depr` → `100.100.188.64` (with `HostKeyAlias 40.160.88.166`), user 
 - `Ubuntu 24.04.4 LTS` (noble), `VERSION_ID=24.04`, `ID=ubuntu`
 - Kernel `6.8.0-139-generic #139-Ubuntu SMP PREEMPT_DYNAMIC Sat Aug 1 03:52:05 UTC 2026`
 - Arch `x86_64` → **`linux/amd64`**
-- `hostname` = `depr`; `hostname -f` = **`depr.tail5a88fb.ts.net`**
+- `hostname` = `depr`; `hostname -f` = **`depr.your-tailnet.ts.net`**
 
 ### 3. Resources
 
@@ -200,11 +200,11 @@ Worth recording: `run-relay.sh`'s header and runbook §6 both warn that "Ubuntu'
 | Installed | `/usr/bin/tailscale`, version **1.102.3** |
 | `tailscaled` | `active`, `enabled` |
 | `BackendState` | **Running**; `WantRunning=True`, `LoggedOut=False`, `ShieldsUp=False`, `Hostname=depr` |
-| Tailnet | the tailnet owner, suffix **`tail5a88fb.ts.net`** |
+| Tailnet | the tailnet owner, suffix **`your-tailnet.ts.net`** |
 | MagicDNS | **enabled tailnet-wide** |
-| **MagicDNS FQDN** | **`depr.tail5a88fb.ts.net`** |
-| **Tailnet IPv4** | **`100.100.188.64`** ← this is `ECHOLET_BIND_ADDR` |
-| Tailnet IPv6 | `fd7a:115c:a1e0::9b38:bc41` |
+| **MagicDNS FQDN** | **`depr.your-tailnet.ts.net`** |
+| **Tailnet IPv4** | **`DEPR_TAILNET_IP`** ← this is `ECHOLET_BIND_ADDR` |
+| Tailnet IPv6 | `DEPR_TAILNET_IP6` |
 | Health | `[]` (no warnings) |
 | Peers online | `geekom`, `alekss-macbook-pro`, `iphone172` |
 | **`CertDomains`** | **`null` — HTTPS certificates NOT enabled for the tailnet** |
@@ -235,7 +235,7 @@ Anywhere (v6) on tailscale0 ALLOW IN    Anywhere (v6)             # Tailscale ne
 - `iptables -S`: `-P INPUT DROP`, `-P FORWARD DROP`, `-P OUTPUT ACCEPT`, with `ts-input` / `ts-forward` (Tailscale), `DOCKER*` and `ufw-*` chains.
 - `iptables -t nat -S` confirms the DNAT-before-ufw behaviour the runbook warns about, and shows the exact precedent the relay will follow:
   ```
-  -A DOCKER -d 100.100.188.64/32 ! -i br-… -p tcp --dport 5432 -j DNAT --to-destination 172.18.0.2:5432
+  -A DOCKER -d DEPR_TAILNET_IP/32 ! -i br-… -p tcp --dport 5432 -j DNAT --to-destination 172.18.0.2:5432
   ```
   A container published on this host's tailnet IPv4 lands in the `DOCKER` nat chain and is reachable over the tailnet without any ufw change. Publishing on `0.0.0.0` would land in the same chain and be reachable on **every** interface regardless of `-P INPUT DROP` — which is exactly why `ECHOLET_BIND_ADDR` is the access control.
 - Reverse proxies: `nginx`, `apache2`, `caddy`, `haproxy`, `traefik`, `lighttpd` all `inactive`.
@@ -251,8 +251,8 @@ Listening, with process names (root `ss -ltnp` available here):
 127.0.0.1:5433          docker-proxy (helyx-postgres)
 127.0.0.1:40023         containerd
 127.0.0.53:53 / 127.0.0.54:53   systemd-resolve
-100.100.188.64:5432     docker-proxy (deprecated-postgres, published on the tailnet IP)
-100.100.188.64:39626    tailscaled
+DEPR_TAILNET_IP:5432     docker-proxy (deprecated-postgres, published on the tailnet IP)
+DEPR_TAILNET_IP:39626    tailscaled
 [::]:22                 sshd
 *:11434                 ollama
 *:3010                  MainThread
@@ -293,36 +293,36 @@ Commands are **written down, not executed**. Nothing below has been run.
 
 | # | Gap | Where | Exact remedy |
 |---|---|---|---|
-| G0 | **HTTPS certificates are not enabled for tailnet `tail5a88fb.ts.net`** (`CertDomains: null` on both hosts). `tailscale cert` will fail, and with no cert pair the relay exits at startup rather than serving plain HTTP. | Tailscale **admin console**, not the hosts | Admin console → **DNS** → **HTTPS Certificates** → *Enable*. Owner: the tailnet owner. **Not doable over SSH.** Re-verify with `ssh geekom 'tailscale status --json \| jq .CertDomains'` — it must list `geekom.tail5a88fb.ts.net`. |
+| G0 | **HTTPS certificates are not enabled for tailnet `your-tailnet.ts.net`** (`CertDomains: null` on both hosts). `tailscale cert` will fail, and with no cert pair the relay exits at startup rather than serving plain HTTP. | Tailscale **admin console**, not the hosts | Admin console → **DNS** → **HTTPS Certificates** → *Enable*. Owner: the tailnet owner. **Not doable over SSH.** Re-verify with `ssh geekom 'tailscale status --json \| jq .CertDomains'` — it must list `geekom.your-tailnet.ts.net`. |
 
-### `geekom` (`altsay@100.116.255.111`, FQDN `geekom.tail5a88fb.ts.net`)
+### `geekom` (`altsay@GEEKOM_TAILNET_IP`, FQDN `geekom.your-tailnet.ts.net`)
 
 | # | Gap | Exact remedy (run on the host, **interactive — sudo asks for a password**) |
 |---|---|---|
-| A1 | `deploy/relay/` is not on the host | `scp -r deploy/relay altsay@geekom.tail5a88fb.ts.net:~/echolet-deploy` |
-| A2 | Image not present | `docker save echolet-relay:<tag> \| gzip \| ssh altsay@geekom.tail5a88fb.ts.net 'gunzip \| docker load'` — no sudo, `altsay` is in `docker` |
+| A1 | `deploy/relay/` is not on the host | `scp -r deploy/relay altsay@geekom.your-tailnet.ts.net:~/echolet-deploy` |
+| A2 | Image not present | `docker save echolet-relay:<tag> \| gzip \| ssh altsay@geekom.your-tailnet.ts.net 'gunzip \| docker load'` — no sudo, `altsay` is in `docker` |
 | A3 | `/etc/echolet/tls` does not exist | `sudo mkdir -p /etc/echolet/tls` |
-| A4 | No certificate pair (**blocked by G0**) | `sudo tailscale cert --cert-file /etc/echolet/tls/cert.pem --key-file /etc/echolet/tls/key.pem geekom.tail5a88fb.ts.net` |
+| A4 | No certificate pair (**blocked by G0**) | `sudo tailscale cert --cert-file /etc/echolet/tls/cert.pem --key-file /etc/echolet/tls/key.pem geekom.your-tailnet.ts.net` |
 | A5 | Cert pair ownership/mode for uid 10001 | `sudo chown 10001:10001 /etc/echolet/tls/cert.pem /etc/echolet/tls/key.pem && sudo chmod 0644 /etc/echolet/tls/cert.pem && sudo chmod 0600 /etc/echolet/tls/key.pem` |
 | A6 | `/var/lib/echolet` does not exist | `sudo mkdir -p /var/lib/echolet && sudo chown -R 10001:10001 /var/lib/echolet && sudo chmod 0700 /var/lib/echolet` |
-| A7 | `env/geekom.env` does not exist (only `.example` is committed) | `cp env/geekom.env.example env/geekom.env`, then set `ECHOLET_IMAGE=echolet-relay:<tag>` and `ECHOLET_BIND_ADDR=100.116.255.111` |
-| A8 | Renewal timer not installed | `sudo cp systemd/echolet-cert-renew.service systemd/echolet-cert-renew.timer /etc/systemd/system/` ; `sudo systemctl edit echolet-cert-renew.service` → `[Service]` + `Environment=ECHOLET_TLS_HOSTNAME=geekom.tail5a88fb.ts.net` ; `sudo systemctl daemon-reload` ; `sudo systemctl enable --now echolet-cert-renew.timer` |
+| A7 | `env/geekom.env` does not exist (only `.example` is committed) | `cp env/geekom.env.example env/geekom.env`, then set `ECHOLET_IMAGE=echolet-relay:<tag>` and `ECHOLET_BIND_ADDR=GEEKOM_TAILNET_IP` |
+| A8 | Renewal timer not installed | `sudo cp systemd/echolet-cert-renew.service systemd/echolet-cert-renew.timer /etc/systemd/system/` ; `sudo systemctl edit echolet-cert-renew.service` → `[Service]` + `Environment=ECHOLET_TLS_HOSTNAME=geekom.your-tailnet.ts.net` ; `sudo systemctl daemon-reload` ; `sudo systemctl enable --now echolet-cert-renew.timer` |
 | A9 | ufw ruleset unknown (see "could not determine") | While at an interactive prompt anyway: `sudo ufw status verbose`. Expect no change to be needed — Docker's DNAT precedes ufw's INPUT, and this host already serves a tailnet-bound published port (5432). |
 
 Not gaps on `geekom`: Docker ✓, `docker compose` v5.1.0 ✓, Tailscale up ✓, systemd ✓, ports 443/8443 free ✓, clock ✓, disk ✓, `docker` group ✓.
 
-### `depr` (`ubuntu@100.100.188.64`, FQDN `depr.tail5a88fb.ts.net`)
+### `depr` (`ubuntu@DEPR_TAILNET_IP`, FQDN `depr.your-tailnet.ts.net`)
 
 | # | Gap | Exact remedy (fully non-interactive — `NOPASSWD: ALL`) |
 |---|---|---|
-| B1 | `deploy/relay/` is not on the host | `scp -r deploy/relay ubuntu@depr.tail5a88fb.ts.net:~/echolet-deploy` |
-| B2 | Image not present | `docker save echolet-relay:<tag> \| gzip \| ssh ubuntu@depr.tail5a88fb.ts.net 'gunzip \| docker load'` |
+| B1 | `deploy/relay/` is not on the host | `scp -r deploy/relay ubuntu@depr.your-tailnet.ts.net:~/echolet-deploy` |
+| B2 | Image not present | `docker save echolet-relay:<tag> \| gzip \| ssh ubuntu@depr.your-tailnet.ts.net 'gunzip \| docker load'` |
 | B3 | `/etc/echolet/tls` does not exist | `sudo mkdir -p /etc/echolet/tls` |
-| B4 | No certificate pair (**blocked by G0**) | `sudo tailscale cert --cert-file /etc/echolet/tls/cert.pem --key-file /etc/echolet/tls/key.pem depr.tail5a88fb.ts.net` |
+| B4 | No certificate pair (**blocked by G0**) | `sudo tailscale cert --cert-file /etc/echolet/tls/cert.pem --key-file /etc/echolet/tls/key.pem depr.your-tailnet.ts.net` |
 | B5 | Cert pair ownership/mode | `sudo chown 10001:10001 /etc/echolet/tls/cert.pem /etc/echolet/tls/key.pem && sudo chmod 0644 /etc/echolet/tls/cert.pem && sudo chmod 0600 /etc/echolet/tls/key.pem` |
 | B6 | `/var/lib/echolet` does not exist | `sudo mkdir -p /var/lib/echolet && sudo chown -R 10001:10001 /var/lib/echolet && sudo chmod 0700 /var/lib/echolet` |
-| B7 | `env/depr.env` does not exist | `cp env/depr.env.example env/depr.env`, then set `ECHOLET_IMAGE=echolet-relay:<tag>` and `ECHOLET_BIND_ADDR=100.100.188.64` |
-| B8 | Renewal timer not installed | `sudo cp systemd/echolet-cert-renew.service systemd/echolet-cert-renew.timer /etc/systemd/system/` ; `sudo systemctl edit echolet-cert-renew.service` → `Environment=ECHOLET_TLS_HOSTNAME=depr.tail5a88fb.ts.net` ; `sudo systemctl daemon-reload` ; `sudo systemctl enable --now echolet-cert-renew.timer` |
+| B7 | `env/depr.env` does not exist | `cp env/depr.env.example env/depr.env`, then set `ECHOLET_IMAGE=echolet-relay:<tag>` and `ECHOLET_BIND_ADDR=DEPR_TAILNET_IP` |
+| B8 | Renewal timer not installed | `sudo cp systemd/echolet-cert-renew.service systemd/echolet-cert-renew.timer /etc/systemd/system/` ; `sudo systemctl edit echolet-cert-renew.service` → `Environment=ECHOLET_TLS_HOSTNAME=depr.your-tailnet.ts.net` ; `sudo systemctl daemon-reload` ; `sudo systemctl enable --now echolet-cert-renew.timer` |
 
 Not gaps on `depr`: Docker ✓, `docker compose` 2.40.3 ✓, Tailscale up ✓, systemd ✓, ports 443/8443 free ✓, clock ✓, disk ✓, `docker` group ✓, passwordless sudo ✓, **ufw already allows all tailnet traffic — no firewall change needed** ✓.
 
@@ -390,7 +390,7 @@ Two values per host are the only ones that must be *supplied*; every other varia
 | Variable | `geekom` | `depr` |
 |---|---|---|
 | `ECHOLET_IMAGE` | `echolet-relay:<tag from build-image.sh>` — replaces `REPLACE_WITH_BUILT_TAG` | same tag, **identical on both hosts** |
-| `ECHOLET_BIND_ADDR` | **`100.116.255.111`** — replaces `REPLACE_WITH_TAILSCALE_IPV4` | **`100.100.188.64`** |
+| `ECHOLET_BIND_ADDR` | **`GEEKOM_TAILNET_IP`** — replaces `REPLACE_WITH_TAILSCALE_IPV4` | **`DEPR_TAILNET_IP`** |
 
 `run-relay.sh` hard-fails on either a `REPLACE_WITH_*` placeholder or a `0.0.0.0` / empty / `*` bind address, so a mistake here is caught rather than deployed. `docker-compose.yml` fails on the unset `?`-marked variables (`ECHOLET_IMAGE`, `ECHOLET_BIND_ADDR`, `ECHOLET_NODE_CALLSIGN`, `ECHOLET_TLS_DIR`, `ECHOLET_HOST_DATA_DIR`) but does **not** catch a `0.0.0.0` — use `run-relay.sh` or read the value twice.
 
@@ -416,20 +416,20 @@ Two values per host are the only ones that must be *supplied*; every other varia
 
 ```ini
 [Service]
-Environment=ECHOLET_TLS_HOSTNAME=geekom.tail5a88fb.ts.net    # depr.tail5a88fb.ts.net on depr
+Environment=ECHOLET_TLS_HOSTNAME=geekom.your-tailnet.ts.net    # depr.your-tailnet.ts.net on depr
 ```
 
 `ECHOLET_TLS_DIR=/etc/echolet/tls` and `ECHOLET_UID=10001` are already in the shipped unit. `ECHOLET_TLS_HOSTNAME` has **no default** and the unit exits 2 with a pointer to the runbook if it is unset — so the drop-in is mandatory, per host.
 
 ### Client-side, on the operator's machine only
 
-`ECHOLET_E2E_KEY` (profile store key, runbook §9). It never reaches a server. Relay URLs for §9: `https://geekom.tail5a88fb.ts.net:8443` and `https://depr.tail5a88fb.ts.net:8443` — **origin only**, no path, no query; a path makes `init` exit 2 `INVALID_CONFIGURATION`, and an IP address will not match a MagicDNS certificate.
+`ECHOLET_E2E_KEY` (profile store key, runbook §9). It never reaches a server. Relay URLs for §9: `https://geekom.your-tailnet.ts.net:8443` and `https://depr.your-tailnet.ts.net:8443` — **origin only**, no path, no query; a path makes `init` exit 2 `INVALID_CONFIGURATION`, and an IP address will not match a MagicDNS certificate.
 
 ---
 
 ## Could not be determined, and why
 
-1. **`geekom`'s ufw ruleset.** `ufw status verbose` needs root and `altsay`'s `sudo` requires a password; `sudo -n` correctly refused rather than prompting. Known instead, from world-readable sources: the `ufw` unit is `active` and `enabled`, and `/etc/ufw/ufw.conf` has `ENABLED=yes`. What is *allowed* is unknown. **Assessed impact: none.** Docker's published-port DNAT is evaluated before ufw's INPUT chain, so ufw would not gate the relay's port either way — and this host already serves a container port published on its tailnet address (`100.116.255.111:5432`), which demonstrates the path works. Resolve with one interactive `sudo ufw status verbose` during T11.
+1. **`geekom`'s ufw ruleset.** `ufw status verbose` needs root and `altsay`'s `sudo` requires a password; `sudo -n` correctly refused rather than prompting. Known instead, from world-readable sources: the `ufw` unit is `active` and `enabled`, and `/etc/ufw/ufw.conf` has `ENABLED=yes`. What is *allowed* is unknown. **Assessed impact: none.** Docker's published-port DNAT is evaluated before ufw's INPUT chain, so ufw would not gate the relay's port either way — and this host already serves a container port published on its tailnet address (`GEEKOM_TAILNET_IP:5432`), which demonstrates the path works. Resolve with one interactive `sudo ufw status verbose` during T11.
 2. **`geekom`'s nftables and iptables rulesets.** Same cause (`sudo: a password is required` for `nft list ruleset`, `iptables -S`, `iptables -t nat -S`). Known instead: the `nftables` unit is `inactive` and both binaries are present. On `depr`, where the ruleset *was* readable, `table ip filter` is managed by iptables-nft on behalf of ufw; `geekom` is almost certainly the same, but this is inference, not observation.
 3. **Process names for most of `geekom`'s listening sockets.** `ss -ltnp` shows only the caller's own processes unless run as root, and `sudo -n` was unavailable. The port numbers themselves are complete and reliable, which is what the 443/8443 question needed. Unidentified: `0.0.0.0:8000`, `0.0.0.0:9443`, and most `127.0.0.1` sockets. Note `9443` is not `8443` and does not conflict.
 4. **Whether `tailscale cert` would actually succeed once HTTPS is enabled.** This can only be settled by issuing a certificate, which this reconnaissance is forbidden from doing. `CertDomains: null` is a reliable *negative* signal (Tailscale populates it with the names the node may request), and it is null on both hosts. Whether the toggle alone is sufficient — versus, say, an ACL or tailnet-policy restriction on cert issuance — is not observable from the client. First real test is runbook §4 on one host.

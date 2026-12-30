@@ -18,7 +18,7 @@ Type=oneshot
 # Set these two on the host, per host:
 #   sudo systemctl edit echolet-cert-renew.service
 #   [Service]
-#   Environment=ECHOLET_TLS_HOSTNAME=geekom.tail5a88fb.ts.net
+#   Environment=ECHOLET_TLS_HOSTNAME=geekom.your-tailnet.ts.net
 #   Environment=ECHOLET_TLS_DIR=/etc/echolet/tls
 #   Environment=ECHOLET_UID=10001
 Environment=ECHOLET_TLS_DIR=/etc/echolet/tls

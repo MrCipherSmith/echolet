@@ -13,17 +13,17 @@ one non-committed env file (`~/echolet-deploy/env/depr.env`) and one container r
 
 | | before | after |
 |---|---|---|
-| Published on | `127.0.0.1:8443` | **`100.100.188.64:8443`** (`depr`'s tailnet IPv4) |
+| Published on | `127.0.0.1:8443` | **`DEPR_TAILNET_IP:8443`** (`depr`'s tailnet IPv4) |
 | Scheme, as the relay states it | `scheme=http tls_cert_file="" tls_key_file=""` | **`scheme=https tls_cert_file=/etc/echolet/tls/cert.pem tls_key_file=/etc/echolet/tls/key.pem`** |
 | `echolet.tls` label | `disabled-insecure-loopback-only` | **`enabled`** |
-| Reachable from this Mac | no — connection refused | **yes — `https://depr.tail5a88fb.ts.net:8443/health` = 200, `ssl_verify_result=0`, no `-k`** |
-| Certificate | none | **Let's Encrypt, CN=`depr.tail5a88fb.ts.net`, issuer `C=US, O=Let's Encrypt, CN=YE2`, valid `Sep 7 18:35:38 2026 GMT` → `Dec 6 18:35:37 2026 GMT`** |
+| Reachable from this Mac | no — connection refused | **yes — `https://depr.your-tailnet.ts.net:8443/health` = 200, `ssl_verify_result=0`, no `-k`** |
+| Certificate | none | **Let's Encrypt, CN=`depr.your-tailnet.ts.net`, issuer `C=US, O=Let's Encrypt, CN=YE2`, valid `Sep 7 18:35:38 2026 GMT` → `Dec 6 18:35:37 2026 GMT`** |
 | Data | volume `echolet-relay-data` | **the same volume, same mountpoint, not recreated** |
 | Committed artifacts sufficient? | — | **`run-relay.sh`: yes, unmodified. `docker-compose.yml`: NO — see §3.2** |
 | Full acceptance scenario from this Mac over HTTPS | not possible | **passed, every step** |
 | **AC4** | blocked | **met — §8** |
 
-`tailscale status --json` on `depr` reports `CertDomains: ["depr.tail5a88fb.ts.net"]`.
+`tailscale status --json` on `depr` reports `CertDomains: ["depr.your-tailnet.ts.net"]`.
 Deployment-runbook §3.1, the blocker for this whole flow, is satisfied.
 
 ---
@@ -59,9 +59,9 @@ time=2026-09-07T18:37:38.066Z level=INFO msg="Starting relay server" addr=0.0.0.
 | `/var/lib/echolet` | absent |
 | `~/echolet-deploy` | present, from the upgrade task |
 | `sudo -n` | passwordless, confirmed |
-| `tailscale ip -4` | `100.100.188.64` |
+| `tailscale ip -4` | `DEPR_TAILNET_IP` |
 | Docker / compose | `29.1.3` / `2.40.3+ds1-0ubuntu1~24.04.1` |
-| **`CertDomains`** | **`["depr.tail5a88fb.ts.net"]`** |
+| **`CertDomains`** | **`["depr.your-tailnet.ts.net"]`** |
 
 The host's copy of the deployment tree is byte-identical to the repository's, so
 what ran on `depr` is exactly the committed artifact:
@@ -86,7 +86,7 @@ sudo mkdir -p /etc/echolet/tls
 sudo tailscale cert \
   --cert-file /etc/echolet/tls/cert.pem \
   --key-file  /etc/echolet/tls/key.pem \
-  depr.tail5a88fb.ts.net
+  depr.your-tailnet.ts.net
 
 sudo chown 10001:10001 /etc/echolet/tls/cert.pem /etc/echolet/tls/key.pem
 sudo chmod 0644 /etc/echolet/tls/cert.pem
@@ -108,12 +108,12 @@ container's uid 10001 **by ownership**, and the key not world-readable.
 ### Public metadata (the key itself is never read, printed, copied or committed)
 
 ```
-subject=CN = depr.tail5a88fb.ts.net
+subject=CN = depr.your-tailnet.ts.net
 issuer=C = US, O = Let's Encrypt, CN = YE2
 notBefore=Sep  7 18:35:38 2026 GMT
 notAfter=Dec  6 18:35:37 2026 GMT
 serial=0583D38AB74143B5369C686A76F9F923A7D2
-X509v3 Subject Alternative Name: DNS:depr.tail5a88fb.ts.net
+X509v3 Subject Alternative Name: DNS:depr.your-tailnet.ts.net
 chain length: 4 certificates
 key type line: -----BEGIN EC PRIVATE KEY-----     (227 bytes, mode 600, owner 10001:10001)
 ```
@@ -141,7 +141,7 @@ changed:
 28c28
 < ECHOLET_BIND_ADDR=REPLACE_WITH_TAILSCALE_IPV4
 ---
-> ECHOLET_BIND_ADDR=100.100.188.64
+> ECHOLET_BIND_ADDR=DEPR_TAILNET_IP
 42c42
 < ECHOLET_HOST_DATA_DIR=/var/lib/echolet
 ---
@@ -164,7 +164,7 @@ docker run -d --name echolet-relay --restart unless-stopped --user 10001:10001 \
   --read-only --tmpfs /tmp:size=16m,mode=1777 --security-opt no-new-privileges:true \
   --cap-drop ALL --log-driver json-file --log-opt max-size=20m --log-opt max-file=5 \
   --label echolet.tls=enabled \
-  -p 100.100.188.64:8443:8443 \
+  -p DEPR_TAILNET_IP:8443:8443 \
   -v /etc/echolet/tls:/etc/echolet/tls:ro \
   -v echolet-relay-data:/var/lib/echolet \
   -e ECHOLET_HTTP_ADDR=0.0.0.0:8443 \
@@ -190,7 +190,7 @@ cd ~/echolet-deploy && ./run-relay.sh env/depr.env
 ```
 ==> replacing existing container echolet-relay
 7eef4c4e222af88d48823fbddb3de52cd3aaaa18814ee47406bf5d6083611deb
-==> started echolet-relay from echolet-relay:20260907-a2f07bb on 100.100.188.64:8443
+==> started echolet-relay from echolet-relay:20260907-a2f07bb on DEPR_TAILNET_IP:8443
 ==> scheme: https. Confirm the relay agrees:
     docker logs echolet-relay | grep 'Starting relay server'
     expect:  scheme=https tls_cert_file=/etc/echolet/tls/cert.pem
@@ -237,7 +237,7 @@ tls_label=enabled
 mounts=[{"Destination":"/etc/echolet/tls","Mode":"ro","RW":false,"Source":"/etc/echolet/tls","Type":"bind"},
         {"Destination":"/var/lib/echolet","Name":"echolet-relay-data",
          "Source":"/var/lib/docker/volumes/echolet-relay-data/_data","Type":"volume","RW":true}]
-ports={"8443/tcp":[{"HostIp":"100.100.188.64","HostPort":"8443"}]}
+ports={"8443/tcp":[{"HostIp":"DEPR_TAILNET_IP","HostPort":"8443"}]}
 readonly=true  user=10001:10001  capdrop=["ALL"]  secopt=["no-new-privileges:true"]
 ```
 
@@ -253,7 +253,7 @@ One socket, on the tailnet address and nowhere else — and the loopback the rel
 used to occupy is now empty:
 
 ```
-LISTEN 0 4096 100.100.188.64:8443 0.0.0.0:*
+LISTEN 0 4096 DEPR_TAILNET_IP:8443 0.0.0.0:*
 
 $ curl -sS --max-time 5 http://127.0.0.1:8443/health          # on depr itself
 curl: (7) Failed to connect to 127.0.0.1 port 8443 … Couldn't connect to server
@@ -279,7 +279,7 @@ no second relay was ever started and no anonymous volume leaked.
 ## 5. HTTPS from this Mac — no `-k`, anywhere, at any point
 
 ```sh
-curl -sS --max-time 10 https://depr.tail5a88fb.ts.net:8443/health
+curl -sS --max-time 10 https://depr.your-tailnet.ts.net:8443/health
 ```
 
 ```json
@@ -287,18 +287,18 @@ curl -sS --max-time 10 https://depr.tail5a88fb.ts.net:8443/health
 ```
 
 ```
-http_code=200 ssl_verify_result=0 scheme=HTTPS remote_ip=100.100.188.64 remote_port=8443
+http_code=200 ssl_verify_result=0 scheme=HTTPS remote_ip=DEPR_TAILNET_IP remote_port=8443
 ```
 
 `ssl_verify_result=0` is curl's own statement that the chain validated against
-the system trust store. `remote_ip=100.100.188.64` is the tailnet address, not a
+the system trust store. `remote_ip=DEPR_TAILNET_IP` is the tailnet address, not a
 tunnel endpoint.
 
 ### The chain as presented, and how it verifies
 
 ```
 Certificate chain
- 0 s:CN=depr.tail5a88fb.ts.net
+ 0 s:CN=depr.your-tailnet.ts.net
    i:C=US, O=Let's Encrypt, CN=YE2
    a:PKEY: EC, (prime256v1); sigalg: ecdsa-with-SHA384
    v:NotBefore: Sep  7 18:35:38 2026 GMT; NotAfter: Dec  6 18:35:37 2026 GMT
@@ -312,7 +312,7 @@ Certificate chain
 Protocol : TLSv1.3
 Cipher   : TLS_AES_128_GCM_SHA256
 Verify return code: 0 (ok)
-X509v3 Subject Alternative Name: DNS:depr.tail5a88fb.ts.net
+X509v3 Subject Alternative Name: DNS:depr.your-tailnet.ts.net
 ```
 
 A real Let's Encrypt certificate for the MagicDNS name, chaining to a public
@@ -321,10 +321,10 @@ root, terminated by the relay process itself.
 ### The certificate is bound to the name, not the address
 
 ```sh
-curl -sS --max-time 10 https://100.100.188.64:8443/health
+curl -sS --max-time 10 https://DEPR_TAILNET_IP:8443/health
 ```
 ```
-curl: (60) SSL: no alternative certificate subject name matches target ipv4 address '100.100.188.64'
+curl: (60) SSL: no alternative certificate subject name matches target ipv4 address 'DEPR_TAILNET_IP'
 curl_exit=60
 ```
 
@@ -340,13 +340,13 @@ Three independent checks. The relay answers plain HTTP on that port **with a
 refusal from its TLS listener**, never with the API.
 
 ```sh
-$ curl -sS --max-time 10 http://depr.tail5a88fb.ts.net:8443/health
+$ curl -sS --max-time 10 http://depr.your-tailnet.ts.net:8443/health
 Client sent an HTTP request to an HTTPS server.
 ```
 
 ```sh
-$ printf 'GET /health HTTP/1.1\r\nHost: depr.tail5a88fb.ts.net\r\nConnection: close\r\n\r\n' \
-    | nc -w 5 depr.tail5a88fb.ts.net 8443 | head -5
+$ printf 'GET /health HTTP/1.1\r\nHost: depr.your-tailnet.ts.net\r\nConnection: close\r\n\r\n' \
+    | nc -w 5 depr.your-tailnet.ts.net 8443 | head -5
 HTTP/1.0 400 Bad Request
 
 Client sent an HTTP request to an HTTPS server.
@@ -364,7 +364,7 @@ And the client-side refusal is intact — the CLI will not be pointed at plain H
 on a non-loopback host:
 
 ```sh
-node dist/cli.js init --relay-url "http://depr.tail5a88fb.ts.net:8443" …
+node dist/cli.js init --relay-url "http://depr.your-tailnet.ts.net:8443" …
 {"ok":false,"error":{"code":"INVALID_CONFIGURATION"}}   exit=2
 ```
 
@@ -389,7 +389,7 @@ throwaway identity `pre-c` published its prekey bundle and was never claimed:
 ```
 
 At 19:38 UTC, **after** the switch, `alice` — a profile that has only ever spoken
-to `https://depr.tail5a88fb.ts.net:8443` — imported `pre-c`'s card and sent to it.
+to `https://depr.your-tailnet.ts.net:8443` — imported `pre-c`'s card and sent to it.
 A first-contact send must claim the recipient's published bundle from the relay:
 
 ```
@@ -422,12 +422,12 @@ used.
 **What was done instead.** The profile's URL was kept literally true by a
 19-line local shim (`net` + `tls`, in `/tmp`, source in the scratchpad) that
 accepts the profile's loopback connection on this Mac and carries the bytes to
-`depr.tail5a88fb.ts.net:8443` over a **real TLS connection with
+`depr.your-tailnet.ts.net:8443` over a **real TLS connection with
 `rejectUnauthorized` at its default `true`** and the MagicDNS name as SNI. It is
 not a verification bypass — a bad chain makes it fail exactly as curl without
 `-k` does — and it is used **only** for this continuity artifact. The AC4
 scenario in §8 does not involve it at all: those profiles dial
-`https://depr.tail5a88fb.ts.net:8443` directly.
+`https://depr.your-tailnet.ts.net:8443` directly.
 
 Both halves ran inside **one** process, so the throwaway store keys existed only
 in that process's environment.
@@ -450,8 +450,8 @@ XMID=031de76a-78f6-46ec-88f1-28ebd159913e
 
 ===== THE SWITCH =====
 ### X7 SSH forward to depr closed
-### X8 ./run-relay.sh env/depr.env  →  started on 100.100.188.64:8443, scheme=https
-### X9 https://depr.tail5a88fb.ts.net:8443/health from this Mac, first attempt:
+### X8 ./run-relay.sh env/depr.env  →  started on DEPR_TAILNET_IP:8443, scheme=https
+### X9 https://depr.your-tailnet.ts.net:8443/health from this Mac, first attempt:
         {"ok":true,"data":{"status":"healthy","uptime_ms":917}}
 
 ===== AFTER THE SWITCH =====
@@ -464,7 +464,7 @@ XMID=031de76a-78f6-46ec-88f1-28ebd159913e
 
 **`envelopeId` `a4362bd3-726f-4228-b6bf-192a4eb85eda` was issued by a relay
 serving plain HTTP on `127.0.0.1` and returned, unchanged, by a relay serving
-HTTPS on `100.100.188.64`.** Different container, different listener, different
+HTTPS on `DEPR_TAILNET_IP`.** Different container, different listener, different
 scheme; the only thing they share is `echolet-relay-data`. Replaying that id can
 come only from ciphertext stored on that volume before the switch, and
 `received: 0` only from the dedup record stored beside it.
@@ -479,8 +479,8 @@ come only from ciphertext stored on that volume before the switch, and
 **Client:** this Mac, the real built `apps/cli/dist/cli.js` (1 053 482 bytes,
 built from `4346e2b`), Node **v26.5.0** (the default non-login interpreter;
 `bash -lc` here starts v22.12.0, which lacks `node:sqlite`).
-**Relay:** `depr`, `100.100.188.64:8443`, HTTPS terminated by the relay process.
-**Relay URL:** `https://depr.tail5a88fb.ts.net:8443` — no tunnel, no forward, no
+**Relay:** `depr`, `DEPR_TAILNET_IP:8443`, HTTPS terminated by the relay process.
+**Relay URL:** `https://depr.your-tailnet.ts.net:8443` — no tunnel, no forward, no
 shim, no proxy. Two fresh profiles in a `mktemp -d`; each 32-byte store key
 generated with `crypto.randomBytes(32)` straight into an environment variable of
 the single scenario process, never written to a file, never printed, and gone
@@ -491,7 +491,7 @@ exercises client-side restart recovery.
 ### 0. /health over HTTPS from this Mac (no -k)
 {"ok":true,"data":{"status":"healthy","uptime_ms":101964}}
 
-### 1. alice init --relay-url https://depr.tail5a88fb.ts.net:8443
+### 1. alice init --relay-url https://depr.your-tailnet.ts.net:8443
 {"ok":true,"data":{"profile_id":"20989ba0-bfcf-4284-92bc-cbf780bff33f","identity_id":"FTK4_-4oD8gmyTDWpyaZ7wKDCKHw-mUgieAC1as-GTo","device_id":"a5a4e296-1252-58b8-8e45-d40f244ab9c0","contact_count":0}}
 exit=0
 
@@ -711,7 +711,7 @@ over 20 minutes without completing.
    Both runs agree on the files scanned; §9 quotes the corrected run.
 7. **`tailscale` is not on this Mac's PATH**, so runbook §8's
    `tailscale status | grep -E 'geekom|depr'` could not be run here. Reachability
-   is established more directly instead: curl reached `remote_ip=100.100.188.64`
+   is established more directly instead: curl reached `remote_ip=DEPR_TAILNET_IP`
    over the tailnet and completed a TLS 1.3 handshake with a verified chain.
 8. **The SSH forward `18444 → depr:127.0.0.1:8443` was closed** as part of the
    switch: its target no longer exists. The forward `18443 → geekom` was left
@@ -761,7 +761,7 @@ rm -f ~/echolet-deploy/env/depr.env      # not committed; holds no secret
 cd ~/echolet-deploy
 sudo cp systemd/echolet-cert-renew.service /etc/systemd/system/
 sudo cp systemd/echolet-cert-renew.timer   /etc/systemd/system/
-sudo systemctl edit echolet-cert-renew.service   # Environment=ECHOLET_TLS_HOSTNAME=depr.tail5a88fb.ts.net
+sudo systemctl edit echolet-cert-renew.service   # Environment=ECHOLET_TLS_HOSTNAME=depr.your-tailnet.ts.net
 sudo systemctl daemon-reload
 sudo systemctl enable --now echolet-cert-renew.timer
 ```
@@ -779,9 +779,9 @@ session scratchpad and this report.
 |---|---|
 | Container | `echolet-relay`, `7eef4c4e2229…`, `Up (healthy)`, `RestartCount=0` |
 | Image | `echolet-relay:20260907-a2f07bb` (`sha256:83497194…`), unchanged |
-| Published on | **`100.100.188.64:8443`** — the tailnet address, not loopback |
+| Published on | **`DEPR_TAILNET_IP:8443`** — the tailnet address, not loopback |
 | Scheme | **`https`**, certificate and key read from `/etc/echolet/tls`, mounted read-only |
-| Certificate | Let's Encrypt `CN=depr.tail5a88fb.ts.net`, issuer `CN=YE2`, `Sep 7 2026 → Dec 6 2026` |
+| Certificate | Let's Encrypt `CN=depr.your-tailnet.ts.net`, issuer `CN=YE2`, `Sep 7 2026 → Dec 6 2026` |
 | Label | `echolet.tls=enabled` |
 | Volume | `echolet-relay-data`, created `17:34:43Z`, carried across three container generations |
 | Callsign | `RPT-DEPR-01` |
@@ -804,11 +804,11 @@ task read or wrote it.
 
 | Clause | Evidence |
 |---|---|
-| *reachable on a non-loopback address* | Published on `100.100.188.64:8443`; `ss -ltn` shows that single socket and nothing on loopback; `curl http://127.0.0.1:8443` on `depr` itself is refused (§4). Reached from this Mac at `remote_ip=100.100.188.64` (§5). |
+| *reachable on a non-loopback address* | Published on `DEPR_TAILNET_IP:8443`; `ss -ltn` shows that single socket and nothing on loopback; `curl http://127.0.0.1:8443` on `depr` itself is refused (§4). Reached from this Mac at `remote_ip=DEPR_TAILNET_IP` (§5). |
 | *serves HTTPS* | The relay process terminates TLS: `scheme=https tls_cert_file=/etc/echolet/tls/cert.pem tls_key_file=/etc/echolet/tls/key.pem` in its own startup line (§4). Real Let's Encrypt chain, TLS 1.3, `Verify return code: 0 (ok)`, `ssl_verify_result=0`, **no `-k` anywhere** (§5). No SSH tunnel and no reverse proxy is in the path. |
 | *no silent downgrade* | Plain HTTP on the same port returns `HTTP/1.0 400` + "Client sent an HTTP request to an HTTPS server", from the TLS listener, never from the API (§6). |
 | *the CLI completes the full acceptance scenario* | init ×2, publish ×2, export/import both ways, offline delivery, reply, byte-identical exact retry returning `envelopeId` `724fbc99-51db-41f2-8c7a-22f2a58105f0` twice, deduplication to `received: 0`, mirrored histories on both sides, and the `CONTACT_NOT_TRUSTED`/exit 3 failure path — all `exit=0` where success was expected (§8). |
-| *from a different machine* | The clients ran on this Mac with the real built `dist/cli.js` on Node v26.5.0; the relay ran on `depr`. The relay URL was `https://depr.tail5a88fb.ts.net:8443` — direct, over the tailnet, with no forward, tunnel or shim in the path. |
+| *from a different machine* | The clients ran on this Mac with the real built `dist/cli.js` on Node v26.5.0; the relay ran on `depr`. The relay URL was `https://depr.your-tailnet.ts.net:8443` — direct, over the tailnet, with no forward, tunnel or shim in the path. |
 | *the relay saw no plaintext* | 0 sentinel matches across the whole store and a 5-line log (§9). |
 | *state survived the switch* | A pre-switch bundle claimed post-switch over direct HTTPS (§7.1), and the same `--message-id` returning `envelopeId` `a4362bd3-726f-4228-b6bf-192a4eb85eda` before and after (§7.2). |
 
